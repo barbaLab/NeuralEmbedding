@@ -3,6 +3,8 @@ classdef NeuralEmbedding < handle & ...
 
     
     properties(Dependent,SetAccess=private)
+        Model cell
+        RawTime cell
         D   cell                                                            % Spiking original data [nUnits]x[T]
         P   cell                                                            % preprocessed data ready to project
         S   cell                                                            % Smoothed data
@@ -41,19 +43,20 @@ classdef NeuralEmbedding < handle & ...
     % Parameters
     properties(Access=public)
         % removeInactiveNeurons
-        FRateLim                = 1;
+        FRateLim                = 0;
         acceptanceRatio         = .05;
 
         % binData
-        binwidth                = 5;
-        useSqrt                 = false;
+        binwidth                = 20;
+        useSqrt                 = true;
 
         % smoothData
         causalSmoothing         = false;
-        prekern                 = 250;
+        prekern                 = 0;
 
         % zscore
-        zscore                  = true;
+        zscore                  = false;
+        FitOptions struct       = struct();
 
         % Projecting 
         useTMask                = true;
@@ -80,6 +83,7 @@ classdef NeuralEmbedding < handle & ...
     end
 
     properties (GetAccess = public,SetAccess = private)
+        UnitIds string
         Animal
         Session
 
@@ -109,6 +113,7 @@ classdef NeuralEmbedding < handle & ...
             struct('type',[],'date',[],'condition',...                      % Metrics struct storing quality matrics.
             [],'data',[],'Area',[]);
         Events_ = struct('Ts',{},'Name',{},'Trial',{},'Data',{});          % Events struct array (Ts, name, trial, data)
+        Models_ cell
         W_ cell                                                            % projection matrix
         Winv_ cell                                                         % inverse projection matrix
         mu  double = 0                                                     % per unit mean 
@@ -122,7 +127,7 @@ classdef NeuralEmbedding < handle & ...
     end
 
     % Transient stores
-    properties (Access = private, Transient = true)
+    properties (Access = private)
         P_ cell                                                             % prepro data, ie binned and pruned for inactive neurons
         S_ cell                                                             % Smoothed data
         E_ cell                                                             % Embedded data
@@ -143,7 +148,8 @@ classdef NeuralEmbedding < handle & ...
         %       condition : (1,:) condition labels for each trial
             arguments
                 D
-                opts.time           (1,:) {mustBeVector} = []
+                opts.time = []
+                opts.unitIds = []
                 opts.fs             (1,:) {mustBeNumeric} = 1e3
                 opts.area           (1,:) {mustBeText}    = string.empty
                 opts.condition      (1,:) {mustBeText}    = string.empty
@@ -170,8 +176,13 @@ classdef NeuralEmbedding < handle & ...
                     datareader.convert.Cell(D,opts);
             end
             
+            if isempty(opts.unitIds), opts.unitIds=string(1:nUnits); end
+            assert(numel(opts.unitIds)==nUnits && numel(unique(string(opts.unitIds)))==nUnits, ...
+                'embedding:UnitIds','Provide unique unit IDs matching data rows.');
+            obj.UnitIds=string(opts.unitIds(:));
+            obj.Models_=cell(1,1+numel(unique(Area)));
             % Store the raw data
-            obj.D_ = D;
+            obj.D_ = D(:);
 
             obj.homogeneous = ~Dishomogeneous;
             % Store the number of areas
@@ -232,6 +243,10 @@ classdef NeuralEmbedding < handle & ...
             %   - zscore: whether to z-score the data or not
 
             
+            obj.Models_=cell(1,1+obj.nArea);
+            obj.E_=cell(obj.nTrial,1+obj.nArea);
+            obj.W_=cell(1,1+obj.nArea); obj.Winv_=cell(1,1+obj.nArea);
+            obj.VarExplained_=[];
             obj.subsampling = 1;
             obj.tMask = obj.tMask_;
 
@@ -352,32 +367,22 @@ classdef NeuralEmbedding < handle & ...
         function value = get.D(obj)
             value = obj.D_;
         end
+        function value = get.RawTime(obj)
+            value = obj.TrialTime_;
+        end
             
         % Returnes preprocess matrix, pruned of incative neurons and
         % binned. If useSqrt is active, returns sqrt(X)
+        function value = get.Model(obj)
+            value=obj.Models_(ismember(obj.UArea,obj.aMask_));
+        end
+
         function value = get.P(obj)
-            amask = obj.aMask;
-            cmask = obj.cMask;
-            Pout = cell(sum(any(cmask,2)),size(amask,2));
-            for amIdx = 1:size(amask,2)
-                if obj.zscore
-                    Pout(:,amIdx) = cellfun(@(x,tmask)(x(amask(:,amIdx),tmask)...
-                        - obj.mu(amask(:,amIdx)))...
-                        ./obj.ss(amask(:,amIdx)),...
-                        obj.S_(cmask),obj.tMask(cmask),...
-                        'UniformOutput',false);
-                else
-                    Pout(amIdx) = cellfun(@(x,tmask)x(amask(:,amIdx),tmask),...
-                        obj.S_(cmask),obj.tMask(cmask),...
-                        'UniformOutput',false);
-                end
-            end
-            if obj.useSqrt
-                value = cellfun(@(x)sqrt(x),...
-                    Pout,...
-                    'UniformOutput',false);
-            else
-                value = Pout;
+            % Unsmoothed raw binned counts; fit performs training-only transforms.
+            amask=obj.aMask; cmask=obj.cMask; masks=obj.tMask(cmask);
+            value=cell(sum(cmask),size(amask,2));
+            for j=1:size(amask,2)
+                value(:,j)=cellfun(@(x,t)x(amask(:,j),t),obj.P_(cmask),masks,'UniformOutput',false);
             end
         end
 
@@ -396,7 +401,7 @@ classdef NeuralEmbedding < handle & ...
                         obj.S_(cmask),obj.tMask(cmask),...
                         'UniformOutput',false);
                 else
-                    value(amIdx) = cellfun(@(x,tmask)x(amask(:,amIdx),tmask),...
+                    value(:,amIdx) = cellfun(@(x,tmask)x(amask(:,amIdx),tmask),...
                         obj.S_(cmask),obj.tMask(cmask),...
                         'UniformOutput',false);
                 end
@@ -405,16 +410,12 @@ classdef NeuralEmbedding < handle & ...
 
         % Returns embedded data
         function value = get.E(obj)
-            amask = ismember(obj.UArea,obj.aMask_);
-            cmask = obj.cMask;
-            value = obj.E_(cmask,amask);
-            value = cellfun(@(e)e(1:obj.numPC,:),value, ...
-                'UniformOutput',false,'ErrorHandler',@(S,n)errorFunc(S,obj.numPC));
-
-            function e = errorFunc(S,varargin)
-                e = zeros(varargin{1},0);
+            value=obj.E_(obj.cMask,ismember(obj.UArea,obj.aMask_));
+            for j=1:numel(value)
+                if isempty(value{j}), continue; end
+                assert(size(value{j},1)>=obj.numPC,'embedding:Rank','Refit for the requested dimension.');
+                value{j}=value{j}(1:obj.numPC,:);
             end
-
         end
 
         function value = get.W(obj)
@@ -472,100 +473,37 @@ classdef NeuralEmbedding < handle & ...
        
         % Returns updated TrialTime wrt subsampling and tMask.
         function value = get.TrialTime(obj)
-            % idx = find(obj.tMask);
-                value = cellfun(@(t)t(1:obj.subsampling:end),...
-                obj.TrialTime_(obj.cMask),...
-                'UniformOutput',false);
-            value = cellfun(@(t,tm)t(tm),...
-                value(:),obj.tMask(obj.cMask),...
-                'UniformOutput',false);
-
+            source=obj.TrialTime_(obj.cMask); masks=obj.tMask(obj.cMask);
+            if obj.Reproject, masks=cellfun(@(m)true(size(m)),masks,'UniformOutput',false); end
+            value=cell(size(source));
+            for j=1:numel(source)
+                t=source{j}; nb=floor(numel(t)/obj.subsampling);
+                centres=mean(reshape(t(1:nb*obj.subsampling),obj.subsampling,nb),1);
+                value{j}=centres(masks{j});
+            end
         end
-
-        % Returns up to date TrialL wrt subsampling.
         function value = get.TrialL(obj)
-            value = cellfun(@(tmsub)floor(sum(tmsub)),...
-               obj.tMaskSub(obj.cMask),'UniformOutput',false);
+            value=cellfun(@numel,obj.TrialTime,'UniformOutput',false);
         end
-
-        % Returns up to date tMask wrt subsampling.
         function value = get.tMask(obj)
-            if obj.useTMask
-                value = obj.tMaskSub(:);
-            else
-                value = cellfun(@(tms)tms | 1,...
-                    obj.tMaskSub,...
-                    'UniformOutput',false);
-            end
+            if obj.useTMask, value=obj.tMaskSub;
+            else, value=cellfun(@(m)true(size(m)),obj.tMaskSub,'UniformOutput',false); end
         end
-        %SET.TMASK Set the time mask of the data
-        %   set.tMask(val) sets the time mask of the data to val.
-        %   val should be either a logical array or a cell array of logical
-        %   arrays. If val is a logical array, it should have the same length
-        %   as the number of time points in the data. If val is a cell array of
-        %   logical arrays, it should have the same length as the number of
-        %   trials in the data.
         function set.tMask(obj,val)
-            % Check if the input is a logical array or a cell array of logical
-            % arrays
-            if islogical(val) && ...
-                    obj.homogeneous && ...
-                      length(val) == length(obj.TrialTime_{1})
-                % If the input is a logical array, replicate it to match the
-                % number of trials
-                obj.tMask_ = repmat({val(:)},obj.nTrial,1);
-
-            elseif iscell(val) && ...
-                    obj.homogeneous && ...
-                      length(val{1}) == length(obj.TrialTime_{1})
-                % If the input is a cell array of logical arrays, replicate the
-                % first element to match the number of trials
-                obj.tMask_ = repmat({val{1}(:)},obj.nTrial,1);
-
-            elseif iscell(val) && ...
-                    ~obj.homogeneous && ...
-                      length(val) == obj.nTrial && ...
-                        all(cellfun(@(v,t)length(v) == length(t), val, obj.TrialTime_))
-                % If the input is a cell array of logical arrays, check if the
-                % length of each element matches the number of time points in
-                % the data
-                if all(cellfun(@(m,t)length(m)==length(t),...
-                        val,obj.TrialTime_))
-                    % If the length matches, set the time mask to the input
-                    obj.tMask_ = val(:);
-                else
-                    % If the length does not match, throw an error
-                    error('Input is either not logical or has a length mismatch.')
-                end
-
-            else
-                % If the input is neither a logical array nor a cell array of
-                % logical arrays, throw an error
-                error('Input is either not logical or has a length mismatch.')
+            if islogical(val), val={val}; end
+            if iscell(val) && numel(val)==1 && obj.homogeneous
+                val=repmat(val,obj.nTrial,1);
             end
-
-            % Update the subsampled time mask
-            if obj.subsampling ~=1
-                T     = cellfun(@length,obj.TrialTime_);
-                Tdown = floor(T./obj.subsampling);
-                Trest = T - Tdown*obj.subsampling;
-
-                % Binning as block diagonal matrix multiplication
-                blk = arrayfun(@(t)...
-                    repmat({sparse(1:obj.subsampling,1,1)},t,1),...
-                    Tdown,'UniformOutput',false);
-
-                A = arrayfun(@(thisblk,tr,t)[blkdiag(thisblk{1}{:});sparse(tr,t)],...
-                    blk,Trest,Tdown,...
-                    'UniformOutput',false);
-
-                tMaskSub_ = cellfun(@(tm,a)logical(round(tm' * a./obj.subsampling)),...
-                    obj.tMask_,A,...
-                    'UniformOutput',false);
-            else
-                tMaskSub_ = obj.tMask_;
+            assert(iscell(val) && numel(val)==obj.nTrial,'embedding:TimeMask','One logical mask per trial required.');
+            val=val(:);
+            assert(all(cellfun(@(m,t)islogical(m) && numel(m)==numel(t),val,obj.TrialTime_)), ...
+                'embedding:TimeMask','Masks must match raw trial lengths.');
+            obj.tMask_=cellfun(@(m)m(:),val,'UniformOutput',false);
+            obj.tMaskSub=cell(size(val));
+            for j=1:numel(val)
+                nb=floor(numel(val{j})/obj.subsampling);
+                obj.tMaskSub{j}=all(reshape(val{j}(1:nb*obj.subsampling),obj.subsampling,nb),1);
             end
-            obj.tMaskSub = tMaskSub_(:);
         end
 
         % Returns up to date aMask .
@@ -589,7 +527,7 @@ classdef NeuralEmbedding < handle & ...
             else
                 % If the area mask is not specified, mark all neurons as true
                 str = "AllNeurons";
-                value = true(1,obj.nUnits);
+                value = true(obj.nUnits,1);
             end
             if obj.calledByBase,fprintf(1,'aMask (i.e. area mask) set to %s.\n',str);end
         end
@@ -624,7 +562,7 @@ classdef NeuralEmbedding < handle & ...
             if obj.usecMask
                 str = obj.cMask_;
                 value = ismember(obj.Conditions,str);
-                if strcmp(str,"AllConditions")
+                if any(strcmp(str,"AllConditions"))
                     value = value | 1;
                 end
             else
@@ -658,49 +596,32 @@ classdef NeuralEmbedding < handle & ...
         end
    
         function value = get.PreKern(obj)
-            value = obj.prekern;
+            value=obj.prekern*diff(obj.TrialTime_{1}(1:2))*1000;
         end
         function set.PreKern(obj,val)
-            ts = diff(obj.TrialTime_{1}(1:2));
-            obj.prekern = round(val*1e-3/ts);
+            validateattributes(val,{'numeric'},{'scalar','finite','nonnegative'});
+            obj.prekern=val/1000/diff(obj.TrialTime_{1}(1:2));
             obj.performPrePro();
         end
-
-         function value = get.PostKern(obj)
-            value = obj.postkern;
-        end
+        function value = get.PostKern(obj), value=obj.postkern; end
         function set.PostKern(obj,val)
-            ts = diff(obj.TrialTime_{1}(1:2));
-            obj.postkern = round(val*1e-3/ts);
-            if obj.currentEmbeddingMethod == ""
-                return;
-            end
-            for ar = obj.UArea'
-                obj.aMask = ar;
-                obj.findEmbedding(obj.currentEmbeddingMethod,true);
-            end
+            assert(val==0,'embedding:PostSmoothing','Post-smoothing is disabled for quantitative embeddings.');
+            obj.postkern=0;
         end
-
         function set.BinWidth(obj,val)
-            ts = diff(obj.TrialTime_{1}(1:2));
-            obj.binwidth = round(val*1e-3/ts);
-            obj.performPrePro();
+            step=diff(obj.TrialTime_{1}(1:2))*1000;
+            validateattributes(val,{'numeric'},{'scalar','positive','finite'});
+            assert(abs(val/step-round(val/step))<1e-8,'embedding:BinWidth','Bin width must be an integer number of samples.');
+            obj.binwidth=round(val/step); obj.performPrePro();
         end
         function value = get.BinWidth(obj)
-            ts = diff(obj.TrialTime_{1}(1:2));
-            value = obj.binwidth*ts*1e3;
+            value=obj.binwidth*diff(obj.TrialTime_{1}(1:2))*1000;
         end
-    
         function value = get.VarExplained(obj)
-            amask = ismember(obj.UArea,obj.aMask_);
-            if isempty(obj.VarExplained_) || ...
-                    length(obj.VarExplained_) < find(amask,1,'last')
-                orignial = cat(2,obj.S{:});
-                projected = obj.Winv{:} * cat(2,obj.E{:});
-                r2 = NeuralEmbedding.explainedVar(orignial,projected);
-                obj.VarExplained_(amask) = r2(1,2);
+            models=obj.Model; value=cell(size(models));
+            for j=1:numel(models)
+                if ~isempty(models{j}), value{j}=models{j}.cumulativeVariance; end
             end
-            value = obj.VarExplained_(amask);
         end
         function value = get.CanonCorr(obj)
             amask = ismember(obj.UArea,obj.aMask_);
@@ -726,7 +647,8 @@ classdef NeuralEmbedding < handle & ...
             value = obj.numPC;
         end
         function set.NumPC(obj,value)
-            obj.numPC = ceil(value);
+            validateattributes(value,{'numeric'},{'scalar','integer','positive'});
+            obj.numPC = value;
             obj.VarExplained_ = repmat([],1,obj.nArea);
         end
     
@@ -745,106 +667,17 @@ classdef NeuralEmbedding < handle & ...
         end
 
         function removeInactiveNeurons(obj)
-        %% REMOVEINACTIVENEURONS Remove inactive neurons from the data
-        % and replaces them with random spikes
-        %
-        % This function removes neurons with spike rates below a threshold
-        % and replaces them with random spikes.
-        %
-        % Input:
-        %   obj - the NeuralEmbedding object
-        %
-        % Returns:
-        %   nothing
-        %
-        % Parameters:
-        %   The threshold is set by the FRateLim property.
-        %   The acceptanceRatio property sets the ratio of trials with
-        %   spike rates above the threshold that are accepted as active.
-        %
-
-            % Copy the data into the preprocessed data structure
-            obj.P_ = obj.D_;
-
-            % Find the time difference between the last and first trial
-            TT = cellfun(@(t)t(end)-t(1),obj.TrialTime,'UniformOutput',false);
-
-            % Find the neurons with spike rates below the threshold
-            thSpikeRate = cellfun(@(d,t) (sum(d,2) ./ t) < obj.FRateLim,...
-                obj.D_,TT(:),...
-                'UniformOutput',false);
-            thSpikeRate = sum([thSpikeRate{:}],2) > (obj.nTrial * obj.acceptanceRatio);
-
-            % Get the indices of the inactive neurons
-            nanidx = false(size(obj.P_{1},1),1);
-            for nn = 1:numel(obj.P_)
-
-                % Set the inactive neurons to nan
-                obj.P_{nn}(thSpikeRate,:) = nan;
-
-                % Get the indices of the inactive neurons
-                nanidx = nanidx | any(isnan(obj.P_{nn}),2);
-            end
-
-            % Calculate the number of spikes to add to each inactive neuron
-            n = cellfun(@(tt)ceil((tt(end) - tt(1)) ...
-                    * 2 * obj.FRateLim),...
-                    obj.TrialTime);
-
-            % Replace inactive neurons with random spikes
-            for nn = 1:obj.nTrial
-                obj.P_{nn}(nanidx,:) = 0;
-
-                % Add random spikes to the inactive neurons
-                l = size(obj.P_{nn},2);
-
-                randomSpk = arrayfun(@(x)sparse(1,randperm(l,n(nn)),1,1,l),...
-                    1:sum(nanidx),'UniformOutput',false);
-                randomSpk = cat(1,randomSpk{:});
-                obj.P_{nn}(nanidx,:) = randomSpk;
-
-            end
+            % Never replace observations. Fit applies a recorded training-only mask.
+            obj.P_=obj.D_;
         end
-
         function binData(obj)
-        %% BINDATA Bin the data using a block diagonal matrix multiplication
-        % This function bins the data using a block diagonal matrix
-        % multiplication method, reducing the number of time points by the
-        % bin width.
-        %
-        % Input:
-        %   obj - the NeuralEmbedding object
-        %
-        % Returns:
-        %   nothing
-        %
-        % Parameters:
-        %   The bin width is set by the binwidth property. The resulting
-        %   subsampling property reflects the new bin width.
-
-            T     = cellfun(@length,obj.TrialTime_);
-            Tdown = floor(T./obj.binwidth);
-            Trest = T - Tdown*obj.binwidth;
-
-            % Binning as block diagonal matrix multiplication
-            blk = arrayfun(@(t)...
-                repmat({ones(obj.binwidth,1)},t,1),...
-                Tdown,'UniformOutput',false);
-
-            A = arrayfun(@(thisblk,tr,t)[blkdiag(thisblk{1}{:});sparse(tr,t)],...
-                blk,Trest,Tdown,...
-                'UniformOutput',false);
-
-            obj.P_ = cellfun(@(x,a) x * sparse(a),...
-                obj.P_,A(:),...
-                'UniformOutput',false);
-
-            obj.subsampling = obj.binwidth;
-
-            tMaskSub_ = cellfun(@(tm,a)logical(round(tm' * a./obj.subsampling)),...
-                obj.tMask_,A,...
-                'UniformOutput',false);
-            obj.tMaskSub = tMaskSub_(:);
+            validateattributes(obj.binwidth,{'numeric'},{'scalar','positive','integer'});
+            for j=1:obj.nTrial
+                raw=full(obj.D_{j}); nb=floor(size(raw,2)/obj.binwidth);
+                assert(nb>=2,'embedding:Bins','Each trial needs at least two full bins.');
+                obj.P_{j}=reshape(sum(reshape(raw(:,1:nb*obj.binwidth),obj.nUnits,obj.binwidth,nb),2),obj.nUnits,nb);
+            end
+            obj.subsampling=obj.binwidth; obj.tMask=obj.tMask_;
         end
 
         function smoothData(obj)
@@ -864,7 +697,7 @@ classdef NeuralEmbedding < handle & ...
             %   in the S_ property.
 
             obj.S_ = cellfun(@(x)NeuralEmbedding.smoother(x,...
-                obj.prekern,obj.causalSmoothing,obj.useGpu),...
+                obj.prekern/obj.binwidth,obj.causalSmoothing,obj.useGpu),...
                 obj.P_,'UniformOutput',false);
 
         end
@@ -887,6 +720,7 @@ classdef NeuralEmbedding < handle & ...
             % Calculate mean and std from all the data
             obj.mu = mean([obj.S_{:}],2);
             obj.ss = std([obj.S_{:}],[],2);
+            obj.ss(obj.ss==0)=1;
 
         end
     
@@ -2011,129 +1845,25 @@ classdef NeuralEmbedding < handle & ...
         end
         
         % Bins spike timestamps aligned to triggers and returns a cell per trial wrapping a sparse matrix.
-        function D = makeSparseTrain(spikeTimes, unitIDs, triggers, window, binL)
-            % binSpikesToSparse - Bins spike timestamps aligned to triggers and returns a sparse matrix.
-            %
-            % Syntax:
-            %   spkMat = binSpikesToSparse(spikeTimes, unitIDs, triggers, window)
-            %   spkMat = binSpikesToSparse(spikeTimes, unitIDs, triggers, window, binL)
-            %
-            % Inputs:
-            %   spikeTimes - Vector of spike timestamps (in seconds).
-            %   unitIDs    - Vector of unit identifiers corresponding to each spike.
-            %   triggers   - Vector of trigger timestamps (in seconds) to which activity is aligned.
-            %   window     - Two-element vector [tStart, tEnd] defining the time window (in seconds)
-            %                relative to each trigger.
-            %   binL       - (Optional) Bin length in seconds (default: 0.001 sec, i.e. 1 ms).
-            %
-            % Output:
-            %   spkMat - Sparse matrix with nUnits rows and (nTrials*nBins) columns. Each row corresponds
-            %            to one unique unit and for each trigger the binned spike count in the specified
-            %            window is concatenated horizontally.
-            %
-            % Example:
-            %   % Generate example data:
-            %   spikeTimes = rand(1000,1)*10;    % 1000 spikes over 10 seconds
-            %   unitIDs    = randi(5, 1000, 1);    % spikes from 5 units
-            %   triggers   = 1:0.5:9.5;            % triggers every 0.5 sec from 1 to 9.5 sec
-            %   window     = [-0.1 0.3];           % analyze from 100 ms before to 300 ms after trigger
-            %   spkMat = binSpikesToSparse(spikeTimes, unitIDs, triggers, window);
-            %
-            % See also: histcounts, sparse
-
-            if nargin < 5 || isempty(binL)
-                binL = 0.001; % default bin length: 1 ms
-            end
-
-            % Determine unique units and basic dimensions
-            uniqueUnits = unique(unitIDs);
-            nUnits  = numel(uniqueUnits);
-            nTrials = numel(triggers);
-            nBins   = round((window(2) - window(1)) / binL); % number of bins per trial
-
-
-            % Define bin edges for histograms
-            edges = window(1):binL:window(2);
-
-            % Preallocate final cell array
-            D = cell(nTrials,1);
-
-            % Loop over trials and units to bin spikes
-            for trial = 1:nTrials
-                % Get the current trigger time
-                tTrigger = triggers(trial);
-
-                % For efficiency, find spikes that occur roughly in the whole window (plus margin)
-                % This can reduce searching time if spikeTimes is large.
-                trialStart = tTrigger + window(1);
-                trialEnd   = tTrigger + window(2);
-                trialSpkIdx = spikeTimes >= trialStart & spikeTimes < trialEnd;
-
-                % If no spikes fall in this trial window, skip to next trial.
-                if ~any(trialSpkIdx)
-                    spkMat = zeros(nUnits, nBins);
-                    D{trial} = sparse(spkMat);
-                    continue;
-                end
-
-                % Get the subset of spikes for this trial
-                relSpikeTimes = spikeTimes(trialSpkIdx) - tTrigger;
-                relUnitIDs    = unitIDs(trialSpkIdx);
-
-                % Preallocate sparse matrix:
-                % total columns = nTrials * nBins, rows = nUnits.
-                spkMat = zeros(nUnits, nBins);
-
-
-                % Process each unit separately
-                for u = 1:nUnits
-                    % Logical index for spikes from the current unit in this trial
-                    idx = (relUnitIDs == uniqueUnits(u));
-                    if any(idx)
-                        % Compute the histogram for this unit's spikes
-                        counts = histcounts(relSpikeTimes(idx), edges);
-                        % Place counts into the corresponding columns for this trial.
-                        spkMat(u, :) = counts;
-                    end
-                end
-                D{trial} = sparse(spkMat);
-            end
+        function [D,unitOrder,time] = makeSparseTrain(spikeTimes,unitIDs,triggers,window,binL,unitOrder)
+            % Explicit row order is required, including silent matched units.
+            assert(nargin>=6,'embedding:UnitOrder', ...
+                'Supply unitOrder, including silent units; or use embedding.binSpikes.');
+            if isempty(binL), binL=0.001; end
+            assert(numel(spikeTimes)==numel(unitIDs),'embedding:Spikes','Spike IDs and times must agree.');
+            unitOrder=string(unitOrder(:)); ids=string(unitIDs(:));
+            assert(numel(unique(unitOrder))==numel(unitOrder) && all(ismember(ids,unitOrder)), ...
+                'embedding:UnitOrder','Unit order must be unique and cover all spike IDs.');
+            spikes=cell(numel(unitOrder),1);
+            for u=1:numel(unitOrder), spikes{u}=spikeTimes(ids==unitOrder(u)); end
+            [D,time]=embedding.binSpikes(spikes,triggers,window,1000*binL);
+            D=cellfun(@sparse,D,'UniformOutput',false);
         end
 
         function obj = loadobj(obj)
-            fprintf(1,'Loading %s.%s: loading data ',obj.Animal,obj.Session);
-            obj.E_  = cell(obj.nTrial,1 + obj.nArea);
-            if isempty(obj.W_),obj.W_ = cell(1,1 + obj.nArea);end
-            if isempty(obj.Winv_),obj.Winv_ = cell(1,1 + obj.nArea);end
-            fprintf(1,repmat('\b',1,13));
-            fprintf(1,'preprocessing');
-            performPrePro(obj);
-            
-            fprintf(1,repmat('\b',1,13));
-            fprintf(1,'projecting');
-            currentAmask = unique(obj.Area(any(obj.aMask,2)));
-            for ar = obj.UArea(:)'
-                obj.aMask = ar;
-                E = ...
-                    embedding.(obj.currentEmbeddingMethod).project(obj.S,obj.W);
-                % standardize data
-                E_s = cellfun(@(x)(x - mean(x,2)./std(x,[],2)),...
-                    E,'UniformOutput',false);
-
-                fprintf(1,repmat('\b',1,10));
-                fprintf(1,'smoothing');
-                amask = ismember(obj.UArea,obj.aMask_);
-                cmask = obj.cMask;
-                % Smooth the data using the smoother
-                obj.E_(cmask,amask) = cellfun(@(x)NeuralEmbedding.smoother(x,...
-                    obj.postkern,obj.causalSmoothing,obj.useGpu),...
-                    E_s,'UniformOutput',false);
-            end
-            obj.aMask = currentAmask;
-            fprintf(1,repmat('\b',1,9));
-            fprintf(1,'done!');
-            fprintf(1,'\n');
-
+            % Cached trajectories and complete fitted models are serialized verbatim.
+            % Loading never refits, reprojects or changes preprocessing.
         end
+
     end
 end

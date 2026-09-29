@@ -1,51 +1,18 @@
-function [Dout,TrialTime,nUnits,nTrial,Condition,Area,Dishomogeneous] = Cell(Din,opts)
-    optsDefault = structfun(@isempty,opts,'UniformOutput',false);
-
-    % TODO check for fs
-    if optsDefault.fs
-        error('fs field is missing in opts structure.\nIt is required when converting data from double format.\nPlease input the sampling frequency (in Hz) in opts.fs.');
-    end
-    % Get the number of trials
-    nTrial = length(Din);
-    % Get the number of units
-    nUnits  = unique(cellfun(@(x)size(x,1),Din));
-    % Get the trial lengths
-    TrialL    = cellfun(@(x)size(x,2),Din);
-
-
-    if length(unique(TrialL)) == 1
-
-        Dishomogeneous = false;
-        dataclass = cellfun(@(x)issparse(x),Din);
-        if not(all(dataclass))
-            tmp = cellfun(@sparse,Din(not(dataclass)),'UniformOutput',false);
-            Dout = Din;
-            Dout(not(dataclass)) = tmp;
-        else
-            Dout = Din;
-        end
-        TrialTime = opts.time;
-        if not(iscell(TrialTime))
-            TrialTime = repmat({TrialTime},nTrial,1);
-        else
-            TrialTime = repmat(TrialTime(1),nTrial,1);
-        end
-        Condition   = opts.condition;
-        Area        = opts.area;
-        return;
-    end
-
-    Dishomogeneous = true;
-        Dout = cellfun(@(x) sparse(x),...
-            Din,'UniformOutput',false);
-    Dout = Dout(:);
-    
-    TrialTime = opts.time;
-    
-    Condition   = opts.condition;
-    Area        = opts.area;
-    
-    
-    end
-    
-    
+function [D,TrialTime,nUnits,nTrial,Condition,Area,Dishomogeneous] = Cell(D,opts)
+D=embedding.trials(D); nUnits=size(D{1},1); nTrial=numel(D);
+lengths=cellfun(@(x)size(x,2),D); Dishomogeneous=numel(unique(lengths))>1;
+if isempty(opts.time)
+    TrialTime=cellfun(@(x)(0:size(x,2)-1)/opts.fs,D,'UniformOutput',false);
+elseif iscell(opts.time)
+    assert(numel(opts.time)==nTrial,'embedding:Time','One time vector per trial is required.');
+    TrialTime=opts.time(:);
+else
+    assert(~Dishomogeneous,'embedding:Time','Variable length trials require time-vector cells.');
+    TrialTime=repmat({opts.time(:)'},nTrial,1);
+end
+for j=1:nTrial
+    assert(numel(TrialTime{j})==lengths(j) && all(abs(diff(TrialTime{j})-1/opts.fs)<1e-8), ...
+        'embedding:Time','Time vectors must match sample counts and fs. Use bin centres, not linspace endpoints.');
+end
+Condition=string(opts.condition(:)); Area=string(opts.area(:));
+end

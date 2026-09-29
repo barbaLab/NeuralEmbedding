@@ -65,18 +65,16 @@ function [estParams, seq, LL, iterTime] = em(currentParams, seq, varargin)
   LL           = [];
   LLi          = 0;
   iterTime     = [];
-  varFloor     = minVarFrac * diag(cov([seq.y]'));
+  varFloor     = minVarFrac * var([seq.y],1,2);
   
   % Loop once for each iteration of EM algorithm
   for i = 1:emMaxIters
     if verbose
       fprintf('\n');
     end
-    rand('state', i);
-    randn('state', i);
     tic;
 
-    fprintf('EM iteration %3d of %d', i, emMaxIters);
+    if verbose, fprintf('EM iteration %3d of %d', i, emMaxIters); end
     if (rem(i, freqLL) == 0) || (i<=2)
       getLL = true;
     else
@@ -150,40 +148,17 @@ function [estParams, seq, LL, iterTime] = em(currentParams, seq, varargin)
     tEnd     = toc;
     iterTime = [iterTime tEnd];
 
-    % Display the most recent likelihood that was evaluated
-    if verbose
-      if getLL
-        fprintf('       lik %g (%.1f sec)\n', LLi, tEnd);
-      else
-        fprintf('\n');
-      end
-    else
-      if getLL
-        fprintf('       lik %g\r', LLi);
-      else
-        fprintf('\r');
-      end
+    if verbose && getLL, fprintf(' likelihood %.9g\n',LLi); end
+    if getLL && ~isfinite(LLi)
+        error('embedding:NonfiniteLikelihood','GPFA likelihood is nonfinite.');
     end
-    
-    % Verify that likelihood is growing monotonically
-    if i<=2
-      LLbase = LLi;
-    elseif (LLi < LLold)
-      fprintf('\nError: Data likelihood has decreased from %g to %g\n',... 
-        LLold, LLi);
-      keyboard;
-    elseif ((LLi-LLbase) < (1+tol)*(LLold-LLbase))
-      break;
+    if getLL && i>2
+        if LLi < LLold - 1e-6*max(1,abs(LLold))
+            error('embedding:LikelihoodDecrease','GPFA likelihood decreased materially.');
+        end
+        if abs(LLi-LLold) <= tol*max(1,abs(LLold))
+            break;
+        end
     end
   end
-  fprintf('\n');
-
-  if length(LL) < emMaxIters
-    fprintf('Fitting has converged after %d EM iterations.\n', length(LL)); 
-  end
-  
-  if any(diag(currentParams.R) == varFloor)
-    fprintf('Warning: Private variance floor used for one or more observed dimensions in GPFA.\n');
-  end
- 
   estParams = currentParams;

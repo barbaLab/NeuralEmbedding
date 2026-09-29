@@ -1,26 +1,4 @@
-function [E ,C ,VarExplained] = reduce(D,dims)
-
-        % PCAREDUCE Internal function for PCA
-        %   PCAREDUCE(D,DIMS) returns a structure of the same form as D, except
-        %   the data has been reduced with PCA. All conditions and trials are
-        %   considered together to get the best joint reduction.
-
-        E = cell(size(D));
-        C = cell(1);
-        VarExplained = cell(1);
-
-        % Agglomerate all of the conditions, and perform PCA
-        alldata = [D.data];
-        [u,sc,lat] = pca(alldata');
-
-        % For each condition, store the reduced version of each data vector
-        index = 0;
-        for i=1:length(D)
-            D(i).data = sc(index + (1:size(D(i).data,2)),:)';
-            index = index + size(D(i).data,2);
-        end
-        [E{:}] = deal(D.data);
-        C{1} = u;
-        VarExplained{1} = cumsum(lat(dims)) ./ sum(lat);  % eigenvalues
-
-    end
+function [E, model] = reduce(D,p)
+%REDUCE Count-trial fitting API. Returns the complete fitted model.
+[model,out]=embedding.fit(D,'PCA',p); E=out.latent;
+end

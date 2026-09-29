@@ -16,46 +16,52 @@ if nargin<3
     projectOnly = false;
 end
 
+% Count-based PCA/FA/GPFA path. All fitted parameters are retained.
+if any(strcmpi(type,{'PCA','SmoothPCA','FA','GPFA'}))
+    if strcmpi(type,'SmoothPCA'), type='PCA'; end
+    type=upper(string(type));
+    assert(obj.postkern==0,'embedding:PostSmoothing','Post-smoothing is disabled for quantitative embeddings.');
+    masks=obj.tMask(obj.cMask);
+    for j=1:numel(masks)
+        ix=find(masks{j});
+        assert(numel(ix)>=2 && all(diff(ix)==1),'embedding:TimeMask','Use a contiguous interval per trial.');
+    end
+    D=obj.P; areaMasks=obj.aMask; slots=find(ismember(obj.UArea,obj.aMask_));
+    E=cell(size(D)); W=cell(1,size(D,2)); VarExplained=cell(size(W));
+    for j=1:size(D,2)
+        if projectOnly
+            model=obj.Models_{slots(j)};
+            assert(~isempty(model) && model.method==type,'embedding:Model','No compatible fitted model.');
+            assert(abs(model.options.binWidthMs-obj.BinWidth)<1e-8,'embedding:BinWidth','Refit after changing bin width.');
+        else
+            p=obj.FitOptions; p.dimension=obj.NumPC; p.binWidthMs=obj.BinWidth;
+            p.transform='none'; if obj.useSqrt, p.transform='sqrt'; end
+            p.standardize=obj.zscore; p.smoothWidthMs=0;
+            if type=="PCA", p.smoothWidthMs=obj.PreKern; end
+            p.minRateHz=obj.FRateLim; p.minActiveTrialFraction=obj.acceptanceRatio;
+            p.unitIds=obj.UnitIds(areaMasks(:,j));
+            model=embedding.fit(D(:,j),type,p);
+            obj.Models_{slots(j)}=model;
+        end
+        inferenceD=D(:,j);
+        if obj.Reproject
+            inferenceD=cellfun(@(x)x(areaMasks(:,j),:),obj.P_(obj.cMask),'UniformOutput',false);
+        end
+        result=embedding.infer(model,inferenceD,[],obj.UnitIds(areaMasks(:,j)));
+        E(:,j)=result.latent;
+        weights=zeros(model.options.dimension,sum(areaMasks(:,j)));
+        weights(:,model.unitMask)=model.orthLoadings';
+        W{j}=weights;
+        obj.W_{slots(j)}=weights; obj.Winv_{slots(j)}=weights';
+        obj.E_(obj.cMask,slots(j))=result.latent;
+        VarExplained{j}=model.cumulativeVariance;
+    end
+    obj.currentEmbeddingMethod=type;
+    return;
+end
+
 % switch through the different algorithms
 switch deblank(type)
-    case {'SmoothPCA','PCA','pca'}
-        type = "PCA";
-        % Get the names of the parameters for this algorithm
-        parNames = ["numPC"];
-        % Get the parameters for this algorithm
-        pars = obj.assignEPars(parNames,type);
-        pars.numPC = min(sum(obj.aMask),30);
-        pars.projectOnly = projectOnly;
-        % try
-            % Compute the embedding using PCA
-            [E,W,Winv,VarExplained] = ...
-                embedding.PCA(obj.S,pars,obj.W);
-        % catch er
-        %     % If the algorithm fails, set flag to false and rethrow the error
-        %     flag = false;
-        %     rethrow(er);
-        %     return;
-        % end
-
-    case {'GPFA','gpfa'}
-        type = "GPFA";
-        % Get the names of the parameters for this algorithm
-        parNames = ["subsampling","numPC","TrialL"];
-        % Get the parameters for this algorithm
-        pars = obj.assignEPars(parNames,type);
-        pars.numPC = obj.NumPC;
-        pars.projectOnly = projectOnly;
-        try
-            % GPFA does not need presmoothing. It gets as input P instead of S
-            [E, W, VarExplained] = ...
-                embedding.GPFA(obj.P, pars, obj.W);       
-            Winv = {pinv(W{1})};
-        catch er
-            % If the algorithm fails, set flag to false and rethrow the error
-            flag = false;
-            rethrow(er);
-            return;
-        end
     case {'CCA','cca'}
         type = "CCA";
         % Get the names of the parameters for this algorithm
@@ -163,8 +169,7 @@ if obj.Reproject
 end
 
 % standardize data
-E_s = cellfun(@(x)(x - mean(x,2)./std(x,[],2)),...
-            E,'UniformOutput',false);
+E_s = E;
 
 % smooth data
 amask = ismember(obj.UArea,obj.aMask_);

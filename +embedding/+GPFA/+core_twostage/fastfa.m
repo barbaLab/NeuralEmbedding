@@ -44,7 +44,7 @@ function [estParams, LL] = fastfa(X, zDim, varargin)
   verbose    = false;
   embedding.GPFA.util.assignopts(who, varargin);
 
-  randn('state', 0);
+  % RNG is controlled by the caller and restored by embedding.fit.
   [xDim, N] = size(X);
     
   % Initialization of parameters
@@ -113,12 +113,11 @@ function [estParams, LL] = fastfa(X, zDim, varargin)
       Ph = max(varFloor, Ph);
     end
        
-    if i<=2
-      LLbase = LLi;
-    elseif (LLi < LLold)
-      disp('VIOLATION');
-    elseif ((LLi-LLbase) < (1+tol)*(LLold-LLbase))
-      break;
+    if i>2
+      if LLi < LLold - 1e-6*max(1,abs(LLold))
+        error('embedding:LikelihoodDecrease','FA likelihood decreased materially.');
+      end
+      if abs(LLi-LLold) <= tol*max(1,abs(LLold)), break; end
     end
   end
 

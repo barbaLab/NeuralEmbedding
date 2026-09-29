@@ -1,0 +1,131 @@
+# PCA / FA / GPFA: revised analysis contract
+
+Regenerate old fits and downstream metrics. A saved loading matrix cannot be upgraded into a GPFA model. The new R03 entry point returns explicit model records and validation outputs, rather than legacy `NeuralEmbedding` handles.
+
+The primary R03 analysis fits each animal × session × area independently, with matched units and balanced trial counts. Refitting gives each session an opportunity to learn its own representation. A reproducible deficit after refitting supports reduced neural predictability, subject to controls for rates, noise, task composition, sampling and scale. Dimensionality and trajectory extent do not have an intrinsically healthy direction.
+
+## Setup and tests
+
+MATLAB R2024b is the development environment. Statistics and Machine Learning Toolbox supplies percentile calculations. Parallel Computing Toolbox is optional for analysis and required by the serial/parallel equivalence test. The vendored Yu et al. GPFA implementation supplies exact inference and EM, with repaired integration, likelihood checks and covariance accumulation.
+
+```matlab
+root = 'C:\Users\fedba\Documents\MATLAB\NeuralEmbedding';
+addpath(root);                 % do not recursively add package directories
+addpath(fullfile(root,'tests'));
+results = run_all(fullfile(tempdir,'NeuralEmbedding_tests'));
+```
+
+## Fitting and inference
+
+`D` is a column cell array of trials. Each trial contains **neurons × time bins of nonnegative integer spike counts**. Row identity and order must agree across trials. Unequal trial lengths are supported. Numeric neurons × bins or neurons × bins × trials arrays are also accepted. Do not pass rates, smoothed data, z-scores or already square-root-transformed observations.
+
+```matlab
+p = embedding.options();
+p.binWidthMs = 20;
+p.dimension = 3;
+p.unitIds = matchedUnitIds;
+p.nStarts = 2;
+[model, fit] = embedding.fit(Dtrain,'GPFA',p);
+assert(model.fitDiagnostics.converged);
+test = embedding.infer(model,Dtest,[],matchedUnitIds);
+save('gpfa_fit.mat','model','fit','test','-v7.3');
+```
+
+Supported methods are PCA, FA and GPFA. Defaults use square-root counts without per-neuron standardization. Training alone determines centring, optional scale and unit filtering. Constant units and explicitly configured low-rate units are excluded with a recorded mask; no synthetic spikes are inserted. Changing a test batch does not change preprocessing.
+
+`smoothWidthMs` is Gaussian standard deviation in milliseconds, applied within each trial for PCA only. FA and GPFA reject nonzero presmoothing. GPFA learns temporal covariance using whole trials without hidden segmentation. Quantitative trajectories have no post-hoc latent z-scoring or smoothing.
+
+Models retain input/retained unit IDs, preprocessing, full parameters, native and orthogonal loadings, coordinate transform, spectra, seed, iteration histories, restart diagnostics, noise-floor indicators, GPFA timescales and MATLAB version. Converged starts are preferred by likelihood. If all valid starts reach their iteration limit, the returned model is explicitly unconverged and must not supply downstream metrics. Numerical failures are errors, never zero trajectories.
+
+`nativeLatent` and `latent` obey `C*x = Corth*xOrth`. FA/GPFA return per-bin posterior covariance in orthogonal coordinates. `prediction` is in transformed observation units with centring/scaling undone: square-root counts by default, **not firing rate**. GPFA posterior smoothing uses observations on both sides of a time point and is not a causal forecast.
+
+PCA `cumulativeVariance` describes its full training covariance spectrum. FA/GPFA describe cumulative model-implied shared covariance divided by total model-implied covariance, generally ending below one. These quantities are not interchangeable. GPFA posterior-mean covariance is not the model's shared covariance.
+
+The `NeuralEmbedding` class delegates PCA/FA/GPFA to this API and serializes models and cached trajectories without recomputation on load. `Model` exposes the records. `P` supplies raw binned counts; `S` remains a separate display/legacy path. Prefer the functional API for quantitative work. Set `BinWidth` and `PreKern` in milliseconds; lower-case constructor `pars.binwidth` remains a raw-sample count. `Reproject=true` fits a contiguous `tMask` interval and infers the full trial; `TrialTime` then covers the full inferred interval. A GPFA loading transpose is not a GPFA inference operator. CCA, old metric helpers and diagnostics outside the documented path have not been validated by this revision.
+
+## Held-out validation
+
+```matlab
+cv = embedding.crossValidate(D,["PCA","FA","GPFA"],[1 2 3 4 6], ...
+    struct('outerFolds',3,'innerFolds',3,'foldMode','blocked', ...
+    'groupIds',trialGroups,'fitOptions',p,'useParallel',true));
+disp(cv.summary)
+```
+
+Outer folds hold out whole trial groups. Inner folds select dimension through leave-one-neuron-out prediction on separate validation trials. Target-neuron loadings use training observations; withheld test values never enter the inference predicting them. PCA uses least-squares inference from observed loading rows; FA/GPFA use conditional posterior inference. Unfittable or unconverged candidates are ineligible. Exact ties choose the smallest rank. Candidate errors, folds and fitted outer models are saved.
+
+Every method predicts the **same unsmoothed transformed-count target**. MSE and predictive R² are reported against a training-only constant response and, for equal-length aligned trials, a training-only event-locked mean. Negative R² is valid. Tuning averages fold MSE equally; scores also retain squared error and observation counts. Overlapping windows must share a group ID. Blocked folds follow input order, so supply trials chronologically. These scores measure within-session neural prediction, not behavioural prediction across animals.
+
+`embedding.selectDimension` tunes a final full-data descriptive fit. Its tuning loss is not an unbiased performance estimate; use outer-fold scores. Bin width and PCA smoothing are fixed per run. Prespecify them or add a correctly nested search before comparing predictive performance; choosing them on outer-fold results reuses the test data.
+
+## Participation ratio and parallel analysis
+
+```matlab
+X = cellfun(@sqrt,D,'UniformOutput',false);
+[pr, info] = diagnostics.ParticipationRatio(X);
+sharedPR = diagnostics.ParticipationRatio(model.loadings*model.loadings', ...
+    struct('input','covariance'));
+pa = diagnostics.pars.ParallelAnalysis();
+pa.nShuffle = 500;
+pa.null = 'circularShift';
+pa.useParallel = true;
+out = diagnostics.ParallelAnalysis(X,pa);
+```
+
+Diagnostics accept cells of neurons × bins, or a numeric **observations × neurons** matrix. PR uses `trace(C)^2 / sum(C.^2,'all')` with scale protection, no eigenvalue floor, and an undefined result for zero variance. Invalid covariance matrices are rejected. Observed-population PR, model-shared PR and PR of truncated trajectories are different estimands. Standardization changes the target from covariance to correlation structure. PR remains a finite-sample descriptive estimator; no automatic correction treats autocorrelated bins as independent samples.
+
+Parallel analysis keeps trial boundaries. Its nulls answer different questions:
+
+- `circularShift`: shifts each neuron independently within each trial, preserving its waveform under a periodic-boundary assumption while disrupting relative timing. Nonstationarity and wrap boundaries can matter.
+- `trialShuffle`: reassigns whole trials independently per neuron within condition and trial length. Supply `pa.conditions`. It preserves event-locked response distributions and tests excess trial correspondence; task-locked low-dimensional means remain in the null.
+- `independentBins`: permutes each neuron's bins within each trial. This reference destroys temporal structure and is not sufficient as a temporal null.
+
+Rank is the number of **leading consecutive** eigenvalues above their rank-specific null percentile, 95th by default. It is not a universal intrinsic dimension or animal-level significance test. Observed/null spectra and deterministic replicate substreams permit serial/parallel reproduction. Parallel execution is across CV jobs or surrogate replicates, with no nested pools. Small jobs may be faster serially.
+
+## Revised R03 entry point
+
+For the supplied `NE_prepost_gpfa.mat`, use:
+
+```matlab
+cfg = embedding.r03Config();
+cfg.animals = "A16";         % first availability-based implementation pilot
+cfg.foldMode = 'random';    % saved trial order is not verified as chronological
+cfg.useParallel = true;
+run = run_R03_embedding_validation('C:/path/to/new_validation_run',cfg);
+```
+
+This loads `NE_`, imports **only original counts and metadata**, and assigns stable per-animal row IDs using the data owner's validated matching. The supplied object contains 44 sessions from 11 animals, with 96–172 units per animal and 1-ms samples from −2 to 1.999 s. Counts are cropped and summed into the requested bins; bin centres are derived from the stored sample grid. Models, smoothing settings and masks from the old object are not reused.
+
+The historical object lacks absolute trial times and original acquisition trial IDs. Imported trial IDs record saved row order. The runner saves `inputCaveats` stating that overlapping windows and chronological order are unverified. Trial-wise CV from this import is provisional until that dependence has been checked. To provide known dependence groups, call `sessions=embedding.r03FromNE(NE_,cfg)`, set each session's `groupIds` using acquisition metadata, update its `validationCaveat` to describe the check, then pass the sessions to the revised builder. Stored condition labels are preserved verbatim; outcome composition is not balanced automatically.
+
+For a fresh extraction from the nigeLab tank, the alternative interface is:
+
+```matlab
+cfg = embedding.r03Config();
+cfg.animals = "A37";  % illustrative; choose pilot by availability, not effect
+cfg.useParallel = true;
+cfg.sessionInfo = readtable('session_info.csv','TextType','string');
+unitMap = readtable('validated_unit_map.csv','TextType','string');
+run = buildNEobject_R03LesionStudy_revised(tankObj,unitMap, ...
+    'C:\Users\fedba\Work\Projects\R03\Lesion\Results\Dynamics\EmbeddingValidation_pilot',cfg);
+```
+
+Use a new output directory. Defaults: 20-ms bins, −1 to +1 s around `GraspStarted`, RFA and S1 separately, ranks `[1 2 3 4 6 8]`, three outer and inner blocked folds, two starts and 500 circular-shift surrogates. These are starting settings, not biologically validated choices. The tank adapter keeps stereotyped trials with exactly one alignment event and a full acquisition window, and groups overlapping windows. The data location and animal/session extraction follow the original `buildNEobject_R03LesionStudy`.
+
+The explicit `unitMap` table has `animal`, `session`, `unitId`, `channel`, `cluster`, `area`. IDs must be validated across sessions within an animal; channel/cluster identify that session's source. The session key is `block.Meta.ExpPhase`. `cfg.sessionInfo` has `animal`, `session`, `phase` (`Pre`/`Post`), `recordingStartSec`, `recordingEndSec`. Bounds use the same clock as spikes/events and must not be inferred from the first/last spike. Only explicitly listed sessions are included.
+
+Alternatively pass normalized session structures as input and `[]` for `unitMap`. Required fields: `animal`, `session`, `phase`, `counts`, `time` (bin centres, seconds), `binWidthMs`, `unitIds`, `area`, `trialIds`, `groupIds`. Optional `conditions` has one trial-population label per trial and is required by this runner for `trialShuffle`. Supply experimental conditions explicitly; the tank adapter does not infer them.
+
+`embedding.binSpikes` takes one timestamp vector per mapped unit, preserving silent rows and excluding the right window endpoint. `NeuralEmbedding.makeSparseTrain` requires explicit `unitOrder` as its sixth argument for the same reason.
+
+The runner intersects matched IDs across an animal's included sessions and samples equal trial counts while preserving chronology and a selection audit. It balances total counts, not outcome composition. Review the intersection and use repeated subsampling and condition-balanced sensitivity runs before biological claims. The animal remains the biological replicate.
+
+Outputs include locked inputs/configuration/selection audit, SHA-256 source/binary manifest, per-session/area MAT files, complete nested-CV records, final selected models/inference, observed-population PR, surrogate spectra, `validation.csv` and `run.mat`. Inspect each record's `error`, each final model record's `error`, convergence flags and `inputCaveats`. A saved file does not imply a successful fit. No length, dispersion or impairment associations are computed at this stage.
+
+## Before biological interpretation
+
+After numerical tests, validate one real matched-unit animal across phases, then freeze cohort choices. Examine convergence/timescales, noise floors, latent stability, residual structure, sampling curves, rate/gain and noise controls, task composition and preprocessing. For complementary transfer, use `embedding.infer(preModel,postCounts,[],unitIds)` with original preprocessing and a separately held-out pre-session reference. Transfer and independent refits answer different questions.
+
+Behavioural claims require animal-level effects, uncertainty, influence checks and animal-wise prediction where feasible. A significant neural change and nonsignificant local-activity change do not establish greater explanatory value for dynamics.
+
+References: [GPFA](https://users.ece.cmu.edu/~byronyu/papers/YuJNP2009.pdf), [Neural Latents Benchmark](https://arxiv.org/abs/2109.04463), [few-shot validation](https://pmc.ncbi.nlm.nih.gov/articles/PMC12779162/), [structured surrogates](https://www.nature.com/articles/nn.4617), [finite-sample dimensionality bias](https://arxiv.org/abs/2509.26560).
