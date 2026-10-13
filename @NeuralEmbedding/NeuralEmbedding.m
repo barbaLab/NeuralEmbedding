@@ -82,8 +82,11 @@ classdef NeuralEmbedding < handle & ...
         Meta                    = struct("AnName","","ExpGroup","");
     end
 
-    properties (GetAccess = public,SetAccess = private)
+    properties (GetAccess = public,SetAccess = public)
+        MetricResults cell = {} % Versioned full results; separate from legacy M.
         UnitIds string
+        TrialIds string
+        GroupIds string
         Animal
         Session
 
@@ -123,7 +126,7 @@ classdef NeuralEmbedding < handle & ...
 
         VarExplained_ double                                               % cell storing variance explained values
         CanonCorrelation_ cell                                             % cell storing canonical correlation iof applicable
-        numPC double = 6
+        numPC double = 3
     end
 
     % Transient stores
@@ -136,50 +139,40 @@ classdef NeuralEmbedding < handle & ...
     %% Constructor
     methods
         function obj = NeuralEmbedding(D,opts)
-       % NEURALEMBEDDING Construct an instance of NeuralEmbedding class.
-        %   OBJ = NeuralEmbedding(D) creates an instance of NeuralEmbedding
-        %   class, where D is either a 1x nTrial struct array with at least a
-        %   data field nNueronsxT or nNueronsxTxnTrial double (or sparse) array.
-        %   All the optional parameters are passed through the opts structure.
-        %   The available options are:
-        %       time : (1,:) time vector, if empty it is assumed to be
-        %       fs   : (1,:) sampling frequency (in Hz)
-        %       area : (1,:) area labels for each unit/channel
-        %       condition : (1,:) condition labels for each trial
+            %NEURALEMBEDDING Count trials + explicit reader metadata + fitOptions.
+            % Numeric, cell and canonical struct inputs share datareader.read.
+            % fitOptions uses embedding.options names and milliseconds. Without
+            % a binWidthMs override the input sample width is preserved.
             arguments
                 D
                 opts.time = []
                 opts.unitIds = []
-                opts.fs             (1,:) {mustBeNumeric} = 1e3
-                opts.area           (1,:) {mustBeText}    = string.empty
-                opts.condition      (1,:) {mustBeText}    = string.empty
-                
-                opts.pars           (1,:) struct = struct.empty
-
-                opts.animal         (1,:) string = ""
-                opts.session        (1,:) string = ""
+                opts.trialIds = []
+                opts.groupIds = []
+                opts.fs = []
+                opts.area = []
+                opts.condition = []
+                opts.fitOptions (1,1) struct = struct()
+                opts.animal (1,1) string = ""
+                opts.session (1,1) string = ""
             end
 
 
-            % Determine the type of data
-            if datareader.is.Struct(D,opts)
-                % If D is a struct convert it to the standard format
-                [D,TrialTime,nUnits,nTrial,Condition,Area,Dishomogeneous] = ...
-                    datareader.convert.Struct(D,opts);
-            elseif datareader.is.Double(D,opts)
-                % If D is a numeric array convert it to the standard format
-                [D,TrialTime,nUnits,nTrial,Condition,Area,Dishomogeneous] = ...
-                    datareader.convert.Double(D,opts);
-            elseif datareader.is.Cell(D,opts)
-                % If D is a cell array convert it to the standard format
-                [D,TrialTime,nUnits,nTrial,Condition,Area,Dishomogeneous] = ...
-                    datareader.convert.Cell(D,opts);
+            fitOptions=opts.fitOptions; readerOptions=rmfield(opts,'fitOptions');
+            if isfield(fitOptions,'unitIds') && ~isempty(fitOptions.unitIds)
+                if ~isempty(readerOptions.unitIds)
+                    assert(isequal(reshape(string(readerOptions.unitIds),[],1),reshape(string(fitOptions.unitIds),[],1)), ...
+                        'datareader:Conflict','Reader and fitOptions unit IDs disagree.');
+                end
+                readerOptions.unitIds=fitOptions.unitIds;
             end
-            
-            if isempty(opts.unitIds), opts.unitIds=string(1:nUnits); end
-            assert(numel(opts.unitIds)==nUnits && numel(unique(string(opts.unitIds)))==nUnits, ...
-                'embedding:UnitIds','Provide unique unit IDs matching data rows.');
-            obj.UnitIds=string(opts.unitIds(:));
+            inputData=datareader.read(D,readerOptions);
+            D=inputData.counts; TrialTime=inputData.time;
+            nUnits=inputData.nUnits; nTrial=inputData.nTrials;
+            Condition=inputData.condition; Area=inputData.area;
+            Dishomogeneous=~inputData.homogeneous;
+            obj.UnitIds=inputData.unitIds; obj.TrialIds=inputData.trialIds; obj.GroupIds=inputData.groupIds;
+            obj.Meta.ReaderProvenance=inputData.provenance;
             obj.Models_=cell(1,1+numel(unique(Area)));
             % Store the raw data
             obj.D_ = D(:);
@@ -207,11 +200,21 @@ classdef NeuralEmbedding < handle & ...
             obj.tMask = cellfun(@(t) true(length(t),1),obj.TrialTime_,...
                 'UniformOutput',false);
             
-            obj.Animal = opts.animal;
-            obj.Session = opts.session;
+            obj.Animal = inputData.animal;
+            obj.Session = inputData.session;
 
 
-            obj.setPars(opts.pars)
+            if ~isfield(fitOptions,'binWidthMs'), fitOptions.binWidthMs=inputData.sampleWidthMs; end
+            p=embedding.options(fitOptions);
+            ratio=p.binWidthMs/inputData.sampleWidthMs;
+            assert(ratio>=1-1e-8 && abs(ratio-round(ratio))<1e-8,'embedding:BinWidth', ...
+                'binWidthMs must be an integer multiple of the input sample width.');
+            obj.binwidth=round(ratio); obj.numPC=p.dimension;
+            obj.useSqrt=strcmp(p.transform,'sqrt'); obj.zscore=p.standardize;
+            obj.prekern=p.smoothWidthMs/inputData.sampleWidthMs;
+            obj.FRateLim=p.minRateHz; obj.acceptanceRatio=p.minActiveTrialFraction;
+            obj.FitOptions=rmfield(p,{'dimension','binWidthMs','transform','standardize', ...
+                'smoothWidthMs','minRateHz','minActiveTrialFraction','unitIds'});
 
             performPrePro(obj);
         end
@@ -655,17 +658,6 @@ classdef NeuralEmbedding < handle & ...
     end 
     %% Preprocessing methods
     methods (Access = private)
-        function setPars(obj,pars)
-            %SETPARS takes care of assigning custom parameters
-            
-            pNames = fieldnames(pars);
-            for pp = 1:numel(pNames)
-                pn = pNames{pp};
-                obj.(pn) = pars.(pn);
-                % set(obj,pn,pars.(pn));
-            end
-        end
-
         function removeInactiveNeurons(obj)
             % Never replace observations. Fit applies a recorded training-only mask.
             obj.P_=obj.D_;
@@ -724,101 +716,11 @@ classdef NeuralEmbedding < handle & ...
 
         end
     
-        function pars = assignEPars(obj,names,method)
-            %% ASSIGNEPARS Assign default parameters to the embedding method.
-            %
-            % obj.assignEPars(names,method) assigns the default parameters to the
-            % embedding method. The names of the parameters are expected to be in the
-            % names input. The method is expected to be in the method input. The
-            % resulting parameters are stored in the pars output.
-            %
-            % The parameters are assigned as follows:
-            %   1. The parameters are loaded from the method using the loadParams
-            %      method.
-            %   2. The default parameters are assigned from the properties of the
-            %      NeuralEmbedding object.
-            %   3. The resulting parameters are merged using the mergestructs
-            %      method.
-            % Load method parameters
-            if not(isscalar(obj))
-                pars = assignEPars(obj(1),names,method);
-                for ii=2:numel(obj)
-                    pars = [pars,assignEPars(obj(ii),names,method)];
-                end
-                return;
-            end
-            methodPars = embedding.(method).loadParams();
-
-            % Load default parameters from properties
-            names = string(names);
-            genericPars = struct();
-            for nn = names(:)'
-                genericPars.(nn) = obj.(nn);
-            end
-
-            % Merge parameters
-            pars = NeuralEmbedding.mergestructs(methodPars,genericPars);
-        end
-        function pars = assignMPars(obj,names,method)
-           %% ASSIGNMPARS Assign default parameters to the metric method.
-            %
-            % obj.assignMPars(names,method) assigns the default parameters to the
-            % metric method. The names of the parameters are expected to be in the
-            % names input. The method is expected to be in the method input. The
-            % resulting parameters are stored in the pars output.
-            %
-            % The parameters are assigned as follows:
-            %   1. The parameters are loaded from the method using the loadParams
-            %      method.
-            %   2. The default parameters are assigned from the properties of the
-            %      NeuralEmbedding object.
-            %   3. The resulting parameters are merged using the mergestructs
-            %      method.
-            
-            % Load method parameters
-            methodPars = metrics.pars.(method);
-
-            % Load default parameters from properties
-            names = string(names);
-            genericPars = struct();
-            for nn = names(:)'
-                if nn == "",continue;end
-                genericPars.(nn) = obj.(nn);
-            end
-
-            % Merge parameters
-            pars = NeuralEmbedding.mergestructs(methodPars,genericPars);
-        end
- 
-        function str = initMstruct(obj,data,type)
-           %% INITMSTRUCT Initialize a metrics structure
-            %
-            % obj.initMstruct(data,type) initializes a metrics structure with the
-            % data and type inputs. The resulting structure is stored in the str
-            % output.
-            %
-            % Input:
-            %   data - the data to be stored in the structure.
-            %   type - the type of the data to be stored in the structure.
-            %
-            % Returns:
-            %   str - the initialized structure.
-            str = struct('type',type,...
-                'date',datetime ,...
-                'condition',obj.cMask_,...
-                'data',data,...
-                'Area',obj.aMask_);
-
-            if strcmp(type,'DPrime')
-                str.Area = strjoin(str.Area,"∪");
-            end
-        end
-
     end
 
     %% Compute embeddings
     methods (Access=public)
-         flag = findEmbedding(obj,type,Area)
+         [E,W,VarExplained] = findEmbedding(obj,type,projectOnly)
 
          function [f, xi, evtLbl] = computeEventDensity(obj, eventToPlot, nbins, npoints)
              %COMPUTEEVENTDENSITY Compute event-density estimates along normalized trial arclength.
@@ -1043,7 +945,8 @@ classdef NeuralEmbedding < handle & ...
 
     %% Compute manifold metrices
     methods (Access=public)
-         flag = computeMetrics(obj,type)
+         [result,valid] = computeMetrics(obj,type,varargin)
+         in = metricInput(obj,metadata)
     end
 
     %% Plot data

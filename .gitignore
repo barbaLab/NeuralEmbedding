@@ -1,3 +1,6 @@
 
 \+embedding/\+UMAP/umapAndEpp/
 **/*.asv
+
+# User-owned configurations, data adapters and study entry points.
+/custom/
