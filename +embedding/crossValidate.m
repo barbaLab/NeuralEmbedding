@@ -2,14 +2,26 @@ function out = crossValidate(D, methods, dims, opts)
 %CROSSVALIDATE Nested whole-trial CV with leave-neuron-out test prediction.
 % Evaluates within-session neural prediction, not generalization to animals.
 if nargin<4, opts=struct(); end
-d=struct('outerFolds',5,'innerFolds',3,'seed',1,'foldMode','blocked', ...
-    'groupIds',[],'fitOptions',struct(),'useParallel',false);
-assert(isempty(setdiff(fieldnames(opts),fieldnames(d))),'embedding:CVOptions','Unknown CV options.');
-for f=string(fieldnames(d))', if ~isfield(opts,f), opts.(f)=d.(f); end, end
-D=embedding.trials(D); dims=unique(dims(:)'); methods=upper(string(methods(:)));
-validateattributes(dims,{'numeric'},{'integer','positive','nonempty'});
+opts=embedding.cvOptions(opts);
+D=datareader.trials(D); dims=unique(dims(:)'); methods=upper(string(methods)); methods=methods(:);
+validateattributes(dims,{'numeric'},{'vector','real','finite','integer','positive','nonempty'});
+assert(~isempty(methods) && all(ismember(methods,["PCA","FA","GPFA"])), ...
+    'embedding:Method','Choose PCA, FA and/or GPFA.');
 base=embedding.options(opts.fitOptions);
-outer=embedding.folds(numel(D),opts.outerFolds,opts.seed,opts.foldMode,opts.groupIds);
+if isempty(opts.outerFoldId)
+    outer=embedding.folds(numel(D),opts.outerFolds,opts.seed,opts.foldMode,opts.groupIds);
+else
+    outer=opts.outerFoldId(:);
+    assert(numel(outer)==numel(D) && all(ismember(outer,1:opts.outerFolds)) && ...
+        numel(unique(outer))==opts.outerFolds,'embedding:Folds','Invalid outer fold IDs.');
+    if ~isempty(opts.groupIds)
+        assert(numel(opts.groupIds)==numel(D),'embedding:Groups','One group ID per trial is required.');
+        groups=string(opts.groupIds(:));
+        for g=unique(groups)'
+            assert(numel(unique(outer(groups==g)))==1,'embedding:Folds','Dependent trials cross outer folds.');
+        end
+    end
+end
 if isempty(opts.groupIds), opts.groupIds=(1:numel(D))'; end
 n=numel(methods)*opts.outerFolds; results=cell(n,1);
 if opts.useParallel

@@ -1,0 +1,6 @@
+function t = idTable(in,trialIndex)
+tr=in.trials(trialIndex);
+t=table(string({tr.AnimalID})',string({tr.SessionID})',string({tr.Phase})', ...
+    string({tr.ConditionID})',string({tr.TrialID})',string({tr.OriginalTrialID})', ...
+    'VariableNames',{'AnimalID','SessionID','Phase','ConditionID','TrialID','OriginalTrialID'});
+end
