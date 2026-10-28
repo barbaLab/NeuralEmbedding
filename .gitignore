@@ -4,3 +4,6 @@
 
 # User-owned configurations, data adapters and study entry points.
 /custom/
+
+# Generated GitHub Actions reports and local CI output.
+/test-results/

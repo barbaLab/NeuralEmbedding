@@ -1,0 +1,90 @@
+name: MATLAB tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    name: Core tests (R2024b, Windows)
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      # Private repositories require a MathWorks batch licensing token.
+      # Public repositories can leave this secret unset.
+      MLM_LICENSE_TOKEN: ${{ secrets.MLM_LICENSE_TOKEN }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check private-repository license configuration
+        if: ${{ github.event.repository.private }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:MLM_LICENSE_TOKEN)) {
+            throw 'Set the MLM_LICENSE_TOKEN repository secret to a MathWorks batch licensing token to run MATLAB in this private repository.'
+          }
+
+      - name: Prepare test output folder
+        run: New-Item -ItemType Directory -Force -Path test-results | Out-Null
+
+      - name: Set up MATLAB and required toolboxes
+        uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2024b
+          products: >-
+            Statistics_and_Machine_Learning_Toolbox
+            Parallel_Computing_Toolbox
+
+      - name: Run core tests
+        id: tests
+        uses: matlab-actions/run-tests@v3
+        with:
+          # Study-specific tests in ignored custom/ require local data/configuration.
+          select-by-folder: tests
+          # The tests create their own pools to check serial/parallel agreement.
+          use-parallel: false
+          # MATLAB starts in the repository root. Do not recursively add source-folder:
+          # that would also expose deprecated code and user-owned custom files.
+          code-coverage-metrics: ''
+          test-results-junit: test-results/results.xml
+          startup-options: -logfile test-results/matlab.log
+
+      - name: Require a complete test run
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: |
+          $reportPath = Join-Path $env:GITHUB_WORKSPACE 'test-results/results.xml'
+          if (-not (Test-Path -LiteralPath $reportPath)) {
+            throw 'The MATLAB test report is missing.'
+          }
+          [xml]$report = Get-Content -LiteralPath $reportPath -Raw
+          $cases = $report.SelectNodes('//testcase')
+          if ($cases.Count -eq 0) {
+            throw 'No core tests were discovered.'
+          }
+          $notPassed = $report.SelectNodes('//testcase[failure or error or skipped]')
+          if ($notPassed.Count -gt 0) {
+            throw "$($notPassed.Count) of $($cases.Count) core tests failed or were skipped. All core tests must pass, including the parallel checks."
+          }
+          Write-Output "All $($cases.Count) core tests passed without skips."
+
+      - name: Upload test report and MATLAB log
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: matlab-R2024b-windows-test-results
+          path: test-results/
+          retention-days: 14
+          if-no-files-found: warn
