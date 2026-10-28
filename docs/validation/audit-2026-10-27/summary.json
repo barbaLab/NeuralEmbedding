@@ -1,0 +1,14 @@
+{
+  "scope": "Synthetic software verification; no biological validation",
+  "workflow": "embedding_workflow",
+  "workflowPassed": true,
+  "objectCollectionRoundTripPassed": true,
+  "functionalRoundTripPassed": true,
+  "postLoadProjectionAndMetricPassed": true,
+  "metricExportPassed": true,
+  "passed": 46,
+  "failed": 0,
+  "incomplete": 0,
+  "sourceRevision": "07f3e8b683e7f5fe9e6675f37bdab0c5c833f74bcd5f09b16f42508873a0f522",
+  "completedUTC": "27-Oct-2026 16:50:40"
+}

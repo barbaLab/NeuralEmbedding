@@ -1,0 +1,28 @@
+# Public API map
+
+[Documentation home](../index.md) · [Data formats](data-formats.md) · [Configuration](configuration.md)
+
+Source help is the authoritative signature/default reference. Use MATLAB `help embedding.fit`, `help metrics.evaluate`, and the links below; this map deliberately avoids duplicating every parameter list.
+
+`[model,result] = embedding.fit(...)` returns the model first; the thin `embedding.PCA/FA/GPFA` wrappers instead return `[E,model,result]`. Preserve that distinction when adapting old calling code.
+
+| Task | Entry points | Return / important constraint |
+|---|---|---|
+| Setup | [setupNeuralEmbedding](../../setupNeuralEmbedding.m) | Paths struct; optional ignored custom directory; no downloads or permanent path write |
+| Read counts | [datareader.read](../../+datareader/read.m), [trials](../../+datareader/trials.m) | Canonical metadata record or trial cells; units × bins |
+| Bin spikes | [embedding.binSpikes](../../+embedding/binSpikes.m) | Count cells and time; physical seconds plus bin width in milliseconds |
+| Fit | [embedding.fit](../../+embedding/fit.m), thin [PCA](../../+embedding/PCA.m)/[FA](../../+embedding/FA.m)/[GPFA](../../+embedding/GPFA.m) wrappers | Complete schema-2 model; optional inference on training data |
+| Infer | [infer](../../+embedding/infer.m), [inferCausal](../../+embedding/inferCausal.m) | Latent and prediction records; full-trial or prefix boundary |
+| Predict hidden units | [predictHeldout](../../+embedding/predictHeldout.m), [predictionScore](../../+embedding/predictionScore.m), [predictiveLogDensity](../../+embedding/predictiveLogDensity.m) | Target masking, baseline errors and optional FA/GPFA density |
+| Tune/evaluate | [selectDimension](../../+embedding/selectDimension.m), [crossValidate](../../+embedding/crossValidate.m) | Tuning record versus nested outer-fold performance |
+| Shared fold plan | [splitRegistry](../../+embedding/splitRegistry.m), [registryFolds](../../+embedding/registryFolds.m) | Keyed, validated group membership; explicit provenance status |
+| Work with an object | [NeuralEmbedding](../../@NeuralEmbedding/NeuralEmbedding.m), [findEmbedding](../../@NeuralEmbedding/findEmbedding.m) | Handle state; selectors, complete area models and cached states |
+| Build metric input | [input](../../+metrics/input.m), [fromEmbedding](../../+metrics/fromEmbedding.m), [metricInput](../../@NeuralEmbedding/metricInput.m) | Time × dimension, identities, coordinates and preprocessing |
+| Evaluate/export | [registry](../../+metrics/registry.m), [evaluate](../../+metrics/evaluate.m), [computeMetrics](../../@NeuralEmbedding/computeMetrics.m), [export](../../+metrics/export.m) | Versioned full result, status, tables and hashes |
+| Observation-space analysis | [fromEnsemble](../../+metrics/fromEnsemble.m), [taskReliability](../../+metrics/taskReliability.m), [ensembleControl](../../+metrics/ensembleControl.m) | Audited count views and shared registry; no latent fit required |
+| Sensitivity/controls | [matchedSampling](../../+metrics/matchedSampling.m), [subspaceStability](../../+metrics/subspaceStability.m), [eventShift](../../+metrics/eventShift.m), [shiftTaskEpochs](../../+metrics/shiftTaskEpochs.m) | Saved draw/identity/fold/control records; no automatic animal-level P value |
+| Diagnostics | [ParticipationRatio](../../+diagnostics/ParticipationRatio.m), [ParallelAnalysis](../../+diagnostics/ParallelAnalysis.m) | Explicit covariance target or trial-preserving surrogate spectrum |
+| Cohort jobs | [planJobs](../../+execution/planJobs.m), [runJobs](../../+execution/runJobs.m), [verifyRun](../../+execution/verifyRun.m) | Immutable job plans, per-job artifacts, resume and integrity |
+| Profiling/benchmarking | [performance.benchmark](../../+performance/benchmark.m), [environment](../../+performance/environment.m), [compareResults](../../+performance/compareResults.m) | Matched workload/timing/environment and numerical parity records |
+
+`+internal` helpers and vendored GPFA routines are implementation boundaries, not promised stable user interfaces. Class display methods include `plot3`, `peth`, `animate3`, event conversion/density and event plotting; their continued presence does not establish current validation for every data shape. Retired APIs are listed in [deprecated/README](../../deprecated/README.md).

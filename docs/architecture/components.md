@@ -1,0 +1,33 @@
+# Component and interface inventory
+
+[Architecture](overview.md) · [API map](../reference/api-overview.md)
+
+Status below describes code inspection; consult [verification evidence](../project/documentation-status.md) for the exact freshly executed subset. Major computational code is MATLAB (`.m`), with vendored optional native Toeplitz source/binaries and YAML CI configuration. Examples and tests are MATLAB scripts/functions, not a notebook-driven pipeline.
+
+| Subsystem and source | Responsibility / state ownership | Main interactions and audit status |
+|---|---|---|
+| [datareader.read](../../+datareader/read.m), [trials](../../+datareader/trials.m), [options](../../+datareader/options.m) | Canonical counts, physical time, ordered IDs, provenance of defaults | Count input to class/fitting; strict reader behavior covered by selected framework tests |
+| [trialManifest](../../+datareader/trialManifest.m), [unitManifest](../../+datareader/unitManifest.m), [auditProvenance](../../+datareader/auditProvenance.m) | Source rows, exclusions, evidence and analysis eligibility | [Task contract](../task_structure.md); selected NeuralDynamics tests exercise these |
+| [ensembleViews](../../+datareader/ensembleViews.m), [areaView](../../+datareader/areaView.m), [sessionAreas](../../+datareader/sessionAreas.m), [legacySession](../../+datareader/legacySession.m) | Native-area extraction and keyed common populations; adapter preserves uncertainty | Feeds joint/single-area task scoring; real acquisition provenance is external |
+| [embedding.fit](../../+embedding/fit.m), [prepareFold](../../+embedding/+internal/prepareFold.m), [fitPrepared](../../+embedding/+internal/fitPrepared.m) | Training-only filtering/transform/centering/scaling, PCA SVD or FA/GPFA restarts | Calls vendored GPFA/FA and performance helpers; emits schema-2 model structs |
+| [infer](../../+embedding/infer.m), [inferCausal](../../+embedding/inferCausal.m), [predictHeldout](../../+embedding/predictHeldout.m) | Frozen-model posterior states or masked predictions; no fitting | Full-trial smoother versus prefix information boundary; `infer` does not itself prohibit unconverged models |
+| [crossValidate](../../+embedding/crossValidate.m), [selectDimension](../../+embedding/selectDimension.m), [splitRegistry](../../+embedding/splitRegistry.m) | Whole-group splits, nested rank tuning, candidate errors and fitted outer models | Trial-group generalization; no animal-level behavioural estimator |
+| [NeuralEmbedding](../../@NeuralEmbedding/NeuralEmbedding.m), [findEmbedding](../../@NeuralEmbedding/findEmbedding.m) | Mutable raw/binned/display/latent caches, selections, per-area models, events | Delegates quantitative fitting; plotting/event helpers retained but not broadly rerun |
+| [metrics.input](../../+metrics/input.m), [fromEmbedding](../../+metrics/fromEmbedding.m), [fromEnsemble](../../+metrics/fromEnsemble.m) | Explicit conversion to metric coordinates, metadata and raw-count attachments | Time × dimension boundary; retains supplied fit identity |
+| [registry](../../+metrics/registry.m), [evaluate](../../+metrics/evaluate.m), [compute package](../../+metrics/+compute) | Versioned estimands, typed insufficiency/failure, per-level tables | Model adapters, support selection, geometry, prediction and task scoring; 3 disabled backends |
+| [matchedSampling](../../+metrics/matchedSampling.m), [subspaceStability](../../+metrics/subspaceStability.m), [checkpointStore](../../+metrics/+internal/checkpointStore.m) | Controlled resampling/refitting, draw identities, incremental/legacy checkpoints | Sampling sensitivity does not add biological replication; not rerun in full here |
+| [taskReliability](../../+metrics/taskReliability.m), [ensembleControl](../../+metrics/ensembleControl.m), [eventShift](../../+metrics/eventShift.m) | Cross-fitted event templates, count/scale controls and dependence-group event shifts | Audited view + shared registry; independent of latent fits |
+| [ParticipationRatio](../../+diagnostics/ParticipationRatio.m), [ParallelAnalysis](../../+diagnostics/ParallelAnalysis.m) | Covariance algebra and trial-respecting surrogate spectra | Model/observed/latent covariance targets remain distinct |
+| [planJobs](../../+execution/planJobs.m), [runJobs](../../+execution/runJobs.m), [runOne](../../+execution/runOne.m), [assembleRun](../../+execution/assembleRun.m) | Immutable plans, bounded processes, isolated atomic artifacts, deterministic assembly | Uses hash/integrity checks; records failures, partial runs and missing areas |
+| [runTaskStructure](../../+execution/runTaskStructure.m) | Audited observation-space workflow and archival outputs | Separate workflow from embedding cohort scheduler; NeuralDynamics tests include source/input/resume locks |
+| [performance package](../../+performance), [benchmarks](../../benchmarks) | Backend selection, environment/timing records, memory estimates, parity and scaling protocols | Explicit reference/optimized paths; estimates are not measured peaks |
+| [examples](../../examples), [tests](../../tests), [CI](../../.github/workflows) | Guided synthetic workflows and MATLAB verification | CI targets R2024b Windows; remote run status not checked by this audit |
+| [deprecated](../../deprecated/README.md) | Archived readers, object API, metrics, diagnostics, CCA/MCCA | Excluded from active setup; do not recursively add to MATLAB path |
+
+## Extending the implementation
+
+For a new metric, add a concrete method contract, registry entry/options, compute function and typed validity behavior. Reuse canonical input/result/export helpers; supply analytic and negative controls appropriate to its intended quantity. An adapter must declare capabilities honestly; PCA loadings cannot supply FA private noise covariance. Start at [registry](../../+metrics/registry.m), [result](../../+metrics/+internal/result.m) and [finish](../../+metrics/+internal/finish.m).
+
+A new embedding method requires changes at the explicit method dispatch boundaries, a complete frozen model/inference contract, preprocessing/coordinate specifications, masked prediction/scoring if claimed, and leakage/convergence tests. A new name in `fit` alone is insufficient. A new preprocessing choice must be learned on training partitions and represented in cache/config identity.
+
+Study-specific readers and cohort decisions belong to `custom/` or an independently maintained study repository. Add dataset provenance adapters without inventing identities or automatic scientific inclusion rules. See [maintenance guide](../project/documentation-maintenance.md).

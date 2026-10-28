@@ -41,7 +41,7 @@ Models retain input/retained unit IDs, preprocessing, full parameters, native an
 
 PCA `cumulativeVariance` describes its full training covariance spectrum. FA/GPFA describe cumulative model-implied shared covariance divided by total model-implied covariance, generally ending below one. These quantities are not interchangeable. GPFA posterior-mean covariance is not the model's shared covariance.
 
-The `NeuralEmbedding` class delegates PCA/FA/GPFA to this API and serializes models and cached trajectories without recomputation on load. `Model` exposes the records. `P` supplies raw binned counts; `S` remains a separate display/legacy path. Prefer the functional API for quantitative work. Set `BinWidth` and `PreKern` in milliseconds; lower-case constructor `pars.binwidth` remains a raw-sample count. `Reproject=true` fits a contiguous `tMask` interval and infers the full trial; `TrialTime` then covers the full inferred interval. A GPFA loading transpose is not a GPFA inference operator. CCA, old metric helpers and diagnostics outside the documented path have not been validated by this revision.
+The `NeuralEmbedding` class delegates PCA/FA/GPFA to this API and serializes models and cached trajectories without recomputation on load. `Model` exposes the records. `P` supplies raw binned counts; `S` remains a separate display/legacy path. Prefer the functional API for quantitative work. Set `BinWidth` and `PreKern` in milliseconds; constructor `fitOptions` uses `embedding.options` names and milliseconds. If its bin width is omitted, the input sample width is preserved. `Reproject=true` fits a contiguous `tMask` interval and infers the full trial; `TrialTime` then covers the full inferred interval. A GPFA loading transpose is not a GPFA inference operator. CCA, old metric helpers and diagnostics outside the documented path have not been validated by this revision.
 
 ## Held-out validation
 
@@ -65,14 +65,14 @@ X = cellfun(@sqrt,D,'UniformOutput',false);
 [pr, info] = diagnostics.ParticipationRatio(X);
 sharedPR = diagnostics.ParticipationRatio(model.loadings*model.loadings', ...
     struct('input','covariance'));
-pa = diagnostics.pars.ParallelAnalysis();
+pa = diagnostics.options('parallelAnalysis');
 pa.nShuffle = 500;
 pa.null = 'circularShift';
 pa.useParallel = true;
 out = diagnostics.ParallelAnalysis(X,pa);
 ```
 
-Diagnostics accept cells of neurons × bins, or a numeric **observations × neurons** matrix. PR uses `trace(C)^2 / sum(C.^2,'all')` with scale protection, no eigenvalue floor, and an undefined result for zero variance. Invalid covariance matrices are rejected. Observed-population PR, model-shared PR and PR of truncated trajectories are different estimands. Standardization changes the target from covariance to correlation structure. PR remains a finite-sample descriptive estimator; no automatic correction treats autocorrelated bins as independent samples.
+Diagnostics accept cells of neurons × bins, or a numeric **neurons × bins** matrix; transpose historical observations × neurons input explicitly. PR uses `trace(C)^2 / sum(C.^2,'all')` with scale protection, no eigenvalue floor, and an undefined result for zero variance. Invalid covariance matrices are rejected. Observed-population PR, model-shared PR and PR of truncated trajectories are different estimands. Standardization changes the target from covariance to correlation structure. PR remains a finite-sample descriptive estimator; no automatic correction treats autocorrelated bins as independent samples.
 
 Parallel analysis keeps trial boundaries. Its nulls answer different questions:
 
@@ -87,7 +87,8 @@ Rank is the number of **leading consecutive** eigenvalues above their rank-speci
 For the supplied `NE_prepost_gpfa.mat`, use:
 
 ```matlab
-cfg = embedding.r03Config();
+setupNeuralEmbedding; % enables the ignored custom/ study files
+cfg = r03Config();
 cfg.animals = "A16";         % first availability-based implementation pilot
 cfg.foldMode = 'random';    % saved trial order is not verified as chronological
 cfg.useParallel = true;
@@ -96,12 +97,13 @@ run = run_R03_embedding_validation('C:/path/to/new_validation_run',cfg);
 
 This loads `NE_`, imports **only original counts and metadata**, and assigns stable per-animal row IDs using the data owner's validated matching. The supplied object contains 44 sessions from 11 animals, with 96–172 units per animal and 1-ms samples from −2 to 1.999 s. Counts are cropped and summed into the requested bins; bin centres are derived from the stored sample grid. Models, smoothing settings and masks from the old object are not reused.
 
-The historical object lacks absolute trial times and original acquisition trial IDs. Imported trial IDs record saved row order. The runner saves `inputCaveats` stating that overlapping windows and chronological order are unverified. Trial-wise CV from this import is provisional until that dependence has been checked. To provide known dependence groups, call `sessions=embedding.r03FromNE(NE_,cfg)`, set each session's `groupIds` using acquisition metadata, update its `validationCaveat` to describe the check, then pass the sessions to the revised builder. Stored condition labels are preserved verbatim; outcome composition is not balanced automatically.
+The historical object lacks absolute trial times and original acquisition trial IDs. Imported trial IDs record saved row order. The runner saves `inputCaveats` stating that overlapping windows and chronological order are unverified. Trial-wise CV from this import is provisional until that dependence has been checked. To provide known dependence groups, call `sessions=r03FromNE(NE_,cfg)`, set each session's `groupIds` using acquisition metadata, update its `validationCaveat` to describe the check, then pass the sessions to the revised builder. Stored condition labels are preserved verbatim; outcome composition is not balanced automatically.
 
 For a fresh extraction from the nigeLab tank, the alternative interface is:
 
 ```matlab
-cfg = embedding.r03Config();
+setupNeuralEmbedding; % enables the ignored custom/ study files
+cfg = r03Config();
 cfg.animals = "A37";  % illustrative; choose pilot by availability, not effect
 cfg.useParallel = true;
 cfg.sessionInfo = readtable('session_info.csv','TextType','string');
@@ -129,3 +131,24 @@ After numerical tests, validate one real matched-unit animal across phases, then
 Behavioural claims require animal-level effects, uncertainty, influence checks and animal-wise prediction where feasible. A significant neural change and nonsignificant local-activity change do not establish greater explanatory value for dynamics.
 
 References: [GPFA](https://users.ece.cmu.edu/~byronyu/papers/YuJNP2009.pdf), [Neural Latents Benchmark](https://arxiv.org/abs/2109.04463), [few-shot validation](https://pmc.ncbi.nlm.nih.gov/articles/PMC12779162/), [structured surrogates](https://www.nature.com/articles/nn.4617), [finite-sample dimensionality bias](https://arxiv.org/abs/2509.26560).
+
+
+### Local study files (configuration segregation)
+
+R03 presets, adapters and orchestration now live in the ignored `custom/`
+directory; see [CUSTOMIZATION.md](CUSTOMIZATION.md). Calls are `r03Config`,
+`r03FromNE` and `r03FromTank`, rather than members of the library `embedding`
+package. A fresh checkout does not include private study files. The core test
+suite is independent of them. After `setupNeuralEmbedding`, run the moved
+synthetic R03 integration checks with:
+
+```matlab
+runtests(fullfile('custom','tests','testR03Study.m'))
+```
+
+R03 runs save resolved configuration, the code manifest and top-level local
+MATLAB scripts under their new output directory's `custom_source/` folder.
+
+## Framework and archive
+
+Use `datareader.read` for count trials with validated metadata and `datareader.trials` for count-only normalization. `embedding.options` and `embedding.cvOptions` replace reflective parameter loading. See [ARCHITECTURE.md](ARCHITECTURE.md). Unsupported helpers, the old reader dispatch and multiset paths are in [deprecated/](deprecated/README.md), outside the runtime path.

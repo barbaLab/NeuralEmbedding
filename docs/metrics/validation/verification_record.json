@@ -1,0 +1,24 @@
+{
+  "passed": 58,
+  "failed": 0,
+  "skipped": 0,
+  "matlab": "24.2.0.2923080 (R2024b) Update 6",
+  "testedSourceRevision": "6d531966a666a292e19f6671736c5aac8495bd6a6b99878910575ca12593dc7d",
+  "testedDispatcher": "C:\\Users\\fedba\\Documents\\MATLAB\\NeuralEmbedding\\+metrics\\evaluate.m",
+  "baselineCommit": "d54f05f",
+  "specificationSHA256": "dd8ec9aa317f035a25fc60964c856f5a35d1fcc3787089ceeaa142b7d1a244e8",
+  "finalizedUTC": "2026-10-06T08:32:51.804254+00:00",
+  "fullNumericalOutputs": "C:\\Users\\fedba\\.codex\\.chatgpt-projects\\g-p-6a9ac1cf7b6c81a48e15d4c4048a0820\\outputs\\metrics_implementation\\installed_validation",
+  "realR03AnalysisRun": false,
+  "records": {
+    "test_results.csv": "63c35d8bb21c51c393789e2aaf1c7a682f7aa5ef4365e8cfb6563c6f06d3ea55",
+    "benchmark.csv": "46c152a3c3557eb6aba1e745be4e8da4d91aa70a5bf92f3ab83d393d9d8618b9",
+    "environment.json": "c1c6a7886c0bca6d43c3ff4a33a8d2e9b1f8e3b74cfd5847f73656d79c07fddc",
+    "hardware.json": "fb4753737542363d55eec7050192fbc1cb973d1a49c2b71d59a4ea8ea7615dd4",
+    "synthetic_summary.csv": "83b48f250c33c4c76006d79235569a521254d87227d89da10b1fb8e9b11d6f3d",
+    "synthetic_manifest.json": "532755f878518988040863279f2e025c05306b1e32cce04c81bc7841f76d8c4e",
+    "noise_characterization.csv": "fd7580795fdf13c7c9458531368e285a8421a388fccbb86edf4c2818d78be244",
+    "velocity_control.csv": "7b86cdb36bee3715728bfff97a64841b4d1e0df3efb4c36bfd4c699c5f71572d",
+    "contraction.csv": "4e28b41a60e13f1d2748100437ead154d18f8e3aff574bae70ea6e3211a3d44b"
+  }
+}

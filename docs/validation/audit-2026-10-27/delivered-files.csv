@@ -1,0 +1,45 @@
+Location,RelativePath,AbsolutePath,SHA256
+repository,docs/architecture/components.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/architecture/components.md",0c45da79b6b33abda5724ad4bd3558ff55971f4380f1e90a35d44403778f6e47
+repository,docs/architecture/data-flow.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/architecture/data-flow.md",ed6ed711af5658328eab67487b90093804e4d5b615542628042760181142373f
+repository,docs/architecture/object-lifecycle.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/architecture/object-lifecycle.md",cf6ef7084c488a2e8c5abc17b26be0e4f22c5671ae04c7644738bfc304f7233c
+repository,docs/architecture/overview.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/architecture/overview.md",ae2a50c29f2411e4f7d895b54d5e8eb9badddadb62cc0ecd5c29d9f5c02c8651
+repository,docs/decisions/ADR-0001-documentation-ownership.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/decisions/ADR-0001-documentation-ownership.md",e134d09ff94394e44643e26cf79989b60485e572e8407f4abbf1035927ff8d4d
+repository,docs/decisions/index.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/decisions/index.md",50a8ee9b0445eb3793bb8b7ef87c1548691559b648ee6f156abddfbb0b5c9762
+repository,docs/explanation/scientific-concepts.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/explanation/scientific-concepts.md",729bda260171c6739512830936b12f1768be031191044696d45abe76430d3d49
+repository,docs/how-to/saving-and-loading.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/how-to/saving-and-loading.md",ae3fd084eaa4376da19ffce3f7229c674f0620bac0bf4e14337799c9a77b73fe
+repository,docs/how-to/working-with-embeddings.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/how-to/working-with-embeddings.md",e59af27fe084d1a9a42548370274795d0e3620f08dd76e6aee60ae3e0b3fa252
+repository,docs/index.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/index.md",f7952b9c940d6252b59b598fb65c0d608a95db20e63403072884f7e716fc29a1
+repository,docs/methods/count-models.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/methods/count-models.md",081f30a8eddb6e19e4ed21d337b090ef7d5b3bdd1d37f4803acfa323d711f414
+repository,docs/methods/held-out-validation.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/methods/held-out-validation.md",93728db948208ac9ddb9823a223cd4fa4c562c2219c7c2b2b5ede826dc4792a7
+repository,docs/methods/index.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/methods/index.md",2aebc8e940c28dddf6d65e50aa4e34646272ab65d7ef657886277b5dcf79974c
+repository,docs/performance/benchmarking.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/performance/benchmarking.md",60c0509ac0e3aae3beebc44d24ee2ebca6cd7d7023c995551db10285f69b48f3
+repository,docs/performance/complexity.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/performance/complexity.md",4ecbe15963c0f9329c96927de284533c0b1167e115eb88d7e0ea5f8dfb70dacd
+repository,docs/project/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/project/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md",89902c73521a573557b0131dec298148ee884f2fdbd92f2b4f81805c24e0accb
+repository,docs/project/documentation-maintenance.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/project/documentation-maintenance.md",2a2a5897344d4dcf87e4dba9e2daade2ed0dc04571b0d6e73b39264d35162667
+repository,docs/project/documentation-status.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/project/documentation-status.md",d4b9d0b9b8da7ed65e0d680befdb97d500b3b78f703199d31374cebceb070374
+repository,docs/project/roadmap.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/project/roadmap.md",d3ae8723151251ce45af9806550670a00f413bd844a7850a0367596e0ab5ce37
+repository,docs/reference/api-overview.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/reference/api-overview.md",d0c094b7e233a8beed32c300bd7ab7922897a52d00452bb15706391a0a9500b6
+repository,docs/reference/configuration.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/reference/configuration.md",f64bca152e7ae2ea88b7f346166084504a64b388ef1f29b8c7e21d046cedc85e
+repository,docs/reference/data-formats.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/reference/data-formats.md",37e018a495bfe173816a8821ab3a4ef76e671986b30bb0fff10f3d9bf648bbaf
+repository,docs/science/questions.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/science/questions.md",1d8efc4dad96acf62c8383e8b70aa3779f24c0b1d02e15f179a5e166f129ff3d
+repository,docs/science/vision.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/science/vision.md",0ee0731bac247b2de5a4ef9d497f104b12b41944832718ec303341504a043310
+repository,docs/tutorials/first-embedding.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/tutorials/first-embedding.md",4f658efbaf6d014deedef401dc19f2da633b8a20e0dc2d8f7042e852722da562
+repository,docs/validation/audit-2026-10-27/delivered-files.csv,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/delivered-files.csv",self-reference
+repository,docs/validation/audit-2026-10-27/documentation-checks.json,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/documentation-checks.json",self-reference
+repository,docs/validation/audit-2026-10-27/environment.json,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/environment.json",b82456b7583fdb95e192200c5e65f5894025295c96d49c032f77e3bcb598503d
+repository,docs/validation/audit-2026-10-27/inspection.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/inspection.md",62a972d5f78c2ba0d61f1cb8b59df880512616655ffe72fa232ac6f01c6cecce
+repository,docs/validation/audit-2026-10-27/run-record.json,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/run-record.json",22ba1296158a59034debea6f1906ba0a38f9d98664d1043cd103ba135b68811c
+repository,docs/validation/audit-2026-10-27/source-files.csv,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/source-files.csv",54d849c0b23bf80eb2d8730d60862709e2d42124b846d5d43d8e548151d941f5
+repository,docs/validation/audit-2026-10-27/summary.json,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/summary.json",268b60fb9750eee385f3ad4fd1f32de9c337f956ad4f16d14827fa1ec35195d7
+repository,docs/validation/audit-2026-10-27/test_results.csv,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/test_results.csv",5e4f426ca11d2f9fee3e2efa6b28a1e38edce56b8dd483c95c3fcec8c56b6035
+repository,docs/validation/audit-2026-10-27/verify_workflows.m,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/audit-2026-10-27/verify_workflows.m",553f1e8f267944b9ce3dc779e46d3811e9afb23de06582861c3578466df9beba
+repository,docs/validation/scientific-validation.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/scientific-validation.md",5b304c443e24cd7a498c796b68272db0f3009c8ea0605cc3beed6d2937bfcf43
+repository,docs/validation/test-strategy.md,"C:/Users/fedba/Documents/MATLAB/NeuralEmbedding/docs/validation/test-strategy.md",1a3acd7f01a5d68eb13793c24b5a0ae1da9d8352347a571d9494919ef4184e6d
+obsidian,Architecture Map.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Architecture Map.md",4b3a9f53b179af36a464da5fc9d974042c3b0fa3dd793b45801f35268f3475bd
+obsidian,Decisions.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Decisions.md",4a0b969e81a616ee1f9172779074a54b684d20e10ae3edf45f0982564d93e1d5
+obsidian,Development Notebook.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Development Notebook.md",31c9a1cc2c029e76aa89a7f254cb8744cdb66517b7d418ba804d785a4680c7ac
+obsidian,Methods and Literature.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Methods and Literature.md",a08fc20d9ab9daf58297185cb6672bacb16a2f4c254e7732b5a920f700aa79c7
+obsidian,NeuralEmbedding.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/NeuralEmbedding.md",59a778a2433c3e8b058a9a84c21ba83fdce1d2be4c44a95c8bed24fdf7a56d36
+obsidian,Research Notebook.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Research Notebook.md",fd1f9b201c43b5a44d37528b71fdff424de8712892e81c14be8281df62868780
+obsidian,Roadmap.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Roadmap.md",917093ce3001f3435c20c6a46cb0cbb7b8e8a81411179d6be14348e0426dbb9b
+obsidian,Scientific Questions.md,"C:/Users/fedba/Documents/obsidian/Science/NeuralEmbedding/Scientific Questions.md",e6e5a492bfeb7c49566793d9a2695de609daae75746f98acaee16c8fa7ef651f

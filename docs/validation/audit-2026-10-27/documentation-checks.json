@@ -1,0 +1,43 @@
+{
+  "checkedUTC": "2026-10-27T17:14:24.677Z",
+  "scope": "New documentation increment; historical docs not exhaustively checked",
+  "repositoryMarkdown": 28,
+  "obsidianMarkdown": 8,
+  "relativeLinksChecked": 452,
+  "wikilinksChecked": 27,
+  "obsidianLocalLinksChecked": 30,
+  "codeFences": 18,
+  "allNewPagesReachable": true,
+  "mermaid": {
+    "renderer": "mermaid 11.12.2",
+    "browser": "156.0.4314.42",
+    "records": [
+      {
+        "file": "docs/architecture/data-flow.md",
+        "diagram": 1,
+        "parsed": true,
+        "rendered": true
+      },
+      {
+        "file": "docs/architecture/data-flow.md",
+        "diagram": 2,
+        "parsed": true,
+        "rendered": true
+      },
+      {
+        "file": "docs/architecture/overview.md",
+        "diagram": 3,
+        "parsed": true,
+        "rendered": true
+      }
+    ],
+    "visualInspection": "All three diagrams inspected; labels/arrows readable, no clipping observed"
+  },
+  "preExistingFilesHashPreserved": 305,
+  "excludedFromBaseline": [
+    ".git",
+    "custom/"
+  ],
+  "installedLocationsVerified": true,
+  "errors": []
+}

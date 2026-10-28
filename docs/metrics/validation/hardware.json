@@ -1,0 +1,13 @@
+{
+  "OS": "Microsoft Windows NT 10.0.26200.0",
+  "Machine": {
+    "Manufacturer": "HP",
+    "Model": "OMEN Transcend Gaming Laptop 14-fb0xxx",
+    "TotalPhysicalMemory": 33713549312
+  },
+  "CPU": {
+    "Name": "Intel(R) Core(TM) Ultra 9 185H",
+    "NumberOfCores": 16,
+    "NumberOfLogicalProcessors": 22
+  }
+}

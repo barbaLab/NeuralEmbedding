@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "createdUTC": "05-Oct-2026 20:43:24",
+  "matlabVersion": "24.2.0.2923080 (R2024b) Update 6",
+  "platform": "PCWIN64",
+  "sourceRevision": "6d531966a666a292e19f6671736c5aac8495bd6a6b99878910575ca12593dc7d",
+  "results": [
+    {
+      "name": "cvPrediction",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "2432fcb8da7b649bb4b0b2b9fc849256f48550ea0e5066862ab06ba60517a09c"
+    },
+    {
+      "name": "sharedVariance",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "92c4e16a058d1487a393e4bb721f0249a3ca56c187222bf663443c20d233af3f"
+    },
+    {
+      "name": "trajectoryDispersion",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "24e43e0a8edd5f7c3ef6cf4b4909ae0db1797759dbdece1f8a6974ea4bab9d97"
+    },
+    {
+      "name": "tangling",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "606c34d60a6d1bc85e615c214dbb1c76686efbbdb7505862e2493072ab77ce4e"
+    },
+    {
+      "name": "effectiveDimensionality",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "09912338a9ecbc5c5de3a2d6d2548f0064cb30b07dd861ac5ba4f1306d9cae96"
+    },
+    {
+      "name": "subspaceAlignment",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "53598089cf3cfc24bb0309cc4415f33edebad9185dfcd4d5121dbd9557830d37"
+    },
+    {
+      "name": "flowPredictability",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "eb2e85648de9e36ee88eae15d588241e15d06043850622995ff7f0993153cb6f"
+    },
+    {
+      "name": "taskPhaseDecoding",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "112925bdc57f1661c682351b22f20d6316d964f4e9d99d46b586e010c5e6551c"
+    },
+    {
+      "name": "eventConvergence",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "bc3e2b14c41513235f8baed866df7ee89046692c959413ebf64eb7ec70edd21e"
+    },
+    {
+      "name": "localFlowConsistency",
+      "version": "1.0.0",
+      "status": "ok",
+      "CacheKey": "18338293678debb91c3e50ef5e74440817b6ca05b0b878491feaa12dca60130a"
+    }
+  ],
+  "nonfiniteJSONPolicy": "NaN and Infinity serialize as standard JSON null; status explains undefined values"
+}

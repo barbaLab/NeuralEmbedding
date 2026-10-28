@@ -1,0 +1,25 @@
+# Object lifecycle and persistence
+
+[Saving/loading recipe](../how-to/saving-and-loading.md) · [Component inventory](components.md)
+
+`NeuralEmbedding` inherits from `handle` and `matlab.mixin.CustomDisplay`. Assigning an object to a second variable aliases mutable state; it is not a new biological observation or independent model. Functional `model` and inference outputs are value structs and are easier to archive independently.
+
+## Construction and fitting
+
+The [constructor](../../@NeuralEmbedding/NeuralEmbedding.m) calls `datareader.read`, stores raw count cells and raw time/IDs, maps canonical `fitOptions` into class controls, and calls `performPrePro`. It maintains raw `D_`, binned `P_`, display `S_`, latent `E_`, and `Models_` slots for named areas plus the all-neuron view. Those arrays are private but are exposed through selected dependent properties. Despite a “Transient stores” comment, `P_`, `S_` and `E_` are not declared MATLAB `Transient` properties.
+
+`findEmbedding('PCA'|'FA'|'GPFA')` fits each selected area through `embedding.fit`, records training trial IDs and infers selected trials. `Reproject=true` fits a contiguous selected interval then infers the full binned trial. `SmoothPCA` is an alias for PCA, not a separate statistical model. Quantitative post-smoothing is rejected.
+
+`findEmbedding(method,true)` uses a saved compatible model for inference and checks bin width. `W`/`Winv` are convenience loading views; a GPFA loading transpose is not its posterior inference operator. `Model` is the complete model authority.
+
+## Mutation and cache caution
+
+Masks select areas, conditions and time; adaptation recomputes frozen-model inference for the current selection. `performPrePro` clears model/embedding/loading caches before rebinning, but does **not** clear `MetricResults`. Directly writable properties and cached measurements therefore need deliberate lifecycle management. Refit and recompute after changing analysis settings; do not assume every setter invalidates every dependent result. Old metric results retain hashes and may be useful history, but should not be mistaken for current-selection outputs.
+
+`metricInput` requires exactly one selected area and a schema-2 fitted model. `computeMetrics` appends/replaces a full result by `CacheKey`; it does not reduce the result to legacy `M` fields. Fit convergence still needs review before quantitative interpretation.
+
+## Save and restoration
+
+The class `saveobj` returns the object; `loadobj` performs no refitting or preprocessing. Complete models, data and caches are serialized by MATLAB. The audit verifies a cell collection of fitted objects and functional model records round-trip under the installed R2024b environment, plus post-load projection and metric calculation. See the [verification record](../project/documentation-status.md).
+
+This does not guarantee cross-release compatibility, every collection shape, visualization behavior, or restoration without the class/package code on the MATLAB path. A model schema mismatch requires explicit migration/refitting. Legacy loading-only models lack the parameters required by current inference. Archive the code snapshot, MATLAB/toolbox versions, raw/analysis data identity and configuration with any long-lived MAT object.

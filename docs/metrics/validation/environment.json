@@ -1,0 +1,200 @@
+{
+  "MATLAB": "24.2.0.2923080 (R2024b) Update 6",
+  "Platform": "PCWIN64",
+  "Toolboxes": [
+    {
+      "Name": "Bioinformatics Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Computer Vision Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "12-Jul-2024"
+    },
+    {
+      "Name": "Curve Fitting Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "DSP System Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Data Acquisition Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Deep Learning Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Embedded Coder",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "GPU Coder",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Global Optimization Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Image Acquisition Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Image Processing Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Instrument Control Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "MATLAB",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "MATLAB Coder",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "MATLAB Compiler",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "MATLAB Compiler SDK",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "MATLAB Report Generator",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "MATLAB Test",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Medical Imaging Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Optimization Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Parallel Computing Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Partial Differential Equation Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Reinforcement Learning Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Signal Processing Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Simulink",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Simulink Real-Time",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Statistics and Machine Learning Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Symbolic Math Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "System Identification Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Text Analytics Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Wavelet Toolbox",
+      "Version": "24.2",
+      "Release": "(R2024b)",
+      "Date": "21-Jun-2024"
+    },
+    {
+      "Name": "Widgets Toolbox",
+      "Version": "1.3.330",
+      "Release": "(R2019a)",
+      "Date": "24-Apr-2019"
+    }
+  ],
+  "SourceRevision": "6d531966a666a292e19f6671736c5aac8495bd6a6b99878910575ca12593dc7d",
+  "ResolvedDispatcher": "C:\\Users\\fedba\\Documents\\MATLAB\\NeuralEmbedding\\+metrics\\evaluate.m"
+}

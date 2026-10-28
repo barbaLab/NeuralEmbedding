@@ -1,0 +1,13 @@
+{
+  "matlabVersion": "24.2.0.2923080 (R2024b) Update 6",
+  "corePassed": 66,
+  "localPassed": 2,
+  "failed": 0,
+  "incomplete": 0,
+  "coreRanWithoutCustom": true,
+  "workflowExamplePassed": true,
+  "metricExamplesValid": 10,
+  "benchmarkRows": 6,
+  "characterizationRows": 72,
+  "sourceRevision": "a2f225d5126ad32110d13035457ae4f6147e35e818eee7b359657094f779ffef"
+}

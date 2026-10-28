@@ -1,0 +1,15 @@
+# Decisions and historical rationale
+
+[Documentation home](../index.md) · [Maintenance](../project/documentation-maintenance.md)
+
+Accepted decisions have one authoritative version-controlled home. Obsidian indexes these records and holds exploratory alternatives; it must not maintain a competing accepted copy.
+
+| Record | Status / authority | Scope |
+|---|---|---|
+| [ADR-0001: documentation ownership](ADR-0001-documentation-ownership.md) | Accepted for this documentation system by the explicit user task, 2026-10-27 | Gradual Level C adoption, repository/Obsidian split and evidence labels |
+| [Metric implementation decisions](../metrics/DECISIONS.md) | Existing recorded implementation rationale; preserved without inventing an ADR approval date/owner | Coordinates, weighting, missingness, causal prefixes, sampling and disabled backends |
+| [CCA/MCCA status](../../MULTISET_STATUS.md) | Existing deliberate scope boundary | Archived multiset implementations and validation requirements |
+| Commit `595c3f2` | Git-recorded change and rationale, 2026-10-13 | Canonical reader/options/class integration, archived APIs and private study configuration |
+| [NeuralDynamics implementation map](../neuraldynamics_implementation_map.md) | Historical investigation/proposal | Consult [current contract](../task_structure.md) for implemented profiles and final scope |
+
+Do not retroactively call all existing technical choices “accepted ADRs.” Create a new record when a consequential choice is actually made: specify context, alternatives (including no change), evidence, decision, consequences, status/date/owner, validation/reversal conditions and supersession links. Maintain the old rationale when a decision is superseded. Ordinary defects belong in issues/PRs; a separate ADR is not required for every fix.
