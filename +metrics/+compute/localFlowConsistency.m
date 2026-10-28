@@ -1,6 +1,7 @@
 function r = localFlowConsistency(in,p,r)
 validateattributes(p.K,{'numeric'},{'scalar','integer','positive'});
 p.NeighborUnit=validatestring(p.NeighborUnit,{'point','distinctTrial'});
+p.NeighborBackend=validatestring(p.NeighborBackend,{'sort','topK'});
 validateattributes(p.SpeedThreshold,{'numeric'},{'scalar','finite','nonnegative'});
 assert(p.SpeedThreshold==0 || ~strcmp(p.SpeedThresholdProvenance,'numericalOnly'), ...
     'metrics:Options','A positive scientific speed threshold requires an explicit frozen-threshold provenance.');
@@ -15,12 +16,18 @@ for first=1:p.ChunkSize:numel(good)
     for row=1:numel(ix)
         q=ix(row); allowed=a.population(good)==a.population(q) & a.original(good)~=a.original(q) & D(row,:)'<=p.MaxRadius^2;
         candidates=good(allowed); d=D(row,allowed)'; count(q)=numel(candidates);
+        if strcmp(p.NeighborBackend,'topK')
+            [selected,selectedDistance]=metrics.internal.exactNeighbors(d,a.original(candidates),p.K,p.NeighborUnit);
+            if isempty(selected), continue; end
+            candidates=candidates(selected); d=selectedDistance;
+        else
         [d,order]=sort(d,'ascend'); candidates=candidates(order); % stable IDs break ties
         if strcmp(p.NeighborUnit,'distinctTrial')
             [~,keep]=unique(a.original(candidates),'stable'); keep=sort(keep); candidates=candidates(keep); d=d(keep);
         end
         if numel(candidates)<p.K, continue; end
         candidates=candidates(1:p.K); d=d(1:p.K);
+        end
         cosines=(a.V(candidates,:)*a.V(q,:)')./(a.speed(candidates)*a.speed(q));
         assert(all(abs(cosines)<=1+1e-10),'metrics:Numerical','Invalid velocity cosine.'); cosines=max(-1,min(1,cosines));
         F(q)=metrics.internal.quantile(cosines,ones(p.K,1),.5);

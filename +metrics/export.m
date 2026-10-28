@@ -26,6 +26,7 @@ for k=1:numel(results)
     s.CoordinateSystem=string(r.coordinates.name); s.Summary=r.primarySummary;
     s.WindowStartSeconds=r.parameters.Window(1); s.WindowEndSeconds=r.parameters.Window(2);
     s.Normalization=string(r.parameters.Normalize);
+    if r.name=="taskReliability", s.Normalization=string(r.normalization.mode); end
     summaries{k}=identify(s,r); %#ok<AGROW>
     for field=["byTrial","byTime","byUnit","byFold","byResample"]
         tab=identify(r.(field),r); tab.Metric=repmat(r.name,height(tab),1); tab.MetricVersion=repmat(r.metricVersion,height(tab),1);

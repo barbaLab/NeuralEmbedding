@@ -10,7 +10,7 @@ catch ex
     r=metrics.internal.result(original,entry,p); r.warnings=struct('code',"emptySelection",'message',string(ex.message)); return;
 end
 r=metrics.internal.result(in,entry,p); started=tic;
-if ~ismember(entry.name,["cvPrediction","flowPredictability","taskPhaseDecoding"])
+if ~ismember(entry.name,["cvPrediction","flowPredictability","taskPhaseDecoding","taskReliability"])
     assert(strcmp(p.EvaluationScope,'conditionalOnSuppliedEmbedding'),'metrics:Options', ...
         'A supplied-model descriptive metric cannot be relabelled fullyCrossValidated.');
 end

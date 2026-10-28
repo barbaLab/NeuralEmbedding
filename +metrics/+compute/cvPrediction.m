@@ -18,6 +18,7 @@ fp=p.FitOptions; fp.binWidthMs=dt*1000; fp.unitIds=in.unitIDs;
 if ~strcmpi(p.Method,'PCA'), fp.smoothWidthMs=0; end
 opts=struct('outerFolds',p.OuterFolds,'innerFolds',p.InnerFolds,'seed',p.Seed, ...
     'foldMode',p.FoldMode,'groupIds',groups,'fitOptions',fp,'useParallel',p.UseParallel,'outerFoldId',id);
+opts.performance=performance.backends(p.Performance);
 r.diagnostics.splitManifest=manifest;
 r.diagnostics.scoringTimeSeconds=times;
 if strcmp(p.Mode,'selectionOnly')
@@ -51,9 +52,14 @@ for f=1:numel(cv.folds)
     unit=q.score.byUnit; unit.Fold=repmat(f,height(unit),1); r.byUnit=[r.byUnit;unit];
     if p.PredictiveDensity && ~strcmpi(p.Method,'PCA')
         density(f)=0;
+        if strcmp(opts.performance.Density,'bulk')
+            s=embedding.conditionalCompositeDensity(q.model,counts(id==f),struct('Backend','bulk'));
+            density(f)=s.sum;
+        else
         for u=find(q.model.unitMask)'
             observed=true(numel(q.model.unitMask),1); observed(u)=false;
             s=embedding.predictiveLogDensity(q.model,counts(id==f),observed); density(f)=density(f)+s.sum;
+        end
         end
         logDensity=logDensity+density(f);
     end

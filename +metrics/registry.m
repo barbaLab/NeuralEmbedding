@@ -54,7 +54,7 @@ for j=1:numel(names)
         case 'cvPrediction'
             p.Mode='nested'; p.Method='PCA'; p.DimensionGrid=1:3;
             p.OuterFolds=3; p.InnerFolds=3; p.FoldMode='blocked'; p.FoldID=[];
-            p.FitOptions=struct(); p.UseParallel=false; p.PredictiveDensity=true;
+            p.FitOptions=struct(); p.UseParallel=false; p.PredictiveDensity=true; p.Performance=struct();
             p.EvaluationScope='fullyCrossValidated';
         case 'sharedVariance'
             p.ObservationScale='analysis';
@@ -81,7 +81,7 @@ for j=1:numel(names)
         case 'eventConvergence'
             p.PreWindow=[]; p.EventWindow=[]; p.DispersionFloor=[]; p.FloorRationale="";
         case 'localFlowConsistency'
-            p.K=5; p.NeighborUnit='distinctTrial'; p.SpeedThreshold=0;
+            p.K=5; p.NeighborUnit='distinctTrial'; p.NeighborBackend='sort'; p.SpeedThreshold=0;
             p.SpeedThresholdProvenance='numericalOnly'; p.MaxRadius=Inf;
         case 'trajectoryLength'
             p.Normalize='none';
@@ -97,6 +97,20 @@ for j=1:numel(names)
     if j>=11 && j<=13, records{j}.implementationStatus="notImplemented"; end
 end
 entries=vertcat(records{:});
+% Observation-space benchmark is additive: legacy metric records/options
+% retain their order and definitions. This entry requires keyed raw counts.
+task=records{1}; task.name="taskReliability"; task.category="task";
+task.description="Training-only observation-space event template and task signal";
+task.metricVersion="1.0.0"; task.requiredCapabilities=["rawCounts";"trialManifest";"splitRegistry"];
+task.supportedCoordinateSystems="nativeObservation";
+task.units="dimensionless"; task.methodStatus="established";
+task.references="R03 NeuralDynamics implementation specification v1, section 5.1";
+task.invariance="Common scalar gain preserves SSE ratio; energy retains scale; all scaling is training-only";
+task.interpretationDirection="higherEventLockedPredictionOverConstant";
+task.defaultOptions=common; task.defaultOptions.PoolConditions=true;
+task.defaultOptions.EvaluationScope='fullyCrossValidated';
+task.defaultOptions.SplitRegistry=[]; task.defaultOptions.TaskOptions=struct();
+entries(end+1)=task; names(end+1)=task.name;
 if nargin>0
     ix=find(strcmpi(name,names));
     assert(isscalar(ix),'metrics:Name','Unknown metric %s. Inspect metrics.registry().',name);

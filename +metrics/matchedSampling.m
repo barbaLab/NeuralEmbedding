@@ -4,17 +4,51 @@ function out=matchedSampling(inputs,metricNames,options)
 % Required TargetTrialCounts/TargetUnitCounts explicitly define the grid.
 % Scope='refit' refits every sampled population. Conditional scope supports
 % trial sampling only. Replacement never changes OriginalTrialID.
+%
+%   CheckpointMode='legacy' retains the single-MAT CheckpointFile API.
+%   CheckpointMode='incremental' requires CheckpointDirectory and publishes
+%   each draw atomically, with an immutable data/config/source manifest and
+%   digest sidecar. Resume verifies each draw; damaged bytes are quarantined.
+%   BatchSize defaults to 8 and does not affect DrawID-seeded Threefry streams.
+%   Changing the source/configuration requires a new checkpoint namespace.
+%
+%   Example:
+%     p.CheckpointMode = 'incremental';
+%     p.CheckpointDirectory = fullfile(localResults,'sampling');
+%     p.BatchSize = 16;
+%     out = metrics.matchedSampling({pre,post},'effectiveDimensionality',p);
+%
+%   The returned draws/summary stay complete. Resampling distributions describe
+%   technical sensitivity; they do not create independent animal replicates.
+%   See also metrics.internal.checkpointStore, metrics.subspaceStability.
 if nargin<3, options=struct(); end
 p=struct('TargetTrialCounts',[],'TargetUnitCounts',[],'NResamples',20,'Seed',1, ...
     'Scope','refit','Method','PCA','Dimension',3,'FitOptions',struct(), ...
     'MetricOptions',struct(),'WithReplacement',false,'UseParallel',false, ...
-    'CheckpointFile',"",'Resume',true,'Mode','metrics','OutcomeQuotas',table());
+    'CheckpointFile',"",'CheckpointMode','legacy','CheckpointDirectory',"", ...
+    'BatchSize',8,'Resume',true,'Mode','metrics','OutcomeQuotas',table());
 fields=fieldnames(options); assert(all(ismember(fields,fieldnames(p))),'metrics:Options','Unknown matched-sampling option.');
 for j=1:numel(fields), p.(fields{j})=options.(fields{j}); end
+for f=["UseParallel","Resume","WithReplacement"]
+    v=p.(f);
+    assert((isnumeric(v)||islogical(v))&&isscalar(v)&&ismember(v,[0 1]),'metrics:Options','%s must be scalar true/false.',f);
+    p.(f)=logical(v);
+end
 assert(iscell(inputs) && ismember(numel(inputs),[1 2]),'metrics:Input','Supply one or two canonical inputs in a cell.');
 metricNames=string(metricNames); metricNames=metricNames(:); for name=metricNames', metrics.registry(name); end
 assert(ismember(string(p.Scope),["refit","conditionalOnSuppliedEmbedding"]),'metrics:Options','Unknown sampling scope.');
 assert(ismember(string(p.Mode),["metrics","subspaceStability"]),'metrics:Options','Unknown sampling mode.');
+p.CheckpointMode=validatestring(p.CheckpointMode,{'legacy','incremental'});
+validateattributes(p.BatchSize,{'numeric'},{'scalar','positive','integer','finite'});
+if strcmp(p.CheckpointMode,'incremental')
+    assert(strlength(p.CheckpointDirectory)>0&&strlength(p.CheckpointFile)==0,'metrics:Options','Incremental mode requires CheckpointDirectory and no CheckpointFile.');
+else
+    assert(strlength(p.CheckpointDirectory)==0,'metrics:Options','Set CheckpointMode=incremental to use CheckpointDirectory.');
+end
+if p.UseParallel
+    assert(license('test','Distrib_Computing_Toolbox'),'metrics:Parallel','Parallel Computing Toolbox required.');
+    assert(isempty(getCurrentTask()),'metrics:NestedParallel','Disable UseParallel inside a cohort worker.');
+end
 validateattributes(p.NResamples,{'numeric'},{'scalar','positive','integer'});
 validateattributes(p.TargetTrialCounts,{'numeric'},{'vector','positive','integer','nonempty'});
 validateattributes(p.TargetUnitCounts,{'numeric'},{'vector','positive','integer','nonempty'});
@@ -64,7 +98,7 @@ if ~p.WithReplacement
 end
 [U,T,R]=ndgrid(p.TargetUnitCounts,p.TargetTrialCounts,1:p.NResamples);
 grid=table((1:numel(U))',U(:),T(:),R(:),'VariableNames',{'DrawID','NUnits','NTrials','Repeat'});
-keyOptions=rmfield(p,{'UseParallel','CheckpointFile','Resume'});
+keyOptions=rmfield(p,{'UseParallel','CheckpointFile','CheckpointMode','CheckpointDirectory','BatchSize','Resume'});
 revision=metrics.sourceRevision();
 key=metrics.hash({inputs,metricNames,keyOptions,revision,metrics.registry()});
 out=struct('schemaVersion',1,'CacheKey',key,'parameters',p,'metricNames',metricNames, ...
@@ -76,16 +110,29 @@ if p.Resume && strlength(p.CheckpointFile)>0 && isfile(p.CheckpointFile)
     saved=load(p.CheckpointFile,'out');
     assert(saved.out.CacheKey==key,'metrics:Checkpoint','Checkpoint input/configuration mismatch.'); out=saved.out;
 end
+if strcmp(p.CheckpointMode,'incremental')
+    [out.draws,resumeAudit]=metrics.internal.checkpointStore('open',char(p.CheckpointDirectory),out,p.Resume);
+    out.checkpointAudit=resumeAudit;
+end
 pending=find(cellfun(@isempty,out.draws));
 % Batch checkpointing bounds lost work and avoids workers writing one file.
-for first=1:8:numel(pending)
-    ids=pending(first:min(first+7,numel(pending))); batch=cell(numel(ids),1);
+for first=1:p.BatchSize:numel(pending)
+    ids=pending(first:min(first+p.BatchSize-1,numel(pending))); batch=cell(numel(ids),1);
     if p.UseParallel
-        parfor b=1:numel(ids), batch{b}=draw(inputs,common,grid(ids(b),:),metricNames,p); end
+        parfor b=1:numel(ids)
+            batch{b}=draw(inputs,common,grid(ids(b),:),metricNames,p);
+            if strcmp(p.CheckpointMode,'incremental'), metrics.internal.checkpointStore('write',char(p.CheckpointDirectory),batch{b},key); end
+        end
     else
-        for b=1:numel(ids), batch{b}=draw(inputs,common,grid(ids(b),:),metricNames,p); end
+        for b=1:numel(ids)
+            batch{b}=draw(inputs,common,grid(ids(b),:),metricNames,p);
+            if strcmp(p.CheckpointMode,'incremental'), metrics.internal.checkpointStore('write',char(p.CheckpointDirectory),batch{b},key); end
+        end
     end
     out.draws(ids)=batch;
+    if strcmp(p.CheckpointMode,'incremental')
+        metrics.internal.checkpointStore('index',char(p.CheckpointDirectory),sum(~cellfun(@isempty,out.draws)),ids);
+    end
     if strlength(p.CheckpointFile)>0
         checkpoint=char(p.CheckpointFile); folder=fileparts(checkpoint);
         if ~isempty(folder) && ~isfolder(folder), mkdir(folder); end
@@ -95,6 +142,7 @@ end
 tables=cellfun(@(x)x.summary,out.draws,'UniformOutput',false); out.summary=vertcat(tables{:});
 out.counts=struct('requestedDraws',height(grid),'completedDraws',numel(out.draws), ...
     'successfulDraws',sum(cellfun(@(x)x.status=="ok",out.draws)));
+if strcmp(p.CheckpointMode,'incremental'), metrics.internal.checkpointStore('summary',char(p.CheckpointDirectory),out); end
 if strlength(p.CheckpointFile)>0
     temporary=[char(p.CheckpointFile) '.partial']; save(temporary,'out','-v7.3'); movefile(temporary,p.CheckpointFile,'f');
 end

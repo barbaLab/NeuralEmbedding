@@ -17,7 +17,7 @@ in=fixture(); in.model=struct('C',C,'R',R,'K0',K,'unitIDs',"u"+string((1:size(C,
 in.unitIDs=in.model.unitIDs;
 end
 function testRegistryAndSchema(t)
-r=metrics.registry(); t.verifyEqual(numel(r),14);
+r=metrics.registry(); t.verifyEqual(numel(r),15); t.verifyEqual(numel(unique(string({r.name}))),15);
 q=metrics.evaluate(fixture(),'dynamicalSimilarity'); t.verifyEqual(q.status,"notImplemented"); t.verifyFalse(q.valid);
 in=fixture(); in.trials(1).timeSeconds(3)=in.trials(1).timeSeconds(2);
 t.verifyError(@()metrics.evaluate(in,'tangling'),'metrics:Time');
