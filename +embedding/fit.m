@@ -1,5 +1,5 @@
 function [model, result] = fit(D, method, p, numericalOptions)
-%FIT Training-only PCA, FA or GPFA model from binned count trials.
+% FIT Training-only PCA, FA or GPFA model from binned count trials.
 %   model = embedding.fit(counts,method,fitOptions) accepts a numeric array
 %   or cells of neurons-by-time count matrices; unequal trial lengths are
 %   supported. METHOD is 'PCA', 'FA' or 'GPFA'.
@@ -23,24 +23,29 @@ function [model, result] = fit(D, method, p, numericalOptions)
 %
 %   See also embedding.options, embedding.infer, embedding.crossValidate,
 %   embedding.internal.prepareFold, performance.backends.
-    token=performance.recordStage('embedding.fit'); %#ok<NASGU>
+    token = performance.recordStage('embedding.fit');  %#ok<NASGU>
 
-    if nargin<3, p=struct(); end
-    if nargin<4, numericalOptions=struct(); end
+    if nargin < 3
+        p = struct();
+    end
+    if nargin < 4
+        numericalOptions = struct();
+    end
 
-    p=embedding.options(p); D=datareader.trials(D);
+    p = embedding.options(p);
+    D = datareader.trials(D);
 
-    method=upper(validatestring(method,{'PCA','FA','GPFA'}));
+    method = upper(validatestring(method, {'PCA', 'FA', 'GPFA'}));
 
-    prepared=embedding.internal.prepareFold(D,method,p);
+    prepared = embedding.internal.prepareFold(D, method, p);
 
-    if nargout>1
+    if nargout > 1
 
-        [model,result]=embedding.internal.fitPrepared(prepared,method,p,numericalOptions);
+        [model, result] = embedding.internal.fitPrepared(prepared, method, p, numericalOptions);
 
     else
 
-        model=embedding.internal.fitPrepared(prepared,method,p,numericalOptions);
+        model = embedding.internal.fitPrepared(prepared, method, p, numericalOptions);
 
     end
 

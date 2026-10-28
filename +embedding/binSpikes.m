@@ -1,5 +1,5 @@
 function [D, time] = binSpikes(spikes, alignmentTimes, window, binWidthMs)
-%BINSPIKES Bin spike timestamps into aligned count trials.
+% BINSPIKES Bin spike timestamps into aligned count trials.
 %
 %   DESCRIPTION
 %       Bins raw spike timestamps into a cell array of count matrices,
@@ -25,20 +25,20 @@ function [D, time] = binSpikes(spikes, alignmentTimes, window, binWidthMs)
 %   USAGE:
 %       [D, time] = binSpikes(spikes, alignmentTimes, window, binWidthMs);
 
-    % --- Input validation ---
+    % Input validation
     validateattributes(alignmentTimes, {'numeric'}, {'vector', 'real', 'finite', 'nonempty'});
-    validateattributes(window,         {'numeric'}, {'vector', 'numel', 2, 'real', 'finite'});
-    validateattributes(binWidthMs,     {'numeric'}, {'scalar', 'finite', 'positive'});
+    validateattributes(window, {'numeric'}, {'vector', 'numel', 2, 'real', 'finite'});
+    validateattributes(binWidthMs, {'numeric'}, {'scalar', 'finite', 'positive'});
 
-    % --- Compute bin edges and centres ---
-    step       = binWidthMs / 1000;          % bin width in seconds
-    nb         = diff(window) / step;
+    % Compute bin edges and centres
+    step = binWidthMs / 1000;  % bin width in seconds
+    nb = diff(window) / step;
     assert(nb >= 2 && abs(nb - round(nb)) < 1e-8, ...
         'embedding:Window', 'Window must contain an integer number of bins.');
     edges = window(1) + (0:round(nb)) * step;
-    time  = edges(1:end-1) + step / 2;       % bin centres
+    time = edges(1:end-1) + step / 2;  % bin centres
 
-    % --- Bin spikes for each trial ---
+    % Bin spikes for each trial
     D = cell(numel(alignmentTimes), 1);
     for t = 1:numel(D)
         D{t} = zeros(numel(spikes), numel(time));

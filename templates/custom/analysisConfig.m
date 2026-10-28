@@ -1,5 +1,5 @@
 function cfg = analysisConfig()
-%ANALYSISCONFIG Public template for analysis configuration.
+% ANALYSISCONFIG Public template for analysis configuration.
 %
 %   Copy to custom/ before setting private values.
 %   Templates directory is deliberately not added to MATLAB path.

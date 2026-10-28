@@ -1,5 +1,5 @@
 function s = predictionScore(model, train, test, predictionOptions)
-%PREDICTIONSCORE Leave-one-neuron-out prediction on unseen whole trials.
+% PREDICTIONSCORE Leave-one-neuron-out prediction on unseen whole trials.
 %
 %   DESCRIPTION
 %       Evaluate how well a model trained on a subset of neurons can
@@ -28,20 +28,22 @@ function s = predictionScore(model, train, test, predictionOptions)
 %   USAGE:
 %       s = predictionScore(model, train, test);
 
-perfScope=performance.recordStage('embedding.predictionScore'); %#ok<NASGU>
-    if nargin<4, predictionOptions=struct(); end
+    perfScope = performance.recordStage('embedding.predictionScore');  %#ok<NASGU>
+    if nargin < 4
+        predictionOptions = struct();
+    end
     train = datareader.trials(train);
-    test  = datareader.trials(test);
+    test = datareader.trials(test);
 
     assert(sum(model.unitMask) >= 2, ...
         'embedding:PredictionUnits', ...
         'Masked prediction needs at least two nonconstant units.');
 
     assert(size(train{1}, 1) == numel(model.unitMask) && ...
-           size(test{1}, 1) == numel(model.unitMask), ...
+        size(test{1}, 1) == numel(model.unitMask), ...
         'embedding:Units', 'Prediction rows must agree with the fitted model.');
 
-    % --- Prepare target and baseline data ---
+    % Prepare target and baseline data
     target = cellfun(@(x) x(model.unitMask, :), test, 'UniformOutput', false);
     baseTrain = cellfun(@(x) x(model.unitMask, :), train, 'UniformOutput', false);
 
@@ -59,23 +61,23 @@ perfScope=performance.recordStage('embedding.predictionScore'); %#ok<NASGU>
         psth = [];
     end
 
-    % --- Accumulators ---
+    % Accumulators
     units = find(model.unitMask);
-    sse     = 0;
+    sse = 0;
     constSSE = 0;
     eventSSE = 0;
-    count   = 0;
-    trialSSE  = zeros(numel(test), 1);
+    count = 0;
+    trialSSE = zeros(numel(test), 1);
     trialBase = trialSSE;
     trialEvent = trialSSE;
-    trialN    = trialSSE;
-    unitSSE   = zeros(numel(units), 1);
-    unitBase  = unitSSE;
-    unitN     = unitSSE;
+    trialN = trialSSE;
+    unitSSE = zeros(numel(units), 1);
+    unitBase = unitSSE;
+    unitN = unitSSE;
 
-    predictions=embedding.predictHeldout(model,test,predictionOptions);
+    predictions = embedding.predictHeldout(model, test, predictionOptions);
 
-    % --- Leave-one-neuron-out loop ---
+    % Leave-one-neuron-out loop
     for j = 1:numel(units)
 
         for t = 1:numel(test)
@@ -83,16 +85,16 @@ perfScope=performance.recordStage('embedding.predictionScore'); %#ok<NASGU>
             e = sum((actual - predictions.trials{t}(j, :)).^2);
             b = sum((actual - mu(j)).^2);
 
-            sse     = sse + e;
+            sse = sse + e;
             constSSE = constSSE + b;
 
-            trialSSE(t)  = trialSSE(t)  + e;
+            trialSSE(t) = trialSSE(t)  + e;
             trialBase(t) = trialBase(t) + b;
-            trialN(t)    = trialN(t)    + numel(actual);
+            trialN(t) = trialN(t)    + numel(actual);
 
-            unitSSE(j)  = unitSSE(j)  + e;
+            unitSSE(j) = unitSSE(j)  + e;
             unitBase(j) = unitBase(j) + b;
-            unitN(j)    = unitN(j)    + numel(actual);
+            unitN(j) = unitN(j)    + numel(actual);
 
             if sameLength
                 e = sum((actual - psth(j, :)).^2);
@@ -104,16 +106,16 @@ perfScope=performance.recordStage('embedding.predictionScore'); %#ok<NASGU>
         end
     end
 
-    % --- Assemble output ---
+    % Assemble output
     s = struct(...
-        'sse'         , sse, ...
-        'n'           , count, ...
-        'mse'         , sse / count, ...
-        'constantSSE' , constSSE, ...
-        'eventSSE'    , eventSSE, ...
-        'r2Constant'  , NaN, ...
-        'r2Event'     , NaN, ...
-        'nUnits'      , numel(units));
+        'sse', sse, ...
+        'n', count, ...
+        'mse', sse / count, ...
+        'constantSSE', constSSE, ...
+        'eventSSE', eventSSE, ...
+        'r2Constant', NaN, ...
+        'r2Event', NaN, ...
+        'nUnits', numel(units));
 
     if constSSE > 0
         s.r2Constant = 1 - sse / constSSE;
@@ -134,7 +136,7 @@ perfScope=performance.recordStage('embedding.predictionScore'); %#ok<NASGU>
         trialEvent, ...
         trialN, ...
         'VariableNames', {'TrialIndex', 'SSE', 'ConstantBaselineSSE', ...
-                         'EventBaselineSSE', 'NEvaluated'});
+        'EventBaselineSSE', 'NEvaluated'});
 
     s.byUnit = table(...
         model.unitIds, ...

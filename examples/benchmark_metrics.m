@@ -1,5 +1,5 @@
 function report = benchmark_metrics(outputFile)
-%BENCHMARK_METRICS Benchmark metric performance across chunk sizes.
+% BENCHMARK_METRICS Benchmark metric performance across chunk sizes.
 %
 %   Measures computation time and peak memory on synthetic data with
 %   different chunk sizes. Results must be exact (block-size independent).
@@ -26,7 +26,7 @@ function report = benchmark_metrics(outputFile)
         'Phase', 'Pre', 'Area', 'synthetic', ...
         'ConditionID', 'task', 'TrialID', 't' + string((1:12)'), ...
         'coordinates', struct('name', 'explicitGeometry', 'units', 'a.u.', ...
-            'causal', false, 'supervision', 'unsupervised'), ...
+        'causal', false, 'supervision', 'unsupervised'), ...
         'preprocessing', struct());
 
     in = metrics.input(Z, time, meta);
@@ -53,8 +53,8 @@ function report = benchmark_metrics(outputFile)
             rows{end+1} = table(name, chunk, 12, 128, 4, seconds, ...
                 before, after, q.value, ...
                 'VariableNames', {'Metric', 'ChunkSize', 'NTrials', ...
-                    'PointsPerTrial', 'Dimensions', 'Seconds', ...
-                    'ProcessPeakBytesBefore', 'ProcessPeakBytesAfter', 'Value'});
+                'PointsPerTrial', 'Dimensions', 'Seconds', ...
+                'ProcessPeakBytesBefore', 'ProcessPeakBytesAfter', 'Value'});
         end
     end
 
@@ -72,7 +72,7 @@ end
 
 
 function bytes = peakBytes()
-%PEAKBYTES Get peak working set memory (Windows only).
+% PEAKBYTES Get peak working set memory (Windows only).
 
     bytes = NaN;
     if ispc

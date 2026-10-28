@@ -1,5 +1,5 @@
 function score = predictiveLogDensity(model, D, observedUnits)
-%PREDICTIVELOGDENSITY Joint within-trial conditional Gaussian density.
+% PREDICTIVELOGDENSITY Joint within-trial conditional Gaussian density.
 %
 %   DESCRIPTION
 %       Compute log p(hidden transformed counts | observed transformed
@@ -23,8 +23,8 @@ function score = predictiveLogDensity(model, D, observedUnits)
 %   USAGE:
 %       score = predictiveLogDensity(model, D, observedUnits);
 
-perfScope=performance.recordStage('embedding.predictiveLogDensity'); %#ok<NASGU>
-    D         = datareader.trials(D);
+    perfScope = performance.recordStage('embedding.predictiveLogDensity');  %#ok<NASGU>
+    D = datareader.trials(D);
 
     assert(ismember(string(model.method), ["FA", "GPFA"]), ...
         'embedding:Density', 'Predictive density is supported for FA and GPFA.');
@@ -32,7 +32,7 @@ perfScope=performance.recordStage('embedding.predictiveLogDensity'); %#ok<NASGU>
     assert(islogical(observedUnits) && numel(observedUnits) == numel(model.unitMask), ...
         'embedding:Mask', 'Invalid observed-unit mask.');
 
-    obs    = observedUnits(model.unitMask);
+    obs = observedUnits(model.unitMask);
     hidden = ~obs;
     assert(any(obs) && any(hidden), ...
         'embedding:Mask', 'Need both observed and held-out retained neurons.');
@@ -53,20 +53,17 @@ perfScope=performance.recordStage('embedding.predictiveLogDensity'); %#ok<NASGU>
     end
 
     score = struct(...
-        'byTrial'        , ll, ...
-        'sum'            , sum(ll), ...
-        'definition'     , 'jointWithinTrialConditionalDensity', ...
+        'byTrial', ll, ...
+        'sum', sum(ll), ...
+        'definition', 'jointWithinTrialConditionalDensity', ...
         'observationSpace', [model.options.transform, ' counts'], ...
-        'targets'        , model.unitIds(hidden));
+        'targets', model.unitIds(hidden));
 end
 
 
-% ---------------------------------------------------------------------------
 % Local helper: compute log-likelihood under FA or GPFA
-% ---------------------------------------------------------------------------
-
 function ll = logLikelihood(Y, p, method)
-%LOGLIKELIHOOD Compute log-likelihood of data under a Gaussian model.
+% LOGLIKELIHOOD Compute log-likelihood of data under a Gaussian model.
 
     if strcmp(method, 'GPFA')
         [~, ll] = embedding.GPFA.core_gpfa.exactInferenceWithLL(...
@@ -76,7 +73,7 @@ function ll = logLikelihood(Y, p, method)
         L = chol(S, 'lower');
         E = L \ (Y - p.d);
         ll = -0.5 * (numel(Y) * log(2 * pi) + ...
-                     size(Y, 2) * 2 * sum(log(diag(L))) + ...
-                     sum(E.^2, 'all'));
+            size(Y, 2) * 2 * sum(log(diag(L))) + ...
+            sum(E.^2, 'all'));
     end
 end

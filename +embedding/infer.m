@@ -1,5 +1,5 @@
 function out = infer(model, D, observedUnits, unitIds)
-%INFER Infer latent states from a fitted model on new trials.
+% INFER Infer latent states from a fitted model on new trials.
 %
 %   DESCRIPTION
 %       Given a fitted model, infer latent states for new count trials,
@@ -30,12 +30,12 @@ function out = infer(model, D, observedUnits, unitIds)
 %       out = infer(model, D);
 %       out = infer(model, D, observedUnits);
 
-perfScope=performance.recordStage('embedding.infer'); %#ok<NASGU>
+    perfScope = performance.recordStage('embedding.infer');  %#ok<NASGU>
     assert(model.schemaVersion == 2, ...
         'embedding:Schema', 'Refit with the current model format.');
 
-    D         = datareader.trials(D);
-    n         = numel(model.unitMask);
+    D = datareader.trials(D);
+    n = numel(model.unitMask);
 
     assert(size(D{1}, 1) == n, ...
         'embedding:Units', 'Input row count differs from training.');
@@ -54,26 +54,26 @@ perfScope=performance.recordStage('embedding.infer'); %#ok<NASGU>
     obs = observedUnits(model.unitMask);
     assert(any(obs), 'embedding:Mask', 'No retained observations remain.');
 
-    % --- Zero masked units ---
+    % Zero masked units
     for k = 1:numel(D)
         D{k}(~observedUnits, :) = 0;
     end
 
-    % --- Transform ---
+    % Transform
     Y = embedding.transform(D, model);
 
-    % --- Initialize output struct ---
+    % Initialize output struct
     out = struct(...
-        'latent'                , {{}}, ...
-        'nativeLatent'          , {{}}, ...
-        'prediction'            , {{}}, ...
-        'posteriorCovariance'   , {{}}, ...
-        'observedLogLikelihood' , NaN, ...
-        'unitIds'               , model.unitIds, ...
-        'observedUnits'         , observedUnits, ...
-        'observationSpace'      , [model.options.transform, ' counts']);
+        'latent', {{}}, ...
+        'nativeLatent', {{}}, ...
+        'prediction', {{}}, ...
+        'posteriorCovariance', {{}}, ...
+        'observedLogLikelihood', NaN, ...
+        'unitIds', model.unitIds, ...
+        'observedUnits', observedUnits, ...
+        'observationSpace', [model.options.transform, ' counts']);
 
-    % --- GPFA: compute observed log-likelihood ---
+    % GPFA: compute observed log-likelihood
     if strcmp(model.method, 'GPFA')
         pars = model.params;
         pars.C = pars.C(obs, :);
@@ -85,32 +85,32 @@ perfScope=performance.recordStage('embedding.infer'); %#ok<NASGU>
         out.observedLogLikelihood = ll;
     end
 
-    % --- Per-trial inference ---
+    % Per-trial inference
     for k = 1:numel(D)
         switch model.method
             case 'PCA'
-                C   = model.loadings(obs, :);
-                z   = pinv(C) * (Y{k}(obs, :) - model.observationMean(obs));
+                C = model.loadings(obs, :);
+                z = pinv(C) * (Y{k}(obs, :) - model.observationMean(obs));
                 pred = model.loadings * z + model.observationMean;
-                V   = [];
+                V = [];
 
             case 'FA'
-                C   = model.params.C(obs, :);
-                R   = model.params.R(obs, obs);
-                V   = (eye(size(C, 2)) + C' * (R \ C)) \ eye(size(C, 2));
-                z   = V * C' * (R \ (Y{k}(obs, :) - model.params.d(obs)));
+                C = model.params.C(obs, :);
+                R = model.params.R(obs, obs);
+                V = (eye(size(C, 2)) + C' * (R \ C)) \ eye(size(C, 2));
+                z = V * C' * (R \ (Y{k}(obs, :) - model.params.d(obs)));
                 pred = model.params.C * z + model.params.d;
-                V   = repmat(V, 1, 1, size(z, 2));
+                V = repmat(V, 1, 1, size(z, 2));
 
             case 'GPFA'
-                z   = seq(k).xsm;
-                V   = seq(k).Vsm;
+                z = seq(k).xsm;
+                V = seq(k).Vsm;
                 pred = model.params.C * z + model.params.d;
         end
 
         out.nativeLatent{k, 1} = z;
-        out.latent{k, 1}       = model.orthTransform * z;
-        out.prediction{k, 1}   = pred .* model.scale + model.mean;
+        out.latent{k, 1} = model.orthTransform * z;
+        out.prediction{k, 1} = pred .* model.scale + model.mean;
 
         if isempty(V)
             out.posteriorCovariance{k, 1} = [];

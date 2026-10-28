@@ -1,5 +1,5 @@
 function paths = setupNeuralEmbedding()
-%SETUPNEURALEMBEDDING Add the NeuralEmbedding library and optional user-owned custom directory.
+% SETUPNEURALEMBEDDING Add the NeuralEmbedding library and optional user-owned custom directory.
 %
 %   This function is safe to call from any current working directory.
 %   It does not trigger downloads and does not persist path changes.
@@ -13,7 +13,7 @@ function paths = setupNeuralEmbedding()
 %   USAGE:
 %       setupNeuralEmbedding
 
-    root     = fileparts(mfilename('fullpath'));
+    root = fileparts(mfilename('fullpath'));
     localDir = fullfile(root, 'custom');
 
     addpath(root);
@@ -23,7 +23,7 @@ function paths = setupNeuralEmbedding()
     end
 
     paths = struct(...
-        'root'            , root  , ...
-        'custom'          , localDir, ...
-        'customAvailable' , isfolder(localDir));
+        'root', root, ...
+        'custom', localDir, ...
+        'customAvailable', isfolder(localDir));
 end

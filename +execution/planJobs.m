@@ -1,5 +1,5 @@
-function plan=planJobs(sessions,cfg,selectionAudit)
-%PLANJOBS Freeze deterministic session-major, area-minor analysis tasks.
+function plan = planJobs(sessions, cfg, selectionAudit)
+% PLANJOBS Freeze deterministic session-major, area-minor analysis tasks.
 %   plan = execution.planJobs(sessions,cfg,selectionAudit) is called AFTER
 %   the coordinator finishes validated unit intersection and trial sampling.
 %   Each session supplies counts, animal/session/phase, unit IDs, areas,
@@ -14,31 +14,42 @@ function plan=planJobs(sessions,cfg,selectionAudit)
 %   IDs, seeds and assembly order never depend on worker completion order.
 %
 %   See also execution.runJobs, execution.analyzeSessionArea, execution.verifyRun.
-if nargin<3, selectionAudit=struct([]); end
-assert(~isempty(sessions)&&isfield(sessions,'counts'),'execution:Input','Normalized sessions required.');
-scientific=cfg;
-for f=["execution","useParallel"], if isfield(scientific,f), scientific=rmfield(scientific,f); end, end
-configHash=performance.hash(scientific); source=embedding.sourceManifest();
-sourceHash=performance.hash(source); auditHash=performance.hash(selectionAudit);
-plan=struct([]);
-for j=1:numel(sessions)
-    for ar=1:numel(cfg.areas)
-        area=string(cfg.areas(ar)); u=string(sessions(j).area)==area;
-        if strcmpi(area,'All'), u=true(size(u)); end
-        dataHash=performance.hash(sessions(j));
-        inputHash=performance.hash({dataHash,configHash,auditHash,j,ar,area});
-        id=sprintf('session%03d_area%02d_%s',j,ar,extractBefore(inputHash,13));
-        s=struct('JobID',id,'SessionIndex',j,'AreaIndex',ar, ...
-            'Animal',sessions(j).animal,'Session',sessions(j).session, ...
-            'Phase',sessions(j).phase,'Area',area,'BaseSeed',cfg.seed+j, ...
-            'DataHash',dataHash,'ConfigHash',configHash,'InputHash',inputHash, ...
-            'TaskDataHash',performance.hash(execution.internal.areaSession(sessions(j),area)), ...
-            'SourceHash',sourceHash,'SelectionAuditHash',auditHash, ...
-            'EstimatedBytes',performance.estimateMemory(sessions(j),cfg), ...
-            'RelativeArtifactPath',fullfile('jobs',id,'record.mat'), ...
-            'PlanSchemaVersion',1,'MissingArea',~any(u));
-        plan=[plan;s]; %#ok<AGROW>
+    if nargin < 3
+        selectionAudit = struct([]);
     end
-end
-assert(numel(unique(string({plan.JobID})))==numel(plan),'execution:DuplicateJob','Duplicate output IDs.');
+    assert(~isempty(sessions) && isfield(sessions, 'counts'), 'execution:Input', 'Normalized sessions required.');
+    scientific = cfg;
+    for f = ["execution", "useParallel"]
+        if isfield(scientific, f)
+            scientific = rmfield(scientific, f);
+        end
+    end
+    configHash = performance.hash(scientific);
+    source = embedding.sourceManifest();
+    sourceHash = performance.hash(source);
+    auditHash = performance.hash(selectionAudit);
+    plan = struct([]);
+    for j = 1:numel(sessions)
+        for ar = 1:numel(cfg.areas)
+            area = string(cfg.areas(ar));
+            u = string(sessions(j).area) == area;
+            if strcmpi(area, 'All')
+                u = true(size(u));
+            end
+            dataHash = performance.hash(sessions(j));
+            inputHash = performance.hash({dataHash, configHash, auditHash, j, ar, area});
+            id = sprintf('session%03d_area%02d_%s', j, ar, extractBefore(inputHash, 13));
+            s = struct('JobID', id, 'SessionIndex', j, 'AreaIndex', ar, ...
+                'Animal', sessions(j).animal, 'Session', sessions(j).session, ...
+                'Phase', sessions(j).phase, 'Area', area, 'BaseSeed', cfg.seed+j, ...
+                'DataHash', dataHash, 'ConfigHash', configHash, 'InputHash', inputHash, ...
+                'TaskDataHash', performance.hash(execution.internal.areaSession(sessions(j), area)), ...
+                'SourceHash', sourceHash, 'SelectionAuditHash', auditHash, ...
+                'EstimatedBytes', performance.estimateMemory(sessions(j), cfg), ...
+                'RelativeArtifactPath', fullfile('jobs', id, 'record.mat'), ...
+                'PlanSchemaVersion', 1, 'MissingArea', ~any(u));
+            plan = [plan;s];  %#ok<AGROW>
+        end
+    end
+    assert(numel(unique(string({plan.JobID}))) == numel(plan), 'execution:DuplicateJob', 'Duplicate output IDs.');
 end

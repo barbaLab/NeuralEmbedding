@@ -1,0 +1,1066 @@
+[
+  {
+    "path": "+datareader/areaView.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/auditProvenance.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/ensembleViews.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/legacySession.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/options.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/read.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/sessionAreas.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/trialManifest.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/trials.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+datareader/unitManifest.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+diagnostics/ParallelAnalysis.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+diagnostics/ParticipationRatio.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+diagnostics/options.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/fitPrepared.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/foldPreparations.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/logLikelihood.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/posteriorInverse.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/predictHeldoutGPFA.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/preparationParameters.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/prepareFold.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/+internal/scoreHeldoutFA.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/FA.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/GPFA.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/PCA.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/binSpikes.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/conditionalCompositeDensity.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/crossValidate.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/cvOptions.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/fit.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/folds.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/infer.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/inferCausal.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/options.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/predictHeldout.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/predictionScore.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/predictiveLogDensity.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/registryFolds.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/selectDimension.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/sequence.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/sourceManifest.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/splitRegistry.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+embedding/transform.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/+internal/FutureGuard.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/+internal/areaSession.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/+internal/startPool.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/analyzeSessionArea.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/assembleRun.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/options.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/planJobs.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/readJob.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/runJobs.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/runOne.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/runTaskStructure.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/verifyRun.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+execution/writeAtomic.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/cvPrediction.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/effectiveDimensionality.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/eventConvergence.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/flowPredictability.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/localFlowConsistency.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/sharedVariance.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/subspaceAlignment.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/tangling.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/taskPhaseDecoding.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/taskReliability.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/trajectoryDispersion.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+compute/trajectoryLength.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/checkpointStore.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/derivative.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/distances.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/exactNeighbors.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/fail.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/finish.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/foldPlan.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/grid.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/idTable.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/options.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/points.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/psd.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/quantile.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/radius.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/refit.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/represent.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/result.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/ridgeFit.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/ridgePredict.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/scientificModel.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/select.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/subset.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/supervisedRows.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/taskTemplate.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/trialSummary.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/+internal/validateInput.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/ensembleControl.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/evaluate.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/eventShift.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/export.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/fromEmbedding.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/fromEnsemble.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/hash.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/input.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/matchedSampling.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/modelAdapter.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/registry.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/shiftTaskEpochs.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/sourceRevision.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/subspaceStability.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+metrics/taskReliability.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/backends.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/benchmark.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/compareResults.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/environment.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/estimateMemory.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/failureCount.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/fileHash.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/hash.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/options.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/predictionOptions.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/recordStage.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "+performance/report.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "@NeuralEmbedding/NeuralEmbedding.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "@NeuralEmbedding/computeMetrics.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "@NeuralEmbedding/findEmbedding.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "@NeuralEmbedding/metricInput.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "benchmarks/run_baseline.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "benchmarks/run_kernel_benchmarks.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "benchmarks/run_scaling.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "benchmarks/syntheticFixture.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "examples/benchmark_metrics.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "examples/characterize_metrics.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "examples/embedding_workflow.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "examples/metrics_synthetic.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "examples/performance_workflow.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "examples/task_reliability_workflow.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "setupNeuralEmbedding.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "templates/custom/analysisConfig.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/run_all.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testBulkMaskedPrediction.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testCheckpointResume.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testConditionalCompositeDensity.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testEmbedding.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testFramework.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testGPFAFactorization.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testGeometricBackendParity.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testJobScheduler.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testMetricEdgeCases.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testMetricSystems.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testMetricValidation.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testMetrics.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testNeuralDynamics.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testPerformanceParity.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  },
+  {
+    "path": "tests/testPreparedFolds.m",
+    "beforeParseError": false,
+    "afterParseError": false,
+    "sameSyntax": true,
+    "message": ""
+  }
+]

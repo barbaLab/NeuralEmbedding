@@ -1,0 +1,3496 @@
+[
+  {
+    "path": "+datareader/areaView.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+datareader/auditProvenance.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+datareader/ensembleViews.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 16,
+      "column": [
+        8,
+        53
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 21,
+      "column": [
+        12,
+        59
+      ]
+    }
+  },
+  {
+    "path": "+datareader/legacySession.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+datareader/options.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+datareader/read.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 31,
+      "column": [
+        28,
+        54
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 46,
+      "column": [
+        32,
+        60
+      ]
+    }
+  },
+  {
+    "path": "+datareader/sessionAreas.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 11,
+      "column": [
+        8,
+        53
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 14,
+      "column": [
+        12,
+        59
+      ]
+    }
+  },
+  {
+    "path": "+datareader/trialManifest.m",
+    "beforeCount": 2,
+    "afterCount": 2,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 61,
+        "column": [
+          12,
+          39
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 73,
+        "column": [
+          12,
+          47
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 65,
+        "column": [
+          16,
+          45
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 77,
+        "column": [
+          16,
+          53
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+datareader/trials.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+datareader/unitManifest.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+diagnostics/ParallelAnalysis.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+diagnostics/ParticipationRatio.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+diagnostics/options.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/+internal/fitPrepared.m",
+    "beforeCount": 3,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 18,
+        "column": [
+          42,
+          52
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 47,
+        "column": [
+          17,
+          22
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 72,
+        "column": [
+          21,
+          26
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 27,
+        "column": [
+          51,
+          61
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 53,
+        "column": [
+          17,
+          22
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 78,
+        "column": [
+          21,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+embedding/+internal/foldPreparations.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/+internal/logLikelihood.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/+internal/posteriorInverse.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/+internal/predictHeldoutGPFA.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/+internal/preparationParameters.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "STRCLQT",
+      "message": "'string({'str1', 'str2'})' is not recommended. Use '[\"str1\", \"str2\"]' instead.",
+      "fix": 0,
+      "line": 6,
+      "column": [
+        7,
+        20
+      ]
+    },
+    "after": {
+      "id": "STRCLQT",
+      "message": "'string({'str1', 'str2'})' is not recommended. Use '[\"str1\", \"str2\"]' instead.",
+      "fix": 0,
+      "line": 6,
+      "column": [
+        13,
+        26
+      ]
+    }
+  },
+  {
+    "path": "+embedding/+internal/prepareFold.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/+internal/scoreHeldoutFA.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/FA.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/GPFA.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/PCA.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/binSpikes.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/conditionalCompositeDensity.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/crossValidate.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 28,
+      "column": [
+        20,
+        53
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 35,
+      "column": [
+        24,
+        61
+      ]
+    }
+  },
+  {
+    "path": "+embedding/cvOptions.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/fit.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/folds.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/infer.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/inferCausal.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/options.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/predictHeldout.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/predictionScore.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 55,
+      "column": [
+        18,
+        76
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 57,
+      "column": [
+        18,
+        76
+      ]
+    }
+  },
+  {
+    "path": "+embedding/predictiveLogDensity.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/registryFolds.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 29,
+      "column": [
+        12,
+        42
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 40,
+      "column": [
+        16,
+        50
+      ]
+    }
+  },
+  {
+    "path": "+embedding/selectDimension.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/sequence.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/sourceManifest.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+embedding/splitRegistry.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 26,
+      "column": [
+        23,
+        68
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 38,
+      "column": [
+        27,
+        74
+      ]
+    }
+  },
+  {
+    "path": "+embedding/transform.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/+internal/FutureGuard.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/+internal/areaSession.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/+internal/startPool.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/analyzeSessionArea.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "BDSCA",
+      "message": "Unexpected use of 'PCA' in a scalar context.",
+      "fix": 0,
+      "line": 92,
+      "column": [
+        26,
+        30
+      ]
+    },
+    "after": {
+      "id": "BDSCA",
+      "message": "Unexpected use of 'PCA' in a scalar context.",
+      "fix": 0,
+      "line": 94,
+      "column": [
+        30,
+        34
+      ]
+    }
+  },
+  {
+    "path": "+execution/assembleRun.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/options.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/planJobs.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/readJob.m",
+    "beforeCount": 1,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": {
+      "id": "ALIGN",
+      "message": "This keyword might not be aligned with its matching END on line 22.",
+      "fix": 0,
+      "line": 6,
+      "column": [
+        1,
+        3
+      ]
+    },
+    "after": []
+  },
+  {
+    "path": "+execution/runJobs.m",
+    "beforeCount": 6,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "NOCOMMA",
+        "message": "Extra comma is unnecessary.",
+        "fix": 1,
+        "line": 27,
+        "column": [
+          13,
+          13
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 75,
+        "column": [
+          39,
+          49
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 128.",
+        "fix": 0,
+        "line": 126,
+        "column": [
+          9,
+          11
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 129,
+        "column": [
+          9,
+          15
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 129,
+        "column": [
+          54,
+          59
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 139.",
+        "fix": 0,
+        "line": 136,
+        "column": [
+          9,
+          11
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 93,
+        "column": [
+          46,
+          56
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 175,
+        "column": [
+          13,
+          19
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 177,
+        "column": [
+          13,
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+execution/runOne.m",
+    "beforeCount": 2,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 9,
+        "column": [
+          63,
+          73
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "Extra comma is unnecessary.",
+        "fix": 1,
+        "line": 16,
+        "column": [
+          13,
+          13
+        ]
+      }
+    ],
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 9,
+      "column": [
+        71,
+        81
+      ]
+    }
+  },
+  {
+    "path": "+execution/runTaskStructure.m",
+    "beforeCount": 7,
+    "afterCount": 7,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 176,
+        "column": [
+          5,
+          9
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 176,
+        "column": [
+          17,
+          20
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 176,
+        "column": [
+          28,
+          37
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 177,
+        "column": [
+          5,
+          14
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 178,
+        "column": [
+          5,
+          14
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 179,
+        "column": [
+          5,
+          12
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 222,
+        "column": [
+          67,
+          77
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 257,
+        "column": [
+          9,
+          13
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 258,
+        "column": [
+          9,
+          12
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 259,
+        "column": [
+          9,
+          18
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 260,
+        "column": [
+          9,
+          18
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 261,
+        "column": [
+          9,
+          18
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 262,
+        "column": [
+          9,
+          16
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 316,
+        "column": [
+          76,
+          86
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+execution/verifyRun.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+execution/writeAtomic.m",
+    "beforeCount": 2,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 18,
+        "column": [
+          75,
+          85
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 24.",
+        "fix": 0,
+        "line": 19,
+        "column": [
+          1,
+          2
+        ]
+      }
+    ],
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 23,
+      "column": [
+        84,
+        94
+      ]
+    }
+  },
+  {
+    "path": "+metrics/+compute/cvPrediction.m",
+    "beforeCount": 2,
+    "afterCount": 2,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 5,
+        "column": [
+          8,
+          53
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 5,
+        "column": [
+          58,
+          104
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 8,
+        "column": [
+          12,
+          59
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 8,
+        "column": [
+          64,
+          112
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+metrics/+compute/effectiveDimensionality.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/eventConvergence.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/flowPredictability.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/localFlowConsistency.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/sharedVariance.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/subspaceAlignment.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/tangling.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/taskPhaseDecoding.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/taskReliability.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/trajectoryDispersion.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+compute/trajectoryLength.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/checkpointStore.m",
+    "beforeCount": 1,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": {
+      "id": "ALIGN",
+      "message": "This keyword might not be aligned with its matching END on line 67.",
+      "fix": 0,
+      "line": 59,
+      "column": [
+        1,
+        3
+      ]
+    },
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/derivative.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/distances.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/exactNeighbors.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/fail.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/finish.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/foldPlan.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 32,
+      "column": [
+        31,
+        61
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 48,
+      "column": [
+        16,
+        50
+      ]
+    }
+  },
+  {
+    "path": "+metrics/+internal/grid.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/idTable.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/options.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 3,
+      "column": [
+        4,
+        21
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 3,
+      "column": [
+        8,
+        27
+      ]
+    }
+  },
+  {
+    "path": "+metrics/+internal/points.m",
+    "beforeCount": 5,
+    "afterCount": 5,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 22,
+        "column": [
+          72,
+          82
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 23,
+        "column": [
+          94,
+          104
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 24,
+        "column": [
+          103,
+          113
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 25,
+        "column": [
+          87,
+          97
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 26,
+        "column": [
+          65,
+          75
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 48,
+        "column": [
+          85,
+          95
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 49,
+        "column": [
+          107,
+          117
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 50,
+        "column": [
+          116,
+          126
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 51,
+        "column": [
+          94,
+          104
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 52,
+        "column": [
+          74,
+          84
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+metrics/+internal/psd.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/quantile.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/radius.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/refit.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/represent.m",
+    "beforeCount": 2,
+    "afterCount": 2,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 9,
+        "column": [
+          8,
+          53
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 9,
+        "column": [
+          58,
+          104
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 15,
+        "column": [
+          12,
+          59
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 15,
+        "column": [
+          64,
+          112
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+metrics/+internal/result.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/ridgeFit.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/ridgePredict.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/scientificModel.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/select.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/subset.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/supervisedRows.m",
+    "beforeCount": 3,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 21,
+        "column": [
+          91,
+          101
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 22,
+        "column": [
+          86,
+          96
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 23,
+        "column": [
+          134,
+          144
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 33,
+        "column": [
+          104,
+          114
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 34,
+        "column": [
+          97,
+          107
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 35,
+        "column": [
+          145,
+          155
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+metrics/+internal/taskTemplate.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/trialSummary.m",
+    "beforeCount": 1,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": {
+      "id": "ALIGN",
+      "message": "This keyword might not be aligned with its matching END on line 14.",
+      "fix": 0,
+      "line": 11,
+      "column": [
+        5,
+        6
+      ]
+    },
+    "after": []
+  },
+  {
+    "path": "+metrics/+internal/validateInput.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/ensembleControl.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/evaluate.m",
+    "beforeCount": 3,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 24,
+        "column": [
+          16,
+          61
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 24,
+        "column": [
+          66,
+          112
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 26,
+        "column": [
+          36,
+          84
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 34,
+        "column": [
+          20,
+          67
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 34,
+        "column": [
+          72,
+          120
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 36,
+        "column": [
+          40,
+          90
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+metrics/eventShift.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/export.m",
+    "beforeCount": 2,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 9.",
+        "fix": 0,
+        "line": 6,
+        "column": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 68,
+        "column": [
+          55,
+          65
+        ]
+      }
+    ],
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 100,
+      "column": [
+        64,
+        74
+      ]
+    }
+  },
+  {
+    "path": "+metrics/fromEmbedding.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/fromEnsemble.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/hash.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/input.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/matchedSampling.m",
+    "beforeCount": 7,
+    "afterCount": 7,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 58,
+        "column": [
+          12,
+          50
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 58,
+        "column": [
+          55,
+          94
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 59,
+        "column": [
+          9,
+          50
+        ]
+      },
+      {
+        "id": "PFBNS",
+        "message": "The entire array or structure 'grid' is a broadcast variable. This might result in unnecessary communication overhead.",
+        "fix": 0,
+        "line": 123,
+        "column": [
+          41,
+          44
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 195,
+        "column": [
+          76,
+          86
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 203,
+        "column": [
+          63,
+          73
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 208,
+        "column": [
+          89,
+          99
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 75,
+        "column": [
+          16,
+          56
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 75,
+        "column": [
+          61,
+          102
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 76,
+        "column": [
+          13,
+          56
+        ]
+      },
+      {
+        "id": "PFBNS",
+        "message": "The entire array or structure 'grid' is a broadcast variable. This might result in unnecessary communication overhead.",
+        "fix": 0,
+        "line": 155,
+        "column": [
+          49,
+          52
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 251,
+        "column": [
+          88,
+          98
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 264,
+        "column": [
+          73,
+          83
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 274,
+        "column": [
+          99,
+          109
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+metrics/modelAdapter.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/registry.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/shiftTaskEpochs.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/sourceRevision.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/subspaceStability.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+metrics/taskReliability.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/backends.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/benchmark.m",
+    "beforeCount": 4,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 36,
+        "column": [
+          42,
+          52
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 38,
+        "column": [
+          65,
+          75
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 51.",
+        "fix": 0,
+        "line": 44,
+        "column": [
+          5,
+          7
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 74,
+        "column": [
+          28,
+          38
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 40,
+        "column": [
+          51,
+          61
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 42,
+        "column": [
+          73,
+          83
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 103,
+        "column": [
+          35,
+          45
+        ]
+      }
+    ]
+  },
+  {
+    "path": "+performance/compareResults.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/environment.m",
+    "beforeCount": 10,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "NOCOMMA",
+        "message": "Extra comma is unnecessary.",
+        "fix": 1,
+        "line": 14,
+        "column": [
+          4,
+          4
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "Extra comma is unnecessary.",
+        "fix": 1,
+        "line": 15,
+        "column": [
+          4,
+          4
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "Extra comma is unnecessary.",
+        "fix": 1,
+        "line": 16,
+        "column": [
+          4,
+          4
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "Extra comma is unnecessary.",
+        "fix": 1,
+        "line": 17,
+        "column": [
+          4,
+          4
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 20.",
+        "fix": 0,
+        "line": 18,
+        "column": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 24.",
+        "fix": 0,
+        "line": 21,
+        "column": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 29.",
+        "fix": 0,
+        "line": 26,
+        "column": [
+          5,
+          7
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 38.",
+        "fix": 0,
+        "line": 35,
+        "column": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 42.",
+        "fix": 0,
+        "line": 39,
+        "column": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "This keyword might not be aligned with its matching END on line 47.",
+        "fix": 0,
+        "line": 44,
+        "column": [
+          5,
+          7
+        ]
+      }
+    ],
+    "after": []
+  },
+  {
+    "path": "+performance/estimateMemory.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/failureCount.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "NASGU",
+      "message": "Value assigned to variable might be unused.",
+      "fix": 0,
+      "line": 8,
+      "column": [
+        34,
+        36
+      ]
+    },
+    "after": {
+      "id": "NASGU",
+      "message": "Value assigned to variable might be unused.",
+      "fix": 0,
+      "line": 9,
+      "column": [
+        13,
+        15
+      ]
+    }
+  },
+  {
+    "path": "+performance/fileHash.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 4,
+      "column": [
+        28,
+        38
+      ]
+    },
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 5,
+      "column": [
+        35,
+        45
+      ]
+    }
+  },
+  {
+    "path": "+performance/hash.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/options.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/predictionOptions.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/recordStage.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "+performance/report.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 5,
+      "column": [
+        28,
+        38
+      ]
+    },
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 7,
+      "column": [
+        35,
+        45
+      ]
+    }
+  },
+  {
+    "path": "@NeuralEmbedding/NeuralEmbedding.m",
+    "beforeCount": 15,
+    "afterCount": 15,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MGMD",
+        "message": "'get' method should be implemented for each dependent property that does not also have private 'GetAccess' attribute.",
+        "fix": 0,
+        "line": 31,
+        "column": [
+          9,
+          14
+        ]
+      },
+      {
+        "id": "ASGLU",
+        "message": "Value assigned to variable might be unused. Consider replacing the variable with ~ instead.",
+        "fix": 1,
+        "line": 310,
+        "column": [
+          20,
+          27
+        ]
+      },
+      {
+        "id": "INUSD",
+        "message": "Input argument might be unused. Consider replacing the argument with ~ instead.",
+        "fix": 1,
+        "line": 429,
+        "column": [
+          36,
+          36
+        ]
+      },
+      {
+        "id": "INUSD",
+        "message": "Input argument might be unused. Consider replacing the argument with ~ instead.",
+        "fix": 1,
+        "line": 441,
+        "column": [
+          36,
+          36
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 497,
+        "column": [
+          31,
+          43
+        ]
+      },
+      {
+        "id": "NOSEMI",
+        "message": "Extra semicolon is unnecessary.",
+        "fix": 1,
+        "line": 575,
+        "column": [
+          94,
+          94
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 885,
+        "column": [
+          18,
+          27
+        ]
+      },
+      {
+        "id": "PROPLC",
+        "message": "There is a property named 'E_'. Maybe this is a reference to it?",
+        "fix": 1,
+        "line": 978,
+        "column": [
+          13,
+          14
+        ]
+      },
+      {
+        "id": "PROPLC",
+        "message": "There is a property named 'E_'. Maybe this is a reference to it?",
+        "fix": 1,
+        "line": 981,
+        "column": [
+          17,
+          18
+        ]
+      },
+      {
+        "id": "LAXES",
+        "message": "Calling AXES(h) in a loop can be slow. Consider moving the call to AXES outside the loop.",
+        "fix": 0,
+        "line": 1016,
+        "column": [
+          23,
+          26
+        ]
+      },
+      {
+        "id": "PROPLC",
+        "message": "There is a property named 'E_'. Maybe this is a reference to it?",
+        "fix": 1,
+        "line": 1045,
+        "column": [
+          38,
+          39
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 1107,
+        "column": [
+          13,
+          13
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 1216,
+        "column": [
+          17,
+          19
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 1217,
+        "column": [
+          17,
+          19
+        ]
+      },
+      {
+        "id": "ASGLU",
+        "message": "Value assigned to variable might be unused. Consider replacing the variable with ~ instead.",
+        "fix": 1,
+        "line": 1235,
+        "column": [
+          18,
+          21
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MGMD",
+        "message": "'get' method should be implemented for each dependent property that does not also have private 'GetAccess' attribute.",
+        "fix": 0,
+        "line": 31,
+        "column": [
+          9,
+          14
+        ]
+      },
+      {
+        "id": "ASGLU",
+        "message": "Value assigned to variable might be unused. Consider replacing the variable with ~ instead.",
+        "fix": 1,
+        "line": 296,
+        "column": [
+          20,
+          27
+        ]
+      },
+      {
+        "id": "INUSD",
+        "message": "Input argument might be unused. Consider replacing the argument with ~ instead.",
+        "fix": 1,
+        "line": 419,
+        "column": [
+          36,
+          36
+        ]
+      },
+      {
+        "id": "INUSD",
+        "message": "Input argument might be unused. Consider replacing the argument with ~ instead.",
+        "fix": 1,
+        "line": 431,
+        "column": [
+          36,
+          36
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "To improve performance, use 'isscalar' instead of length comparison.",
+        "fix": 1,
+        "line": 493,
+        "column": [
+          31,
+          45
+        ]
+      },
+      {
+        "id": "NOSEMI",
+        "message": "Extra semicolon is unnecessary.",
+        "fix": 1,
+        "line": 576,
+        "column": [
+          16,
+          16
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 869,
+        "column": [
+          17,
+          26
+        ]
+      },
+      {
+        "id": "PROPLC",
+        "message": "There is a property named 'E_'. Maybe this is a reference to it?",
+        "fix": 1,
+        "line": 962,
+        "column": [
+          13,
+          14
+        ]
+      },
+      {
+        "id": "PROPLC",
+        "message": "There is a property named 'E_'. Maybe this is a reference to it?",
+        "fix": 1,
+        "line": 965,
+        "column": [
+          17,
+          18
+        ]
+      },
+      {
+        "id": "LAXES",
+        "message": "Calling AXES(h) in a loop can be slow. Consider moving the call to AXES outside the loop.",
+        "fix": 0,
+        "line": 1000,
+        "column": [
+          22,
+          25
+        ]
+      },
+      {
+        "id": "PROPLC",
+        "message": "There is a property named 'E_'. Maybe this is a reference to it?",
+        "fix": 1,
+        "line": 1031,
+        "column": [
+          38,
+          39
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 1092,
+        "column": [
+          13,
+          13
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 1201,
+        "column": [
+          17,
+          19
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 1202,
+        "column": [
+          17,
+          19
+        ]
+      },
+      {
+        "id": "ASGLU",
+        "message": "Value assigned to variable might be unused. Consider replacing the variable with ~ instead.",
+        "fix": 1,
+        "line": 1220,
+        "column": [
+          18,
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "path": "@NeuralEmbedding/computeMetrics.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "@NeuralEmbedding/findEmbedding.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "@NeuralEmbedding/metricInput.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 8,
+      "column": [
+        8,
+        22
+      ]
+    },
+    "after": {
+      "id": "ISCL",
+      "message": "To improve performance, use 'isscalar' instead of length comparison.",
+      "fix": 1,
+      "line": 10,
+      "column": [
+        12,
+        28
+      ]
+    }
+  },
+  {
+    "path": "benchmarks/run_baseline.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "benchmarks/run_kernel_benchmarks.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "benchmarks/run_scaling.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "benchmarks/syntheticFixture.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "examples/benchmark_metrics.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "AGROW",
+      "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+      "fix": 0,
+      "line": 53,
+      "column": [
+        13,
+        16
+      ]
+    },
+    "after": {
+      "id": "AGROW",
+      "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+      "fix": 0,
+      "line": 53,
+      "column": [
+        13,
+        16
+      ]
+    }
+  },
+  {
+    "path": "examples/characterize_metrics.m",
+    "beforeCount": 3,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 48,
+        "column": [
+          17,
+          20
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 68,
+        "column": [
+          9,
+          16
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 84,
+        "column": [
+          9,
+          19
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 48,
+        "column": [
+          17,
+          20
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 68,
+        "column": [
+          9,
+          16
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 84,
+        "column": [
+          9,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "path": "examples/embedding_workflow.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "examples/metrics_synthetic.m",
+    "beforeCount": 9,
+    "afterCount": 9,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 60,
+        "column": [
+          53,
+          53
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 61,
+        "column": [
+          47,
+          47
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 62,
+        "column": [
+          53,
+          53
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 63,
+        "column": [
+          41,
+          41
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 64,
+        "column": [
+          56,
+          56
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 65,
+        "column": [
+          68,
+          68
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 67,
+        "column": [
+          62,
+          62
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 69,
+        "column": [
+          62,
+          62
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 71,
+        "column": [
+          64,
+          64
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 60,
+        "column": [
+          49,
+          49
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 61,
+        "column": [
+          47,
+          47
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 62,
+        "column": [
+          53,
+          53
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 63,
+        "column": [
+          41,
+          41
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 64,
+        "column": [
+          56,
+          56
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 65,
+        "column": [
+          68,
+          68
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 67,
+        "column": [
+          58,
+          58
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 69,
+        "column": [
+          58,
+          58
+        ]
+      },
+      {
+        "id": "COMNL",
+        "message": "Newline following comma acts as a row separator. Replace the comma with a semicolon to make the row separation clearer. Alternatively, use an ellipsis (...) to continue the current row on the next line.",
+        "fix": 0,
+        "line": 71,
+        "column": [
+          60,
+          60
+        ]
+      }
+    ]
+  },
+  {
+    "path": "examples/performance_workflow.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 19,
+      "column": [
+        39,
+        49
+      ]
+    },
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 22,
+      "column": [
+        46,
+        56
+      ]
+    }
+  },
+  {
+    "path": "examples/task_reliability_workflow.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "setupNeuralEmbedding.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "templates/custom/analysisConfig.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/run_all.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testBulkMaskedPrediction.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testCheckpointResume.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 14,
+      "column": [
+        65,
+        75
+      ]
+    },
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 20,
+      "column": [
+        76,
+        86
+      ]
+    }
+  },
+  {
+    "path": "tests/testConditionalCompositeDensity.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testEmbedding.m",
+    "beforeCount": 2,
+    "afterCount": 2,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 78,
+        "column": [
+          69,
+          79
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 127,
+        "column": [
+          49,
+          59
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 108,
+        "column": [
+          78,
+          88
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 179,
+        "column": [
+          56,
+          66
+        ]
+      }
+    ]
+  },
+  {
+    "path": "tests/testFramework.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testGPFAFactorization.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testGeometricBackendParity.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testJobScheduler.m",
+    "beforeCount": 6,
+    "afterCount": 6,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 16,
+        "column": [
+          95,
+          105
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 32,
+        "column": [
+          51,
+          61
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 39,
+        "column": [
+          51,
+          61
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 54,
+        "column": [
+          63,
+          73
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 57,
+        "column": [
+          51,
+          61
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 64,
+        "column": [
+          66,
+          76
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 21,
+        "column": [
+          110,
+          120
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 47,
+        "column": [
+          60,
+          70
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 58,
+        "column": [
+          60,
+          70
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 82,
+        "column": [
+          75,
+          85
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 88,
+        "column": [
+          59,
+          69
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 95,
+        "column": [
+          75,
+          85
+        ]
+      }
+    ]
+  },
+  {
+    "path": "tests/testMetricEdgeCases.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testMetricSystems.m",
+    "beforeCount": 2,
+    "afterCount": 2,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 32,
+        "column": [
+          51,
+          61
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 45,
+        "column": [
+          88,
+          98
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 54,
+        "column": [
+          60,
+          70
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 73,
+        "column": [
+          98,
+          108
+        ]
+      }
+    ]
+  },
+  {
+    "path": "tests/testMetricValidation.m",
+    "beforeCount": 1,
+    "afterCount": 1,
+    "newMessages": [],
+    "before": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 109,
+      "column": [
+        92,
+        102
+      ]
+    },
+    "after": {
+      "id": "MSNU",
+      "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+      "fix": 1,
+      "line": 174,
+      "column": [
+        100,
+        110
+      ]
+    }
+  },
+  {
+    "path": "tests/testMetrics.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  },
+  {
+    "path": "tests/testNeuralDynamics.m",
+    "beforeCount": 3,
+    "afterCount": 3,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 243,
+        "column": [
+          65,
+          75
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 264,
+        "column": [
+          65,
+          75
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 319,
+        "column": [
+          65,
+          75
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 382,
+        "column": [
+          75,
+          85
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 411,
+        "column": [
+          75,
+          85
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "A Code Analyzer message was once suppressed here, but the message is no longer generated.",
+        "fix": 1,
+        "line": 495,
+        "column": [
+          75,
+          85
+        ]
+      }
+    ]
+  },
+  {
+    "path": "tests/testPerformanceParity.m",
+    "beforeCount": 2,
+    "afterCount": 2,
+    "newMessages": [],
+    "before": [
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 15,
+        "column": [
+          41,
+          45
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 18,
+        "column": [
+          1,
+          5
+        ]
+      }
+    ],
+    "after": [
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 21,
+        "column": [
+          5,
+          9
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "Value assigned to variable might be unused.",
+        "fix": 0,
+        "line": 26,
+        "column": [
+          5,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "path": "tests/testPreparedFolds.m",
+    "beforeCount": 0,
+    "afterCount": 0,
+    "newMessages": [],
+    "before": [],
+    "after": []
+  }
+]

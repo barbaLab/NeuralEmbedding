@@ -1,22 +1,12 @@
 function Y = transform(D, model, smooth)
-%TRANSFORM Apply only the preprocessing learned from training counts.
+% TRANSFORM Apply a fitted model's preprocessing to count-trial cells.
+%   Y = embedding.transform(D, model, smooth) retains model.unitMask,
+%   applies the configured count transform, and uses the stored means and
+%   scales. Output cells have retained units in rows and time bins in columns.
 %
-%   DESCRIPTION
-%       Apply the affine preprocessing (unit masking, transform, centring,
-%       scaling, optional Gaussian smoothing) that was learned during
-%       training. Returns transformed data for new trials.
-%
-%   INPUTS:
-%       D       — cell array of count trials (nUnits x nBins)
-%       model   — fitted model struct from embedding.fit
-%       smooth  — (optional) whether to apply Gaussian smoothing (default true)
-%
-%   OUTPUTS:
-%       Y — cell array of transformed data (same size as D)
-%
-%   USAGE:
-%       Y = transform(D, model);
-%       Y = transform(D, model, false);
+%   smooth defaults to true. When the model's smoothing width is positive,
+%   the Gaussian is applied within each trial with edge normalization.
+%   Y has the same cell-array shape as D; no parameters are re-estimated.
 
     if nargin < 3
         smooth = true;
@@ -27,15 +17,15 @@ function Y = transform(D, model, smooth)
     for k = 1:numel(D)
         a = double(D{k}(model.unitMask, :));
 
-        % --- Transform ---
+        % Transform
         if strcmp(model.options.transform, 'sqrt')
             a = sqrt(a);
         end
 
-        % --- Centre and scale ---
+        % Reuse training means and scales; test-trial statistics are not fitted.
         a = (a - model.mean) ./ model.scale;
 
-        % --- Optional Gaussian smoothing ---
+        % Normalize edge bins by the kernel mass that overlaps this trial.
         if smooth && model.options.smoothWidthMs > 0
             sigma = model.options.smoothWidthMs / model.options.binWidthMs;
             x = -ceil(3 * sigma):ceil(3 * sigma);

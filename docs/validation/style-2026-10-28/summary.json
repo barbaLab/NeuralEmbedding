@@ -1,0 +1,40 @@
+{
+  "date": "2026-10-28",
+  "branch": "feature/ne-perf-baseline",
+  "beforeCommit": "0bf307451354ce40c9a645eb3a8287c26b7c7a20",
+  "matlabRelease": "2024b",
+  "activeMatlabFiles": 152,
+  "changedMatlabFiles": 151,
+  "excludedMatlabFiles": 97,
+  "focusedCommentReviewFiles": 31,
+  "baselineTests": {
+    "tests": 110,
+    "passed": 110,
+    "failed": 0,
+    "incomplete": 0
+  },
+  "refactorTests": {
+    "tests": 110,
+    "passed": 110,
+    "failed": 0,
+    "incomplete": 0,
+    "release": "2024b",
+    "timestamp": "28-Oct-2026 15:38:02",
+    "sameExecutableSyntax": 152,
+    "reviewedMatlabFiles": 152
+  },
+  "sameExecutableSyntax": 152,
+  "parseErrors": 0,
+  "codeAnalyzer": {
+    "before": 124,
+    "after": 104,
+    "newMessages": 0
+  },
+  "excludedFilesUnchanged": true,
+  "embeddedAttributedSmootherUnchanged": true,
+  "originalBomAndNewlineKindsPreserved": true,
+  "analyzerDirectivesPreserved": true,
+  "sectionCountsPreservedPerFile": true,
+  "postRuntimeEdits": "Two ordinary explainedVar comments corrected and the original mixed line endings restored in tests/run_all.m; final parser/analyzer checks repeated.",
+  "validationScope": "Existing synthetic core tests and source checks; no biological reanalysis or new performance claim."
+}

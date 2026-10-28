@@ -2,12 +2,13 @@
 
 NeuralEmbedding is a MATLAB library for count-based PCA, FA and GPFA, held-out neural prediction, and explicitly defined population/trajectory measurements. Start with the [verified synthetic tutorial](tutorials/first-embedding.md). Biological validity depends on the data, sampling and scientific question; a successful computation does not establish it.
 
-This documentation describes the **local working tree audited on 2026-10-27**, based on commit `1e37b8e12c6235c5811b53f69957efe2f8ded04e` plus pre-existing changes. Some implementation files were untracked. A fresh checkout of that commit alone is not this software snapshot. See [audit and verification status](project/documentation-status.md).
+The [initial documentation audit](project/documentation-status.md) records the local working tree inspected on 2026-10-27, including then-untracked implementation files. That work is now committed in the series ending at `0bf307451354ce40c9a645eb3a8287c26b7c7a20`. The subsequent [MATLAB style refactor and verification](validation/style-2026-10-28/README.md) records source identities, syntax checks and 110 passing core tests before and after the refactor. Dated audit records retain their original scope and provenance.
 
 ## Find what you need
 
 | Need | Start here |
 |---|---|
+| Write or review MATLAB code | [Coding and comment style](project/MATLAB_STYLE_SPEC.md) |
 | Install and run a first analysis | [First embedding](tutorials/first-embedding.md) |
 | Select data, fit, infer and compute metrics | [Working with embeddings](how-to/working-with-embeddings.md) |
 | Save and restore objects/models | [Saving and loading](how-to/saving-and-loading.md) |

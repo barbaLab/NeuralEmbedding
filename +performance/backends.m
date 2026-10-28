@@ -1,5 +1,5 @@
-function p=backends(p)
-%BACKENDS Validate explicit numerical implementation choices.
+function p = backends(p)
+% BACKENDS Validate explicit numerical implementation choices.
 %   p = performance.backends(userOptions) fills these reference defaults:
 %     Prediction      - 'reference'; 'optimized' selects FA precision or GPFA
 %                       mean-only prediction, preserving PCA reconstruction.
@@ -19,15 +19,22 @@ function p=backends(p)
 %     cv = embedding.crossValidate(counts,["PCA","FA","GPFA"],1:3,opts);
 %
 %   See also embedding.cvOptions, performance.compareResults.
-if nargin<1, p=struct(); end
-d=struct('Prediction','reference','PreparedFolds',false,'Density','reference','GPFASolver','reference', ...
-    'ToeplitzBackend','reference','MaxPreparedBytes',1024^3);
-assert(isstruct(p)&&isscalar(p)&&isempty(setdiff(fieldnames(p),fieldnames(d))),'performance:Backend','Unknown backend option.');
-for f=string(fieldnames(d))', if ~isfield(p,f), p.(f)=d.(f); end, end
-p.Prediction=validatestring(p.Prediction,{'reference','optimized'});
-p.Density=validatestring(p.Density,{'reference','bulk'});
-p.GPFASolver=validatestring(p.GPFASolver,{'reference','cholesky'});
-p.ToeplitzBackend=validatestring(p.ToeplitzBackend,{'reference','qualifiedMex'});
-validateattributes(p.PreparedFolds,{'logical'},{'scalar'});
-validateattributes(p.MaxPreparedBytes,{'numeric'},{'scalar','positive','finite'});
+    if nargin < 1
+        p = struct();
+    end
+    d = struct('Prediction', 'reference', 'PreparedFolds', false, 'Density', 'reference', 'GPFASolver', 'reference', ...
+        'ToeplitzBackend', 'reference', 'MaxPreparedBytes', 1024^3);
+    assert(isstruct(p) && isscalar(p) && isempty(setdiff(fieldnames(p), fieldnames(d))), ...
+        'performance:Backend', 'Unknown backend option.');
+    for f = string(fieldnames(d))'
+        if ~isfield(p, f)
+            p.(f) = d.(f);
+        end
+    end
+    p.Prediction = validatestring(p.Prediction, {'reference', 'optimized'});
+    p.Density = validatestring(p.Density, {'reference', 'bulk'});
+    p.GPFASolver = validatestring(p.GPFASolver, {'reference', 'cholesky'});
+    p.ToeplitzBackend = validatestring(p.ToeplitzBackend, {'reference', 'qualifiedMex'});
+    validateattributes(p.PreparedFolds, {'logical'}, {'scalar'});
+    validateattributes(p.MaxPreparedBytes, {'numeric'}, {'scalar', 'positive', 'finite'});
 end

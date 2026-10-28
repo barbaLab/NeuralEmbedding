@@ -1,5 +1,5 @@
 function outputs = characterize_metrics(outputDirectory)
-%CHARACTERIZE_METRICS Multi-seed descriptive controls for metric validation.
+% CHARACTERIZE_METRICS Multi-seed descriptive controls for metric validation.
 %
 %   Run metrics on synthetic data with controlled noise, velocity
 %   shuffling, and contraction rates. Produces descriptive statistics
@@ -31,7 +31,7 @@ function outputs = characterize_metrics(outputDirectory)
     controls = {};
     ti = linspace(-1, 1, 81)';
 
-    % --- Noise characterization ---
+    % Noise characterization
     for seed = 1:8
         stream = RandStream('Threefry', 'Seed', seed);
         for noise = [0, 0.03, 0.15]
@@ -47,11 +47,11 @@ function outputs = characterize_metrics(outputDirectory)
                 q = metrics.evaluate(in, name);
                 rows{end+1} = table(seed, noise, name, q.value, q.status, ...
                     'VariableNames', {'Seed', 'ObservationNoiseSD', 'Metric', ...
-                        'Value', 'Status'});
+                    'Value', 'Status'});
             end
         end
 
-        % --- Velocity control: state-fixed shuffle ---
+        % Velocity control: state-fixed shuffle
         p = metrics.registry('localFlowConsistency').defaultOptions;
         Z = cell(8, 1);
         for j = 1:8
@@ -69,7 +69,7 @@ function outputs = characterize_metrics(outputDirectory)
             'VariableNames', {'Seed', 'AlignedFlow', 'StateFixedVelocityShuffle'});
     end
 
-    % --- Contraction rate characterization ---
+    % Contraction rate characterization
     contraction = {};
     for rate = [-1, 0, 1]
         Z = cell(7, 1);
@@ -101,18 +101,15 @@ function outputs = characterize_metrics(outputDirectory)
 end
 
 
-% =========================================================================
 % Local helper functions
-% =========================================================================
-
 function in = make(Z, time)
-%MAKE Create metrics input from synthetic data.
+% MAKE Create metrics input from synthetic data.
 
     meta = struct('AnimalID', 'synthetic', 'SessionID', 'fixture', ...
         'Phase', 'Pre', 'Area', 'synthetic', ...
         'ConditionID', 'task', 'TrialID', 't' + string((1:numel(Z))'), ...
         'coordinates', struct('name', 'explicitGeometry', 'units', 'a.u.', ...
-            'causal', false, 'supervision', 'unsupervised'), ...
+        'causal', false, 'supervision', 'unsupervised'), ...
         'preprocessing', struct());
 
     in = metrics.input(Z, time, meta);
@@ -120,7 +117,7 @@ end
 
 
 function value = velocityScore(a, V, p)
-%VELOCITYSCORE Compute velocity score for local flow consistency control.
+% VELOCITYSCORE Compute velocity score for local flow consistency control.
 
     good = find(a.valid);
     F = nan(size(a.valid));

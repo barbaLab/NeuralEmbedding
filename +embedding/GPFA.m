@@ -1,5 +1,5 @@
 function [E, model, result] = GPFA(D, p)
-%GPFA Fit Gaussian Process Factor Analysis to binned count trials.
+% GPFA Fit Gaussian Process Factor Analysis to binned count trials.
 %
 %   DESCRIPTION
 %       Convenience wrapper around embedding.fit for GPFA.

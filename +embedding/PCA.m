@@ -1,5 +1,5 @@
 function [E, model, result] = PCA(D, p)
-%PCA Fit Principal Component Analysis to binned count trials.
+% PCA Fit Principal Component Analysis to binned count trials.
 %
 %   DESCRIPTION
 %       Convenience wrapper around embedding.fit for PCA.

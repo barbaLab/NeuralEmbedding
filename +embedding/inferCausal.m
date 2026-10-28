@@ -1,5 +1,5 @@
 function out = inferCausal(model, D, unitIDs)
-%INFERCAUSAL Frozen-model prefix inference (causal, no future observations).
+% INFERCAUSAL Frozen-model prefix inference (causal, no future observations).
 %
 %   DESCRIPTION
 %       For each time bin, infer using only observations at or before that
@@ -27,15 +27,15 @@ function out = inferCausal(model, D, unitIDs)
         unitIDs = model.inputUnitIds;
     end
 
-    D         = datareader.trials(D);
+    D = datareader.trials(D);
     assert(isequal(string(unitIDs(:)), model.inputUnitIds), ...
         'embedding:UnitOrder', 'Unit order differs from fitted model.');
 
     out = struct(...
-        'latent'              , {cell(size(D))}, ...
-        'valid'               , {cell(size(D))}, ...
-        'informationBoundary' , 'Observations at or before each physical-time origin', ...
-        'algorithm'           , 'fixedModelPrefixInference', ...
+        'latent', {cell(size(D))}, ...
+        'valid', {cell(size(D))}, ...
+        'informationBoundary', 'Observations at or before each physical-time origin', ...
+        'algorithm', 'fixedModelPrefixInference', ...
         'futureCorruptionTest', 'see testMetrics');
 
     for j = 1:numel(D)
@@ -55,6 +55,6 @@ function out = inferCausal(model, D, unitIDs)
         end
 
         out.latent{j} = Z;
-        out.valid{j}  = [false; true(T - 1, 1)];
+        out.valid{j} = [false; true(T - 1, 1)];
     end
 end

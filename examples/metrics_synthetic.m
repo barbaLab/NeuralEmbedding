@@ -1,5 +1,5 @@
 function results = metrics_synthetic(outputDirectory)
-%METRICS_SYNTHETIC Run all metrics on reproducible synthetic data.
+% METRICS_SYNTHETIC Run all metrics on reproducible synthetic data.
 %
 %   Generate synthetic spike counts from a Poisson-like model, fit a
 %   Factor Analysis model, and run the full metric suite on the embedding.
@@ -56,21 +56,21 @@ function results = metrics_synthetic(outputDirectory)
 
     results = {
         metrics.evaluate(in, 'cvPrediction', 'Method', 'FA', ...
-            'DimensionGrid', [1, 2], 'InnerFolds', 2, ...
-            'FitOptions', struct('tolerance', 1e-3)),
+        'DimensionGrid', [1, 2], 'InnerFolds', 2, ...
+        'FitOptions', struct('tolerance', 1e-3)),
         metrics.evaluate(in, 'sharedVariance'),
         metrics.evaluate(in, 'trajectoryDispersion'),
         metrics.evaluate(in, 'tangling'),
         metrics.evaluate(in, 'effectiveDimensionality'),
         metrics.evaluate(in, 'subspaceAlignment', 'Comparison', in),
         metrics.evaluate(in, 'flowPredictability', ...
-            'HorizonsSeconds', [0.02, 0.04], 'InnerFolds', 2),
+        'HorizonsSeconds', [0.02, 0.04], 'InnerFolds', 2),
         metrics.evaluate(in, 'taskPhaseDecoding', ...
-            'ClassNames', ["early", "late"], 'InnerFolds', 2),
+        'ClassNames', ["early", "late"], 'InnerFolds', 2),
         metrics.evaluate(in, 'eventConvergence', ...
-            'PreWindow', [-0.2, -0.1], 'EventWindow', [0, 0.1]),
+        'PreWindow', [-0.2, -0.1], 'EventWindow', [0, 0.1]),
         metrics.evaluate(in, 'localFlowConsistency')
-    };
+        };
 
     metrics.export(results, outputDirectory);
 end

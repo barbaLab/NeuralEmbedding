@@ -1,5 +1,5 @@
-function prepared=prepareFold(D,method,p,foldMeta)
-%PREPAREFOLD Immutable, training-only observations for one fitting split.
+function prepared = prepareFold(D, method, p, foldMeta)
+% PREPAREFOLD Immutable, training-only observations for one fitting split.
 %   prepared = embedding.internal.prepareFold(train,method,p,foldMeta)
 %   validates counts, applies unit filters and learns means/scales only from
 %   TRAIN. It never receives held-out trials. FOLDMETA records training
@@ -19,12 +19,16 @@ function prepared=prepareFold(D,method,p,foldMeta)
 %   state exists. The caller bounds total retained bytes before using them.
 %
 %   See also embedding.internal.fitPrepared, embedding.internal.foldPreparations.
-if nargin<4, foldMeta=struct(); end
-p=embedding.options(p); D=datareader.trials(D);
-method=upper(validatestring(method,{'PCA','FA','GPFA'}));
-assert(strcmp(method,'PCA')||p.smoothWidthMs==0,'embedding:Presmoothing','FA/GPFA require unsmoothed counts; smoothWidthMs must be zero.');
-token=performance.recordStage('training fold preparation'); %#ok<NASGU>
-    % --- Compute per-unit firing rates and activity masks ---
+    if nargin < 4
+        foldMeta = struct();
+    end
+    p = embedding.options(p);
+    D = datareader.trials(D);
+    method = upper(validatestring(method, {'PCA', 'FA', 'GPFA'}));
+    assert(strcmp(method, 'PCA') || p.smoothWidthMs == 0, 'embedding:Presmoothing', ...
+        'FA/GPFA require unsmoothed counts; smoothWidthMs must be zero.');
+    token = performance.recordStage('training fold preparation');  %#ok<NASGU>
+    % Separate pooled firing rate from the fraction of trials above threshold.
     n = size(D{1}, 1);
     counts = cat(2, D{:});
     rates = cell2mat(cellfun(@(x) sum(x, 2) / (size(x, 2) * p.binWidthMs / 1000), ...
@@ -32,19 +36,19 @@ token=performance.recordStage('training fold preparation'); %#ok<NASGU>
     activeFraction = mean(rates >= p.minRateHz, 2);
     observedRate = sum(counts, 2) / (size(counts, 2) * p.binWidthMs / 1000);
 
-    % --- Apply transform ---
+    % Assess variance in the configured count-transform space.
     if strcmp(p.transform, 'sqrt')
         a = sqrt(counts);
     else
         a = counts;
     end
 
-    % --- Determine unit mask ---
+    % Retain variable units that meet both training-only activity criteria.
     v = var(a, 1, 2);
     mask = v > 0 & observedRate >= p.minRateHz & activeFraction >= p.minActiveTrialFraction;
-    assert(any(mask),'embedding:Rank','No nonconstant units remain.');
+    assert(any(mask), 'embedding:Rank', 'No nonconstant units remain.');
 
-    % --- Validate unit IDs ---
+    % Keep external identities aligned with the original input rows.
     if isempty(p.unitIds)
         p.unitIds = string(1:n);
     end
@@ -52,55 +56,59 @@ token=performance.recordStage('training fold preparation'); %#ok<NASGU>
     assert(numel(p.unitIds) == n && numel(unique(p.unitIds)) == n, ...
         'embedding:UnitIds', 'Unit IDs must be unique and match rows.');
 
-    % --- Build model skeleton ---
+    % Store training statistics so later trials use the same transformation.
     model = struct(...
-        'schemaVersion'     , 2, ...
-        'method'            , method, ...
-        'options'           , p, ...
-        'unitMask'          , mask, ...
-        'inputUnitIds'      , p.unitIds, ...
-        'unitIds'           , p.unitIds(mask), ...
-        'mean'              , mean(a(mask, :), 2), ...
-        'scale'             , ones(sum(mask), 1), ...
-        'nTrainingTrials'   , numel(D), ...
-        'nTrainingBins'     , size(counts, 2), ...
-        'observedRateHz'    , observedRate, ...
+        'schemaVersion', 2, ...
+        'method', method, ...
+        'options', p, ...
+        'unitMask', mask, ...
+        'inputUnitIds', p.unitIds, ...
+        'unitIds', p.unitIds(mask), ...
+        'mean', mean(a(mask, :), 2), ...
+        'scale', ones(sum(mask), 1), ...
+        'nTrainingTrials', numel(D), ...
+        'nTrainingBins', size(counts, 2), ...
+        'observedRateHz', observedRate, ...
         'activeTrialFraction', activeFraction, ...
-        'matlabVersion'     , version, ...
-        'fitTimeUTC'        , char(datetime('now', 'TimeZone', 'UTC')));
+        'matlabVersion', version, ...
+        'fitTimeUTC', char(datetime('now', 'TimeZone', 'UTC')));
 
     if p.standardize
         model.scale = sqrt(v(mask));
     end
 
-    % --- Transform and validate rank ---
+    % Check rank after applying the fitted transform to the training trials.
     Y = embedding.transform(D, model);
     y = cat(2, Y{:});
     model.observationMean = mean(y, 2);
 
 
-centered=y-model.observationMean; U=[]; spectrum=[];
-if strcmp(method,'PCA')
-    [U,S,~]=svd(centered,'econ'); singular=diag(S);
-    tolerance=max(size(centered))*eps(max(singular));
-    if isempty(fieldnames(foldMeta))
-        numericalRank=rank(centered); % uncached public fit retains the reference decision
+    centered = y-model.observationMean;
+    U = [];
+    spectrum = [];
+    if strcmp(method, 'PCA')
+        [U, S, ~] = svd(centered, 'econ');
+        singular = diag(S);
+        tolerance = max(size(centered))*eps(max(singular));
+        if isempty(fieldnames(foldMeta))
+            numericalRank = rank(centered);  % uncached public fit retains the reference decision
+        else
+            numericalRank = sum(singular > tolerance);  % validated reuse within an explicit fold
+        end
+        spectrum = singular.^2/(size(y, 2)-1);
     else
-        numericalRank=sum(singular>tolerance); % validated reuse within an explicit fold
+        numericalRank = rank(centered);
     end
-    spectrum=singular.^2/(size(y,2)-1);
-else
-    numericalRank=rank(centered);
-end
-parameters=embedding.internal.preparationParameters(p);
-% An empty foldMeta means an uncached public fit: avoid hashing raw counts
-% on every fit. Explicitly prepared folds carry a full provenance identity.
-key="";
-if ~isempty(fieldnames(foldMeta))
-    key=performance.hash({D,parameters,foldMeta,metrics.sourceRevision(),version});
-end
-prepared=struct('schemaVersion',1,'method',method,'parameters',parameters, ...
-    'model',model,'Y',{Y},'y',y,'rawTrials',{D},'numericalRank',numericalRank, ...
-    'pcaLoadings',U,'spectrum',spectrum,'foldMeta',foldMeta,'CacheKey',key);
-info=whos('prepared'); prepared.retainedBytes=info.bytes;
+    parameters = embedding.internal.preparationParameters(p);
+    % An empty foldMeta means an uncached public fit: avoid hashing raw counts
+    % on every fit. Explicitly prepared folds carry a full provenance identity.
+    key = "";
+    if ~isempty(fieldnames(foldMeta))
+        key = performance.hash({D, parameters, foldMeta, metrics.sourceRevision(), version});
+    end
+    prepared = struct('schemaVersion', 1, 'method', method, 'parameters', parameters, ...
+        'model', model, 'Y', {Y}, 'y', y, 'rawTrials', {D}, 'numericalRank', numericalRank, ...
+        'pcaLoadings', U, 'spectrum', spectrum, 'foldMeta', foldMeta, 'CacheKey', key);
+    info = whos('prepared');
+    prepared.retainedBytes = info.bytes;
 end

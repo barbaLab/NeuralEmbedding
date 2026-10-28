@@ -1,5 +1,5 @@
 function [E, model, result] = FA(D, p)
-%FA Fit Factor Analysis to binned count trials.
+% FA Fit Factor Analysis to binned count trials.
 %
 %   DESCRIPTION
 %       Convenience wrapper around embedding.fit for Factor Analysis.
