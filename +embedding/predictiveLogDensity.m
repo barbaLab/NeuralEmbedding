@@ -23,6 +23,7 @@ function score = predictiveLogDensity(model, D, observedUnits)
 %   USAGE:
 %       score = predictiveLogDensity(model, D, observedUnits);
 
+perfScope=performance.recordStage('embedding.predictiveLogDensity'); %#ok<NASGU>
     D         = datareader.trials(D);
 
     assert(ismember(string(model.method), ["FA", "GPFA"]), ...

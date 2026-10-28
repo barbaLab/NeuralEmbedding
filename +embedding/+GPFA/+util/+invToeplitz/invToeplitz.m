@@ -80,7 +80,7 @@
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-function [Ti,ld] = invToeplitz( T , runMode )
+function [Ti,ld,diagnostics] = invToeplitz( T , runMode )
 
   % dimension of the matrix
   n = size(T,1);
@@ -105,10 +105,12 @@ function [Ti,ld] = invToeplitz( T , runMode )
     catchMode = runMode;
   end
   
+  diagnostics=struct('requestedMode',tryMode,'resolvedMode',tryMode,'fallback',false,'reason','');
   % Invert T with the specified method
   try 
     [Ti,ld] = invToeplitzMode( T , tryMode);
-  catch
+  catch ex
+    diagnostics.fallback=true; diagnostics.resolvedMode=catchMode; diagnostics.reason=ex.message;
     [Ti,ld] = invToeplitzMode( T , catchMode);
   end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -149,6 +151,10 @@ function [Ti,ld] = invToeplitzMode( T , runMode )
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
     
+   case 2
+    % Explicit qualified compiled backend; default/reference dispatch is unchanged.
+    [Ti,ld]=embedding.GPFA.util.invToeplitz.invToeplitzFastZohar(T);
+
    case 1
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     % a faster vectorized version of Trench that wastes no computations

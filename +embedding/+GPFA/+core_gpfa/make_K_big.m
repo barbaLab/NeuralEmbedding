@@ -54,7 +54,11 @@ function [K_big, K_big_inv, logdet_K_big] = make_K_big(params, T)
         K = hz / params.gamma + params.eps(i) * eye(T);
     end
     K_big(idx+i, idx+i)                 = K;
+    if isfield(params,'notes') && isfield(params.notes,'toeplitzBackend') && strcmp(params.notes.toeplitzBackend,'qualifiedMex')
+        [K_big_inv(idx+i, idx+i), logdet_K] = embedding.GPFA.util.invToeplitz.invToeplitz(K,2);
+    else
     [K_big_inv(idx+i, idx+i), logdet_K] = embedding.GPFA.util.invToeplitz.invToeplitz(K);
+    end
 
     logdet_K_big = logdet_K_big + logdet_K;
   end

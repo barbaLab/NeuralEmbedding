@@ -29,6 +29,8 @@ function [seq, LL] = exactInferenceWithLL(seq, params, varargin)
 % @ 2009 Byron Yu         byronyu@stanford.edu
 %        John Cunningham  jcunnin@stanford.edu
 
+  posteriorSolver = 'reference';
+  if isfield(params.notes,'posteriorSolver'), posteriorSolver=params.notes.posteriorSolver; end
   getLL = false;
   dimreduce_wb = -1;  % waitbar handle for performing dim reduction
   embedding.GPFA.util.assignopts(who, varargin);
@@ -83,8 +85,7 @@ function [seq, LL] = exactInferenceWithLL(seq, params, varargin)
     blah        = cell(1, T);
     [blah{:}]   = deal(CRinvC);
     %CRinvC_big = blkdiag(blah{:});     % (xDim*T) x (xDim*T)
-    [invM, logdet_M] = embedding.GPFA.util.invPerSymm(K_big_inv + blkdiag(blah{:}), xDim,... 
-    'offDiagSparse', true);
+    [invM, logdet_M] = embedding.internal.posteriorInverse(K_big_inv + blkdiag(blah{:}), posteriorSolver, xDim);
     
     % Note that posterior covariance does not depend on observations, 
     % so can compute once for all trials with same T.

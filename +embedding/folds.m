@@ -24,6 +24,7 @@ function id = folds(n, k, seed, mode, groups)
 %   USAGE:
 %       id = folds(n, k, seed, mode, groups);
 
+scope=performance.recordStage('fold generation'); %#ok<NASGU>
     if nargin < 5 || isempty(groups)
         groups = (1:n)';
     end

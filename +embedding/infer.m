@@ -30,6 +30,7 @@ function out = infer(model, D, observedUnits, unitIds)
 %       out = infer(model, D);
 %       out = infer(model, D, observedUnits);
 
+perfScope=performance.recordStage('embedding.infer'); %#ok<NASGU>
     assert(model.schemaVersion == 2, ...
         'embedding:Schema', 'Refit with the current model format.');
 

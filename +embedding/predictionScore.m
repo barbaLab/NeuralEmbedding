@@ -1,4 +1,4 @@
-function s = predictionScore(model, train, test)
+function s = predictionScore(model, train, test, predictionOptions)
 %PREDICTIONSCORE Leave-one-neuron-out prediction on unseen whole trials.
 %
 %   DESCRIPTION
@@ -28,6 +28,8 @@ function s = predictionScore(model, train, test)
 %   USAGE:
 %       s = predictionScore(model, train, test);
 
+perfScope=performance.recordStage('embedding.predictionScore'); %#ok<NASGU>
+    if nargin<4, predictionOptions=struct(); end
     train = datareader.trials(train);
     test  = datareader.trials(test);
 
@@ -71,15 +73,14 @@ function s = predictionScore(model, train, test)
     unitBase  = unitSSE;
     unitN     = unitSSE;
 
+    predictions=embedding.predictHeldout(model,test,predictionOptions);
+
     % --- Leave-one-neuron-out loop ---
     for j = 1:numel(units)
-        observed = true(numel(model.unitMask), 1);
-        observed(units(j)) = false;
-        out = embedding.infer(model, test, observed);
 
         for t = 1:numel(test)
             actual = target{t}(j, :);
-            e = sum((actual - out.prediction{t}(j, :)).^2);
+            e = sum((actual - predictions.trials{t}(j, :)).^2);
             b = sum((actual - mu(j)).^2);
 
             sse     = sse + e;

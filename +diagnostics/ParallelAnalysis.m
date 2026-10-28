@@ -2,6 +2,7 @@ function out = ParallelAnalysis(X,p)
 %PARALLELANALYSIS Trial-aware surrogate spectra, not a universal intrinsic rank.
 % Observations are neurons x time (numeric or trial cells), transformed
 % explicitly upstream. Null options describe different scientific questions.
+scope=performance.recordStage('surrogate spectra'); %#ok<NASGU>
 if nargin<2, p=struct(); end
 p=diagnostics.options('parallelAnalysis',p);
 X=datareader.trials(X,'continuous'); n=size(X{1},1);
