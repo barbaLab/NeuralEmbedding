@@ -12,6 +12,7 @@ Definitions below are reconstructed from the current code, not a claim of indepe
 | METHOD-002 | Nested trial-group neural prediction and dimension tuning | [Held-out contract](held-out-validation.md), [crossValidate](../../+embedding/crossValidate.m) | PCA workflow and selected group/registry tests passed; within-session generalization only |
 | METHOD-003 | Observation-space task organization | [Task structure](../task_structure.md), [taskReliability](../../+metrics/taskReliability.m) | Selected NeuralDynamics synthetic controls passed; real acquisition gates remain external |
 | METHOD-004 | PR and structured parallel analysis | [Concepts](../explanation/scientific-concepts.md), [diagnostic options](../../+diagnostics/options.m), [ParallelAnalysis](../../+diagnostics/ParallelAnalysis.m) | Tutorial/framework checks passed; no universal intrinsic-dimension interpretation |
+| METHOD-005 | Descriptive reports of stored nested-CV records | [Validation reports](validation-reports.md), [summarizeEmbeddingValidation](../../+reporting/summarizeEmbeddingValidation.m) | Synthetic software checks in [workflow verification](../validation/workflow-2026-10-29/README.md); no scientific validation or animal-level inference |
 
 ## Implemented registry metrics
 

@@ -12,9 +12,13 @@ The [constructor](../../@NeuralEmbedding/NeuralEmbedding.m) calls `datareader.re
 
 `findEmbedding(method,true)` uses a saved compatible model for inference and checks bin width. `W`/`Winv` are convenience loading views; a GPFA loading transpose is not its posterior inference operator. `Model` is the complete model authority.
 
+`attachModel` and `NeuralEmbedding.fromSessionFit` adopt a complete schema-2 full-data fit produced elsewhere (for example `record.models.(METHOD).model`) without fitting. They verify method, convergence, unit order, bin width and recorded training trials, then re-run `embedding.infer` on the object's counts and update one area slot only if that succeeds. Each attached slot keeps a provenance record (`ModelProvenance`); an unknown source hash stays `unknown`. [ADR-0003](../decisions/ADR-0003-model-attachment-and-validation-state.md) records the decision.
+
+`validateEmbedding` runs new nested CV through `embedding.crossValidate` and `attachValidation` stores an existing record. Both append to a validation history (`ValidationResults`, `validationFor`); neither changes `Model`. `reporting.*` reads these records and never fits.
+
 ## Mutation and cache caution
 
-Masks select areas, conditions and time; adaptation recomputes frozen-model inference for the current selection. `performPrePro` clears model/embedding/loading caches before rebinning, but does **not** clear `MetricResults`. Directly writable properties and cached measurements therefore need deliberate lifecycle management. Refit and recompute after changing analysis settings; do not assume every setter invalidates every dependent result. Old metric results retain hashes and may be useful history, but should not be mistaken for current-selection outputs.
+Masks select areas, conditions and time; adaptation recomputes frozen-model inference for the current selection. `performPrePro` and a changed time mask clear model/embedding/loading caches before rebinning and mark existing `MetricResults` and validation-history entries `stale` (with `valid=false` and a `staleReason`) instead of deleting them. Attaching or refitting a model marks only the metric results of that area stale. Stale entries remain available as history and must not be mistaken for current-selection outputs. Other directly writable properties are not all covered: refit and recompute after changing analysis settings, and do not assume every setter invalidates every dependent result.
 
 `metricInput` requires exactly one selected area and a schema-2 fitted model. `computeMetrics` appends/replaces a full result by `CacheKey`; it does not reduce the result to legacy `M` fields. Fit convergence still needs review before quantitative interpretation.
 

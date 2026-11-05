@@ -28,7 +28,7 @@ The packages are not completely independent: embedding uses performance instrume
 
 ## Environment and boundary
 
-MATLAB R2024b on Windows is the documented development/CI target. Statistics and Machine Learning Toolbox is used by percentile/event-density paths; Parallel Computing Toolbox is required for requested process parallelism. Optional `gramm` is used by `plotEventDensity`. The core fit/metric path has no established GPU execution contract. A GPU option in a display smoothing helper does not make GPFA GPU accelerated.
+MATLAB R2024b on Windows is the documented development/CI target. Statistics and Machine Learning Toolbox is used by percentile/event-density paths; Parallel Computing Toolbox is required for requested process parallelism. Optional `gramm` is used by `plotEventDensity`; it is required for `reporting.plotEmbeddingValidation` figures. The core fit/metric path has no established GPU execution contract. A GPU option in a display smoothing helper does not make GPFA GPU accelerated.
 
 The count-model implementation vendors Yu and colleagues' GPFA MATLAB routines. Some Toeplitz binaries are platform-specific; explicit `qualifiedMex` must resolve and load the correct binary. Pure MATLAB reference dispatch remains available. See [configuration](../reference/configuration.md) and [performance](../performance/complexity.md).
 

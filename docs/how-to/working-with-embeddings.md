@@ -41,3 +41,7 @@ The dispatcher takes a canonical input, name and options struct or name/value ar
 `metrics.matchedSampling` and `subspaceStability` provide resampling/refitting workflows; consult their source help and [existing contracts](../metrics/README.md). Subspace comparison needs genuinely matched units and compatible observation coordinates. Changing unit subsets generally requires refitting. Repeated draws measure sensitivity within available animals; they do not increase biological N.
 
 Observation-space `taskReliability` uses audited views and a shared split registry via [task_reliability_workflow](../../examples/task_reliability_workflow.m). That example is available but not executed in the first tutorial; its behavior is covered selectively by the NeuralDynamics tests in this audit.
+
+## Restore a functional fit in an object
+
+To avoid refitting solely for visualizations, use `NeuralEmbedding.fromSessionFit` with the complete original session and the full-data model. See [validation workflow](validation-workflow.md) for the supported area/identity requirements, history retrieval and `gramm` figures. The attachment can verify matching IDs and bin times but cannot prove an absent raw-data checksum.

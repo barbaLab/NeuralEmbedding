@@ -16,6 +16,9 @@ Source help is the authoritative signature/default reference. Use MATLAB `help e
 | Predict hidden units | [predictHeldout](../../+embedding/predictHeldout.m), [predictionScore](../../+embedding/predictionScore.m), [predictiveLogDensity](../../+embedding/predictiveLogDensity.m) | Target masking, baseline errors and optional FA/GPFA density |
 | Tune/evaluate | [selectDimension](../../+embedding/selectDimension.m), [crossValidate](../../+embedding/crossValidate.m) | Tuning record versus nested outer-fold performance |
 | Shared fold plan | [splitRegistry](../../+embedding/splitRegistry.m), [registryFolds](../../+embedding/registryFolds.m) | Keyed, validated group membership; explicit provenance status |
+| Attach a frozen fit | [attachModel](../../@NeuralEmbedding/attachModel.m), [fromSessionFit](../../@NeuralEmbedding/fromSessionFit.m) | Original count session + full schema-2 model; no refitting; source checksums not inferred |
+| Validate within an object | [validateEmbedding](../../@NeuralEmbedding/validateEmbedding.m), [attachValidation](../../@NeuralEmbedding/attachValidation.m), [validationFor](../../@NeuralEmbedding/validationFor.m) | Independent explicit nested CV / historical raw CV record |
+| Report validation | [summarizeEmbeddingValidation](../../+reporting/summarizeEmbeddingValidation.m), [plotEmbeddingValidation](../../+reporting/plotEmbeddingValidation.m), [exportEmbeddingValidation](../../+reporting/exportEmbeddingValidation.m) | Frozen tables and gramm figures; optional gramm dependency, no fitting |
 | Work with an object | [NeuralEmbedding](../../@NeuralEmbedding/NeuralEmbedding.m), [findEmbedding](../../@NeuralEmbedding/findEmbedding.m) | Handle state; selectors, complete area models and cached states |
 | Build metric input | [input](../../+metrics/input.m), [fromEmbedding](../../+metrics/fromEmbedding.m), [metricInput](../../@NeuralEmbedding/metricInput.m) | Time × dimension, identities, coordinates and preprocessing |
 | Evaluate/export | [registry](../../+metrics/registry.m), [evaluate](../../+metrics/evaluate.m), [computeMetrics](../../@NeuralEmbedding/computeMetrics.m), [export](../../+metrics/export.m) | Versioned full result, status, tables and hashes |
@@ -26,3 +29,5 @@ Source help is the authoritative signature/default reference. Use MATLAB `help e
 | Profiling/benchmarking | [performance.benchmark](../../+performance/benchmark.m), [environment](../../+performance/environment.m), [compareResults](../../+performance/compareResults.m) | Matched workload/timing/environment and numerical parity records |
 
 `+internal` helpers and vendored GPFA routines are implementation boundaries, not promised stable user interfaces. Class display methods include `plot3`, `peth`, `animate3`, event conversion/density and event plotting; their continued presence does not establish current validation for every data shape. Retired APIs are listed in [deprecated/README](../../deprecated/README.md).
+
+Epoch workflow: [configuration and invocation](../how-to/epoch-models.md) for `execution.runEpochs`, population views, timing masks and sensitivity plans.
