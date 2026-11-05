@@ -6,6 +6,9 @@ classdef NeuralEmbedding < handle & ...
 
     properties(Dependent, SetAccess = private)
         Model cell
+        ValidationResults cell
+        ModelProvenance cell
+        ModelAreas string
         RawTime cell
         D   cell  % Spiking original data [nUnits]x[T]
         P   cell  % preprocessed data ready to project
@@ -116,6 +119,8 @@ classdef NeuralEmbedding < handle & ...
             [], 'data', [], 'Area', []);
         Events_ = struct('Ts', {}, 'Name', {}, 'Trial', {}, 'Data', {});  % Events struct array (Ts, name, trial, data)
         Models_ cell
+        ValidationHistory_ cell = {}
+        AttachedModelProvenance_ cell = {}
         W_ cell  % projection matrix
         Winv_ cell  % inverse projection matrix
         mu  double = 0  % per unit mean
@@ -236,7 +241,9 @@ classdef NeuralEmbedding < handle & ...
         %   Unit filtering and quantitative preprocessing are learned separately
         %   by embedding.fit from its training observations.
 
+            obj.invalidateDerivedState("", "preprocessing changed");
             obj.Models_ = cell(1, 1+obj.nArea);
+            obj.AttachedModelProvenance_ = cell(1, 1+obj.nArea);
             obj.E_ = cell(obj.nTrial, 1+obj.nArea);
             obj.W_ = cell(1, 1+obj.nArea);
             obj.Winv_ = cell(1, 1+obj.nArea);
@@ -291,61 +298,15 @@ classdef NeuralEmbedding < handle & ...
             ffToRemove = setdiff(ff, fieldnames(obj.Events_));
             evts = rmfield(evts, ffToRemove);
 
-            % Validate trial indices
-            trialIdx = unique([evts.Trial]);
-            [evts, trialMap, numTrial] = remapTrialIds(evts);
-            if any(trialIdx < 1) || numTrial > obj.nTrial
-                error('NeuralEmbedding:addEvents:invalidTrial', ...
-                    'Trial indices must be integers in [1, %d].', obj.nTrial);
-            end
-
+            % Event Trial is the original 1-based object trial index. Do
+            % not compress sparse event-bearing trials to consecutive IDs:
+            % that would misplace event markers after condition selection.
+            assert(all(arrayfun(@(e)isnumeric(e.Trial) && isscalar(e.Trial) && ...
+                isfinite(e.Trial) && e.Trial >= 1 && e.Trial <= obj.nTrial && ...
+                e.Trial == round(e.Trial), evts)), ...
+                'NeuralEmbedding:addEvents:invalidTrial', ...
+                'Each event Trial must be an integer in [1, %d].', obj.nTrial);
             obj.Events_ = [obj.Events_; evts(:)];
-
-            function [evts, trialMap, numTrial] = remapTrialIds(evts)
-            % REMAPTRIALIDS Remap evts(:).trial to consecutive IDs 1..numTrial
-            %
-            %   [evts, trialMap, numTrial] = remapTrialIds(evts)
-            %
-            % Input:
-            %   evts : struct array with a scalar numeric field .trial
-            %
-            % Output:
-            %   evts     : same struct array, but with remapped .trial values
-            %   trialMap : table showing original IDs -> new IDs
-            %   numTrial : number of unique trials
-            %
-            % Example:
-            %   [evts, trialMap, numTrial] = remapTrialIds(evts);
-
-                if isempty(evts)
-                    numTrial = 0;
-                    trialMap = table([], [], 'VariableNames', {'oldTrial', 'newTrial'});
-                    return;
-                end
-
-                oldTrial = [evts.Trial];
-
-                if ~isnumeric(oldTrial)
-                    error('The field evts.trial must be numeric.');
-                end
-
-                if any(isnan(oldTrial))
-                    error('The field evts.trial contains NaN values, which cannot be remapped.');
-                end
-
-                % Get unique trial IDs in order of first appearance
-                [uniqueOldTrial, ~, newTrialIdx] = unique(oldTrial, 'stable');
-                numTrial = numel(uniqueOldTrial);
-
-                % Write new IDs back into the struct array
-                for k = 1:numel(evts)
-                    evts(k).Trial = newTrialIdx(k);
-                end
-
-                % Return mapping
-                trialMap = table(uniqueOldTrial(:), (1:numTrial)', ...
-                    'VariableNames', {'oldTrial', 'newTrial'});
-            end
 
         end
     end
@@ -358,6 +319,18 @@ classdef NeuralEmbedding < handle & ...
         end
         function value = get.RawTime(obj)
             value = obj.TrialTime_;
+        end
+        function value = get.ValidationResults(obj)
+        % Historical CV records, including records invalidated by preprocessing.
+            value = obj.ValidationHistory_;
+        end
+        function value = get.ModelAreas(obj)
+        % Area labels in the same order as Model and ModelProvenance.
+            value = obj.UArea(ismember(obj.UArea, obj.aMask_));
+        end
+        function value = get.ModelProvenance(obj)
+        % Provenance for the selected area's frozen descriptive fit.
+            value = obj.AttachedModelProvenance_(ismember(obj.UArea, obj.aMask_));
         end
         function value = get.Model(obj)
         % Return fitted model records for the selected areas.
@@ -498,6 +471,15 @@ classdef NeuralEmbedding < handle & ...
             val = val(:);
             assert(all(cellfun(@(m, t)islogical(m) && numel(m) == numel(t), val, obj.TrialTime_)), ...
                 'embedding:TimeMask', 'Masks must match raw trial lengths.');
+            if ~isempty(obj.tMask_) && ~isequal(obj.tMask_, ...
+                    cellfun(@(m)m(:), val, 'UniformOutput', false))
+                obj.invalidateDerivedState("", "time selection changed");
+                obj.Models_ = cell(1, 1+obj.nArea);
+                obj.AttachedModelProvenance_ = cell(1, 1+obj.nArea);
+                obj.E_ = cell(obj.nTrial, 1+obj.nArea);
+                obj.W_ = cell(1, 1+obj.nArea);
+                obj.Winv_ = cell(1, 1+obj.nArea);
+            end
             obj.tMask_ = cellfun(@(m)m(:), val, 'UniformOutput', false);
             obj.tMaskSub = cell(size(val));
             for j = 1:numel(val)
@@ -664,6 +646,33 @@ classdef NeuralEmbedding < handle & ...
     end
     %% Preprocessing methods
     methods (Access = private)
+        function invalidateDerivedState(obj, area, reason)
+        % Mark previous measurements and CV history as stale when their
+        % input population or fitted representation has been replaced.
+            for kk = 1:numel(obj.MetricResults)
+                r = obj.MetricResults{kk};
+                if ~isstruct(r)
+                    continue;
+                end
+                if strlength(area) > 0 && isfield(r, 'metadata') && ...
+                        isfield(r.metadata, 'Area') && ...
+                        ~any(string(r.metadata.Area) == area)
+                    continue;
+                end
+                r.status = "stale";
+                r.valid = false;
+                r.staleReason = string(reason);
+                obj.MetricResults{kk} = r;
+            end
+            if strlength(area) == 0
+                for kk = 1:numel(obj.ValidationHistory_)
+                    entry = obj.ValidationHistory_{kk};
+                    entry.status = "stale";
+                    entry.staleReason = string(reason);
+                    obj.ValidationHistory_{kk} = entry;
+                end
+            end
+        end
         function removeInactiveNeurons(obj)
         % Never replace observations. Fit applies a recorded training-only mask.
             obj.P_ = obj.D_;
@@ -927,6 +936,15 @@ classdef NeuralEmbedding < handle & ...
         end
     end
 
+    %% Frozen-model and validation workflow
+    methods (Access = public)
+        provenance = attachModel(obj, area, model, varargin)
+        entry = attachValidation(obj, cv, area, varargin)
+        cv = validateEmbedding(obj, methodNames, dimensions, varargin)
+        entries = validationFor(obj, area, varargin)
+        figures = plotValidation(obj, varargin)
+    end
+
     %% Compute manifold metrics
     methods (Access = public)
         [result, valid] = computeMetrics(obj, type, varargin)
@@ -958,8 +976,11 @@ classdef NeuralEmbedding < handle & ...
                 return;
             end
 
-            % Cache embedded data (filtered by current cMask/aMask)
+            % Cache selected trajectories. The interactive display requires
+            % three fitted dimensions, without changing the fitted rank.
             E_ = obj.E;
+            assert(~isempty(E_) && all(cellfun(@(x)~isempty(x) && size(x, 1) >= 3, E_(:))), ...
+                'NeuralEmbedding:PlotRank', 'plot3 requires three fitted and displayed dimensions.');
 
             reducedE_ = cellfun(@(x)[x(1:3, :) nan(3, 1)], ...
                 E_, ...
@@ -970,12 +991,12 @@ classdef NeuralEmbedding < handle & ...
             nT = sum(obj.cMask);
             MaxLines = min(nT, maxT);
             % idx = randperm(nT,MaxLines);
-            closestIdx = findClosestN(reducedE_, MaxLines);
-            selectedTrialIdx = closestIdx;
-
-            % Map filtered-trial indices to absolute trial indices for event lookup
-            % cMaskIdx = find(obj.cMask(:));
-            % selectedTrialIdx = cMaskIdx(closestIdx);
+            trialTime = obj.TrialTime;
+            assert(all(cellfun(@(x,t)size(x, 2) == numel(t), E_(:, 1), trialTime)), ...
+                'NeuralEmbedding:TrialGrid', 'Latent trajectories and selected time grids disagree.');
+            closestIdx = findClosestN(E_(:, 1), MaxLines, trialTime);
+            selectedTrialIdx = find(obj.cMask);
+            selectedTrialIdx = selectedTrialIdx(closestIdx);
 
             t = [t{closestIdx}];
 
@@ -1064,15 +1085,19 @@ classdef NeuralEmbedding < handle & ...
                 colorbar(ax)
             end
 
-            function idx = findClosestN(traj, N)
+            function idx = findClosestN(traj, N, times)
+                % Rank only when physical time grids agree. For unequal
+                % grids, use original selected-trial order without warping.
+                compatible = all(cellfun(@(x,t)size(x, 2) == numel(t), traj, times));
+                sameGrid = compatible && all(cellfun(@(t) ...
+                    isequal(t(:), times{1}(:)), times));
+                if ~sameGrid
+                    idx = 1:N;
+                    return;
+                end
                 m = median(cat(3, traj{:}), 3);
-                % [dist,idx] = sort(cellfun(@(l) ...
-                %     norm(l(:,1:end-1) - m(:,1:end-1)),traj));
-                [~, idx] = sort( ...
-                    cellfun(@(l) ...
-                    max(sum(l(:, 1:end-1) - m(:, 1:end-1), 2)), ...
-                    traj) ...
-                    );
+                distance = cellfun(@(x)sum((x(1:3, :) - m(1:3, :)).^2, 'all'), traj);
+                [~, idx] = sort(distance);
                 idx = idx(1:N);
             end
 
@@ -1086,8 +1111,8 @@ classdef NeuralEmbedding < handle & ...
             end
 
             if not(obj.homogeneous)
-                warning("PETH is not available for Dishomogeneous data.%sAborting.", newline);
-                return;
+                error('NeuralEmbedding:TrialGrid', ...
+                    'peth requires equal-length trial windows; no interpolation is applied.');
             end
             f = figure('Units', 'pixels', 'Position', [4 42 1100 940], 'Color', [1 1 1]);
             BakCond = obj.cMask_;
@@ -1181,8 +1206,16 @@ classdef NeuralEmbedding < handle & ...
                 warning("Array object ont yet supported.")
                 return;
             end
+            assert(isscalar(obj) && size(obj.aMask, 2) == 1, ...
+                'NeuralEmbedding:PlotArea', 'animate3 requires one selected area.');
+            state = obj.E;
+            assert(all(cellfun(@(x)~isempty(x) && size(x, 1) >= 3, state(:))), ...
+                'NeuralEmbedding:PlotRank', 'animate3 requires three fitted dimensions.');
+            times = obj.TrialTime;
+            assert(all(cellfun(@(t)isequal(t(:), times{1}(:)), times)), ...
+                'NeuralEmbedding:TrialGrid', 'animate3 requires a shared physical time grid.');
             reducedE = cellfun(@(x)[x(1:3, :) nan(3, 1)], ...
-                obj.E, ...
+                state, ...
                 'UniformOutput', false);
             t = cellfun(@(t)[t(:)' nan], ...
                 obj.TrialTime, ...
@@ -1292,9 +1325,9 @@ classdef NeuralEmbedding < handle & ...
 
             if ~isscalar(obj)
                 nObj = numel(obj);
-                [f, xi, evtLbl, g] = deal(cell(1, nObj));
+                g = cell(1, nObj);
                 for oo = 1:nObj
-                    [f{oo}, xi{oo}, evtLbl{oo}, g{oo}] = obj(oo).plotEventDensity( ...
+                    g{oo} = obj(oo).plotEventDensity( ...
                         eventToPlot, nbins, npoints);
                 end
                 return
@@ -1355,6 +1388,7 @@ classdef NeuralEmbedding < handle & ...
     end
     %% Usefull generic methods
     methods(Static)
+        obj = fromSessionFit(session, fitRecord, varargin)
         function evts = absoluteToRelativeEvents(evts, namevalue)
         % ABSOLUTETORELATIVEEVENTS Convert event timestamps from absolute to relative time.
         %   EVTS = ABSOLUTETORELATIVEEVENTS(EVTS, 'trialStartReference', REF) subtracts

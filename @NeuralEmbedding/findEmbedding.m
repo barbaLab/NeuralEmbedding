@@ -62,6 +62,8 @@ function [E, W, VarExplained] = findEmbedding(obj, type, projectOnly)
                 trialIDs = ids(obj.cMask);
             end
             model.trainingTrialIDs = trialIDs(:);
+            obj.invalidateDerivedState(obj.UArea(slots(j)), "descriptive fit recomputed");
+            obj.AttachedModelProvenance_{slots(j)} = [];
             obj.Models_{slots(j)} = model;
         end
         inferenceD = D(:, j);
