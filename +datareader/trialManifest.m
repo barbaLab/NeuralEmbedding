@@ -62,7 +62,7 @@ function T = trialManifest(T)
     assert(numel(unique(keys)) == n, 'datareader:DuplicateTrial', 'Duplicate source sample keys.');
     for s = unique(scope)'
         z = scope == s;
-        assert(numel(unique(T.phase(z))) == 1, 'datareader:Phase', 'A session has multiple phases.');
+        assert(isscalar(unique(T.phase(z))), 'datareader:Phase', 'A session has multiple phases.');
         finite = z & isfinite(T.source_index);
         assert(numel(unique(T.source_index(finite))) == sum(finite), ...
             'datareader:DuplicateTrial', 'Source tensor indices must be unique per session.');
@@ -74,7 +74,7 @@ function T = trialManifest(T)
     end
     for key = unique(scope+"/"+T.original_trial_id)'
         z = (scope+"/"+T.original_trial_id) == key;
-        assert(numel(unique(T.trial_outcome(z))) == 1, 'datareader:Outcome', ...
+        assert(isscalar(unique(T.trial_outcome(z))), 'datareader:Outcome', ...
             'Windows from one physical trial have contradictory outcomes.');
     end
     for f = ["identity", "chronology", "overlap", "sync"]

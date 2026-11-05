@@ -1,0 +1,3 @@
+Name,Passed,Failed,Incomplete,Duration,Details
+testEpochPipeline/testLongDomainGPFA,1,0,0,2.5211679,
+testEpochPipeline/testScientificCaptureControls,1,0,0,0.2961324,

@@ -1,0 +1,233 @@
+function tests = testEpochPipeline
+    tests = functiontests(localfunctions);
+end
+function s = fixture(n)
+    stream = RandStream('mt19937ar', 'Seed', 42);
+    ids = "trial"+compose('%03d', (1:n)');
+    outcome = repmat("Success", n, 1);
+    outcome(1:floor(n/2)) = "Failure";
+    T = table(repmat("rat", n, 1), repmat("session", n, 1), repmat("Pre", n, 1), ...
+        ids, ids, outcome, true(n, 1), (1:n)', 'VariableNames', ...
+        {'animal_id','session_id','phase','original_trial_id','trial_group_id', ...
+        'trial_outcome','selected_for_neural','source_index'});
+    for f = ["identity", "overlap", "sync", "chronology"]
+        T.(f+"_verified") = repmat("true", n, 1);
+        T.(f+"_evidence") = repmat("synthetic construction", n, 1);
+    end
+    T.acquisition_index = (1:n)';
+    T = datareader.trialManifest(T);
+    U = table(repmat("rat", 7, 1), repmat("session", 7, 1), "u"+string((1:7)'), ...
+        [repmat("PM", 4, 1);repmat("S1", 3, 1)], (1:7)', 'VariableNames', ...
+        {'animal_id','session_id','unit_id','area','source_row'});
+    time = (-.99:.02:.99)';
+    D = arrayfun(@(~)randi(stream, 10, 7, numel(time)), (1:n)', 'UniformOutput', false);
+    events = repmat({struct('grasp', 0, 'reachOnset', -.3, 'contact', .05, 'retraction', .3)}, n, 1);
+    s = struct('animal', "rat", 'session', "session", 'counts', {D}, 'time', time, ...
+        'trialManifest', T, 'unitManifest', U, 'events', {events});
+end
+function testOutcomeCoverageAndRareFallback(t)
+    s = fixture(24);
+    cfg = execution.epochOptions();
+    a = embedding.splitRegistry(s.trialManifest, cfg.cv);
+    t.verifyTrue(all(a.outcomeAudit.hasBothOutcomes));
+    for f = 1:a.outerFolds
+        t.verifyEqual(a.innerFoldId{f}(a.outerFoldId == f), zeros(sum(a.outerFoldId == f), 1));
+    end
+    b = embedding.splitRegistry(s.trialManifest(end:-1:1, :), cfg.cv);
+    t.verifyEqual(a.outerFoldId, b.outerFoldId);
+    s.trialManifest.trial_outcome(:) = "Success";
+    a = embedding.splitRegistry(s.trialManifest, cfg.cv);
+    t.verifyEqual(a.validationMode, "singleCondition");
+    s.trialManifest.trial_outcome(1) = "Failure";
+    a = embedding.splitRegistry(s.trialManifest, cfg.cv);
+    t.verifyEqual(a.outerFolds, 0);
+    cfg.cv.OutcomeFallback = 'grouped';
+    a = embedding.splitRegistry(s.trialManifest, cfg.cv);
+    t.verifyEqual(a.validationMode, "groupedFallback");
+end
+function testPopulationsAndMasks(t)
+    s = fixture(12);
+    a = datareader.populationView(s, 'PM');
+    b = datareader.populationView(s, 'S1');
+    c = datareader.populationView(s, 'ALLneurons');
+    t.verifyEqual(c.counts{1}, [a.counts{1};b.counts{1}]);
+    t.verifyEqual([c.nPM c.nS1], [4 3]);
+    cfg = execution.epochOptions();
+    [mask, info] = datareader.epochMask(s.time, s.events{1}, cfg.fitEpochs(3));
+    t.verifyEqual(sum(mask), 25);
+    t.verifyTrue(all(s.time(mask) < -.3));
+    t.verifyEqual(info.durationSec, .5, 'AbsTol', 1e-12);
+    [mask, info] = datareader.epochMask(s.time, struct(), cfg.fitEpochs(3));
+    t.verifyFalse(any(mask));
+    t.verifyEqual(info.reason, "MISSING_EVENT");
+    s.trialManifest.sync_verified(:) = "unknown";
+    t.verifyError(@()datareader.populationView(s, 'ALLneurons'), 'datareader:Pooling');
+end
+function testFrozenPCAAndFAPosterior(t)
+    s = fixture(12);
+    p = struct('dimension', 2, 'faMaxIterations', 1000, 'nStarts', 2);
+    for method = ["PCA", "FA"]
+        D = cellfun(@(x)x(:, 40:64), s.counts(1:8), 'UniformOutput', false);
+        model = embedding.fit(D, method, p);
+        before = model;
+        q = embedding.infer(model, s.counts(9:12));
+        Y = embedding.transform(s.counts(9:12), model);
+        if method == "PCA"
+            reference = model.loadings'*(Y{1}-model.observationMean);
+        else
+            C = model.params.C;
+            R = model.params.R;
+            reference = (eye(2)+C'*(R\C))\(C'*(R\(Y{1}-model.params.d)));
+        end
+        t.verifyEqual(q.nativeLatent{1}, reference, 'AbsTol', 1e-9);
+        t.verifyEqual(model, before);
+        t.verifyEqual(size(q.latent{1}, 2), numel(s.time));
+    end
+end
+function testEndToEndAndHeldoutIdentity(t)
+    s = fixture(24);
+    cfg = execution.epochOptions();
+    cfg.dimensions = 1;
+    directory = tempname;
+    cleaner = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
+    run = execution.runEpochs(s, directory, cfg);
+    t.verifyEqual(numel(run.records), 9);
+    for j = 1:numel(run.records)
+        r = run.records{j};
+        t.verifyEqual(r.error, "");
+        t.verifyEqual(r.status, "computed");
+        for f = 1:numel(r.heldout)
+            h = r.heldout{f};
+            t.verifyEqual(h.status, "computed", h.error);
+            t.verifyEqual(numel(h.inference.latent), height(h.trialManifest));
+            t.verifyEqual(size(h.inference.latent{1}, 2), numel(s.time));
+            t.verifyEqual(numel(h.metrics), 3);
+        end
+    end
+    t.verifyError(@()execution.runEpochs(s, directory, cfg), 'execution:Output');
+end
+
+function testLongDomainGPFA(t)
+    s = fixture(8);
+    D = cellfun(@(x)x(:, 40:64), s.counts(1:6), 'UniformOutput', false);
+    p = struct('dimension', 1, 'maxIterations', 20, 'faMaxIterations', 100, ...
+        'tolerance', 1e-3, 'nStarts', 2, 'startTauMs', 800);
+    model = embedding.fit(D, 'GPFA', p);
+    before = model;
+    q = embedding.infer(model, s.counts(7));
+    Y = embedding.transform(s.counts(7), model);
+    pars = model.params;
+    n = size(Y{1}, 2);
+    delta = (1:n)'-(1:n);
+    K = (1-pars.eps)*exp(-.5*pars.gamma*delta.^2)+pars.eps*eye(n);
+    H = kron(eye(n), pars.C);
+    noise = kron(eye(n), pars.R);
+    dy = Y{1}-pars.d;
+    covariance = H*K*H'+noise;
+    reference = K*H'*(covariance\dy(:));
+    posterior = K-K*H'*(covariance\(H*K));
+    t.verifyEqual(q.nativeLatent{1}(:), reference, 'AbsTol', 1e-7);
+    t.verifyEqual(squeeze(q.posteriorCovariance{1}), diag(posterior)*model.orthTransform^2, 'AbsTol', 1e-7);
+    t.verifyEqual(model, before);
+    diagnostic = embedding.epochDiagnostics(model, .5);
+    t.verifyEqual(numel(diagnostic.restartTimescalesSec), 2);
+    % A deliberately long frozen timescale must remain visible as a concern.
+    model.params.gamma = (model.options.binWidthMs/2000)^2;
+    diagnostic = embedding.epochDiagnostics(model, .5);
+    t.verifyTrue(diagnostic.timescaleBeyondWindow);
+end
+function testScientificCaptureControls(t)
+    s = fixture(8);
+    model = embedding.fit(s.counts(1:6), 'PCA', struct('dimension', 1, 'transform', 'none'));
+    model.loadings = [1;zeros(6, 1)];
+    model.orthLoadings = model.loadings;
+    n = numel(s.time);
+    signal = round(3*sin((1:n)*2*pi/n));
+    A = repmat(10, 7, n);
+    A(1, :) = A(1, :)+signal;
+    B = A([2 1 3:7], :);
+    cfg = execution.epochOptions();
+    a = metrics.epochSummary(model, embedding.infer(model, {A}), {A}, {s.time}, s.events(1), cfg.inferenceEpoch);
+    b = metrics.epochSummary(model, embedding.infer(model, {B}), {B}, {s.time}, s.events(1), cfg.inferenceEpoch);
+    t.verifyEqual(a.varianceCapture, 1, 'AbsTol', 1e-12);
+    t.verifyEqual(b.varianceCapture, 0, 'AbsTol', 1e-12);
+    % Integer counts with the same shape but a doubled rate scale.
+    c = metrics.epochSummary(model, embedding.infer(model, {2*A}), {2*A}, {s.time}, s.events(1), cfg.inferenceEpoch);
+    t.verifyEqual(c.varianceCapture, a.varianceCapture, 'AbsTol', 1e-12);
+    t.verifyEqual(c.extent, 2*a.extent, 'AbsTol', 1e-12);
+    rotated = model;
+    rotated.loadings = [0;1;zeros(5, 1)];
+    d = metrics.epochSummary(rotated, embedding.infer(rotated, {B}), {B}, {s.time}, s.events(1), cfg.inferenceEpoch);
+    t.verifyEqual(d.varianceCapture, a.varianceCapture, 'AbsTol', 1e-12);
+    highLeverage = A;
+    highLeverage(2, :) = 100+10*signal;
+    e = metrics.epochSummary(model, embedding.infer(model, {highLeverage}), {highLeverage}, {s.time}, s.events(1), cfg.inferenceEpoch);
+    t.verifyLessThan(e.varianceCapture, .02);
+end
+function testOverlapUnionAndTrainingIsolation(t)
+    s = fixture(24);
+    T = s.trialManifest;
+    T.window_start_time = (1:24)'*10;
+    T.window_end_time = T.window_start_time+2;
+    T.window_start_time(2) = T.window_start_time(1)+1;
+    T.window_end_time(2) = T.window_end_time(1)+1;
+    cfg = execution.epochOptions();
+    r = embedding.splitRegistry(T, cfg.cv);
+    t.verifyEqual(r.groups(1), r.groups(2));
+    t.verifyEqual(r.outerFoldId(1), r.outerFoldId(2));
+    opt = struct('splitRegistry', r, 'trialKeys', T.sample_id, 'fitOptions', struct('dimension', 1));
+    a = embedding.crossValidate(s.counts, 'PCA', 1, opt);
+    changed = s.counts;
+    ix = a.outerFoldId == 1;
+    changed(ix) = cellfun(@(x)x+100, changed(ix), 'UniformOutput', false);
+    b = embedding.crossValidate(changed, 'PCA', 1, opt);
+    t.verifyEqual(a.folds{1}.model.mean, b.folds{1}.model.mean);
+    t.verifyEqual(a.folds{1}.model.loadings, b.folds{1}.model.loadings);
+end
+
+function testTemporalControls(t)
+    time = (0:.02:1.98)';
+    base = [sin(2*pi*time), cos(2*pi*time)];
+    Z = repmat({base}, 6, 1);
+    meta = struct('AnimalID', "rat", 'SessionID', "session", 'Phase', "Pre", ...
+        'Area', "PM", 'ConditionID', "Success", 'TrialID', "t"+string((1:6)'), ...
+        'coordinates', struct('name', 'synthetic', 'units', 'arbitrary', ...
+        'causal', false, 'supervision', 'none'), 'preprocessing', struct());
+    baseline = metrics.evaluate(metrics.input(Z, time, meta), 'trajectoryDispersion');
+    jittered = Z;
+    unreliable = Z;
+    for j = 1:6
+        jittered{j} = circshift(base, 3*j, 1);
+        unreliable{j} = base+[sin((j+2)*pi*time), cos((j+3)*pi*time)];
+    end
+    jitter = metrics.evaluate(metrics.input(jittered, time, meta), 'trajectoryDispersion');
+    noise = metrics.evaluate(metrics.input(unreliable, time, meta), 'trajectoryDispersion');
+    t.verifyEqual(baseline.value, 0, 'AbsTol', 1e-12);
+    t.verifyGreaterThan(jitter.value, .1);
+    t.verifyGreaterThan(noise.value, .1);
+    scaled = cellfun(@(x).5*x, jittered, 'UniformOutput', false);
+    rotated = cellfun(@(x)x*[0 -1;1 0], jittered, 'UniformOutput', false);
+    a = metrics.evaluate(metrics.input(jittered, time, meta), 'trajectoryDispersion', 'Normalize', 'sessionRadius');
+    b = metrics.evaluate(metrics.input(scaled, time, meta), 'trajectoryDispersion', 'Normalize', 'sessionRadius');
+    c = metrics.evaluate(metrics.input(rotated, time, meta), 'trajectoryDispersion');
+    t.verifyEqual(a.value, b.value, 'AbsTol', 1e-12);
+    t.verifyEqual(jitter.value, c.value, 'AbsTol', 1e-12);
+end
+
+function testUnavailableWindowKeepsExclusions(t)
+    s = fixture(8);
+    for j = 1:numel(s.events)
+        s.events{j}.reachOnset = NaN;
+    end
+    cfg = execution.epochOptions();
+    cfg.populations = "PM";
+    cfg.fitEpochs = cfg.fitEpochs(3);
+    directory = tempname;
+    cleanup = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
+    run = execution.runEpochs(s, directory, cfg);
+    t.verifyEqual(height(run.records{1}.exclusions), 8);
+    t.verifyEqual(run.records{1}.status, "unavailable");
+    plans = execution.epochSensitivityConfigs(struct(), 1:2);
+    t.verifyEqual(numel(plans), 6);
+    t.verifyEqual(plans(5).config.unitCountMode, 'equalCount');
+end

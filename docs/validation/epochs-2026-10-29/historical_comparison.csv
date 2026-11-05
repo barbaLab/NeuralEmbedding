@@ -1,0 +1,7 @@
+Animal,Session,Population,FitEpoch,Fold,NTrials,NPM,NS1,NSuccess,NFailure,FitDurationSec,InferenceDurationSec,Converged,PredictiveMSE,R2Constant,R2Event,Provenance,ValidationMode,Error
+A16,preLesion1,PM,fullTrial,1,120,84,0,92,28,4,4,1,0.0982141339017209,-0.00941565255510479,-0.0387693717018665,provisional,stratifiedOutcomeGroup,
+A16,preLesion1,PM,fullTrial,2,120,84,0,92,28,4,4,1,0.0998896958510854,-0.010435801408333,-0.0386126199418722,provisional,stratifiedOutcomeGroup,
+A16,preLesion1,PM,fullTrial,3,120,84,0,92,28,4,4,1,0.10105249364676,-0.0116494933873486,-0.0400970064728605,provisional,stratifiedOutcomeGroup,
+A16,preLesion1,PM,movement,1,120,84,0,92,28,0.5,4,1,0.111073341124797,-0.0011651303041369,-0.0134833229652058,provisional,stratifiedOutcomeGroup,
+A16,preLesion1,PM,movement,2,120,84,0,92,28,0.5,4,1,0.112118947585384,-0.0021769735138859,-0.0135110527526578,provisional,stratifiedOutcomeGroup,
+A16,preLesion1,PM,movement,3,120,84,0,92,28,0.5,4,1,0.11718115803692,-0.00957835171077126,-0.0218470518540039,provisional,stratifiedOutcomeGroup,

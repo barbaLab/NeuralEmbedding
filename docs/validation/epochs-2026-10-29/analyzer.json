@@ -1,0 +1,69 @@
+{
+  "files": [
+    {
+      "path": "+execution/runEpochs.m",
+      "messages": []
+    },
+    {
+      "path": "+execution/epochOptions.m",
+      "messages": []
+    },
+    {
+      "path": "+execution/epochSensitivityConfigs.m",
+      "messages": []
+    },
+    {
+      "path": "+datareader/epochMask.m",
+      "messages": []
+    },
+    {
+      "path": "+datareader/populationView.m",
+      "messages": []
+    },
+    {
+      "path": "+datareader/mergeOverlapGroups.m",
+      "messages": []
+    },
+    {
+      "path": "+embedding/outcomeFolds.m",
+      "messages": {
+        "id": "AGROW",
+        "message": "Variable appears to change size on every loop iteration. Consider preallocating for speed.",
+        "fix": 0,
+        "line": 31,
+        "column": [
+          9,
+          13
+        ]
+      }
+    },
+    {
+      "path": "+embedding/outcomeAudit.m",
+      "messages": []
+    },
+    {
+      "path": "+embedding/epochDiagnostics.m",
+      "messages": []
+    },
+    {
+      "path": "+metrics/epochSummary.m",
+      "messages": []
+    },
+    {
+      "path": "+metrics/epochGeometry.m",
+      "messages": []
+    },
+    {
+      "path": "custom/r03EpochSessions.m",
+      "messages": []
+    },
+    {
+      "path": "custom/run_R03_PCA_epochs.m",
+      "messages": []
+    },
+    {
+      "path": "custom/run_R03_PCA_timing_masks.m",
+      "messages": []
+    }
+  ]
+}

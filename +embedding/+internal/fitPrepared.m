@@ -142,6 +142,7 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
         model.loadings = model.params.C;
         model.fitDiagnostics = starts{bestIdx};
         model.restartDiagnostics = starts;
+        model.restartParameters = paramsAll;
 
         % This spectrum describes shared observation covariance, not latent-path variance.
         shared = model.loadings * model.loadings';

@@ -6,7 +6,8 @@ function registry = splitRegistry(manifest, options)
 %   or requiring both outcomes in a fold. All ensemble views reuse R.
 %
 %   Options: OuterFolds/InnerFolds (3), Seed (1), Stratify (true), Mode
-%   ('grouped' or verified 'chronological'), MinTrainGroups (2),
+%   ('grouped', verified 'chronological' or 'stratifiedOutcomeGroup'),
+%   OutcomeFallback ('blocked' or explicit 'grouped'), MinTrainGroups (2),
 %   MinTestGroups (1), AllowProvisional (false). These minima are numerical
 %   feasibility, not sufficient evidence for animal-level inference.
 %
@@ -17,7 +18,7 @@ function registry = splitRegistry(manifest, options)
         options = struct();
     end
     d = struct('OuterFolds', 3, 'InnerFolds', 3, 'Seed', 1, 'Stratify', true, ...
-        'Mode', 'grouped', 'MinTrainGroups', 2, 'MinTestGroups', 1, 'AllowProvisional', false);
+        'Mode', 'grouped', 'MinTrainGroups', 2, 'MinTestGroups', 1, 'AllowProvisional', false, 'OutcomeFallback', 'blocked');
     assert(isempty(setdiff(fieldnames(options), fieldnames(d))), 'embedding:RegistryOptions', ...
         'Unknown split option.');
     for f = string(fieldnames(d))'
@@ -32,11 +33,15 @@ function registry = splitRegistry(manifest, options)
         validateattributes(options.(f), {'numeric'}, {'scalar', 'integer', 'positive'});
     end
     validateattributes(options.Seed, {'numeric'}, {'scalar', 'integer', 'nonnegative', '<=', 2^32-1});
-    options.Mode = validatestring(options.Mode, {'grouped', 'chronological'});
+    options.Mode = validatestring(options.Mode, {'grouped', 'chronological', 'stratifiedOutcomeGroup'});
+    options.OutcomeFallback = validatestring(options.OutcomeFallback, {'blocked', 'grouped'});
     T = datareader.trialManifest(manifest);
     T = sortrows(T(T.selected_for_neural, :), 'sample_id');
     assert(~isempty(T) && numel(unique(T.animal_id+"/"+T.session_id)) == 1, ...
         'embedding:RegistrySession', 'Split one nonempty session at a time.');
+    if strcmp(options.Mode, 'stratifiedOutcomeGroup')
+        T = datareader.mergeOverlapGroups(T);
+    end
     G = datareader.auditProvenance(T);
     gate = "neural_cv";
     if strcmp(options.Mode, 'chronological')
@@ -79,7 +84,7 @@ function registry = splitRegistry(manifest, options)
     [outer, K] = assign(T, group, options.OuterFolds, options.Seed, options);
     if K == 0
         registry.status = "blocked";
-        registry.reason = "INSUFFICIENT_INDEPENDENT_GROUPS";
+        registry.reason = "INSUFFICIENT_GROUP_OR_OUTCOME_SUPPORT";
         registry.registryHash = metrics.hash(registry);
         return;
     end
@@ -109,9 +114,24 @@ function registry = splitRegistry(manifest, options)
         tables{end+1} = roles(T, group, registry.selectionFoldId, 0, "selection", options.Seed);
     end
     registry.folds = vertcat(tables{:});
+    registry.outcomeAudit = embedding.outcomeAudit(registry);
+    registry.outcomeFallbackReason = "";
+    registry.validationMode = string(options.Mode);
+    if strcmp(options.Mode, 'stratifiedOutcomeGroup')
+        if ~registry.conditionDiversity
+            registry.validationMode = "singleCondition";
+        elseif any(~registry.outcomeAudit.hasBothOutcomes)
+            registry.validationMode = "groupedFallback";
+            registry.outcomeFallbackReason = "Mixed-outcome coverage infeasible in at least one partition; explicit grouped fallback";
+        end
+    end
     registry.registryHash = metrics.hash(registry);
 end
 function [id, K] = assign(T, groups, requested, seed, o)
+    if strcmp(o.Mode, 'stratifiedOutcomeGroup')
+        [id, K] = embedding.outcomeFolds(T, groups, requested, seed, o);
+        return;
+    end
     [keys, ~, g] = unique(groups);
     ng = numel(keys);
     K = min(requested, floor(ng/o.MinTestGroups));
