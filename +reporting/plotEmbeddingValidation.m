@@ -44,31 +44,13 @@ function figures = plotEmbeddingValidation(report, varargin)
                 g.geom_line();
             end
             g.geom_point();
-            if panel == "performance" && ~isUnavailable
-                % gramm does not extend the axis to a reference line, so include zero.
-                yLimits = [min([y(:); 0]), max([y(:); 0])];
-                yPad = 0.05*max(diff(yLimits), 0.1);
-                g.axe_property('YLim', yLimits + [-yPad, yPad]);
-            end
             g.set_names('x', char(xLabel), 'y', char(yLabel), 'color', 'Grouping/status');
-            heading = panel + ": descriptive validation";
+            heading = panel + " - descriptive neural-prediction validation";
             if isUnavailable
-                heading = panel + ": data unavailable";
-            end
-            % gramm omits the legend for a single level, so name it in the title.
-            levels = unique(string(color));
-            if isscalar(levels)
-                heading = heading + " [" + levels + "]";
+                heading = panel + " - data unavailable (no effect estimated)";
             end
             g.set_title(char(heading));
             g.draw();
-            if panel == "performance" && ~isUnavailable
-                % Zero is the training-baseline prediction; negative scores stay visible.
-                % geom_hline draws nothing on this categorical axis, so use yline.
-                for axisHandle = g.facet_axes_handles(:)'
-                    yline(axisHandle, 0, 'k--');
-                end
-            end
             % No fold-level error bars: folds share training data and animals.
         catch ex
             if isgraphics(fig)
