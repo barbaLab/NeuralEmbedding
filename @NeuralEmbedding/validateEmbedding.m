@@ -1,12 +1,12 @@
-function cv = validateEmbedding(obj, methodNames, dimensions, varargin)
+function cv = validateEmbedding(obj, methods, dimensions, varargin)
 % VALIDATEEMBEDDING Run independent nested CV on selected count trials.
-%   CV = OBJ.VALIDATEEMBEDDING(METHODNAMES, DIMENSIONS, CVOPTIONS) explicitly
+%   CV = OBJ.VALIDATEEMBEDDING(METHODS, DIMENSIONS, CVOPTIONS) explicitly
 %   fits fold models and stores their original results separately from the
 %   descriptive model. CVOPTIONS is passed to embedding.cvOptions.
 %   A split policy must be stated; unspecified overlap provenance is flagged.
     assert(isscalar(obj) && sum(ismember(obj.UArea, obj.aMask_)) == 1, ...
         'NeuralEmbedding:Area', 'Select exactly one area.');
-    assert(isscalar(varargin) && isstruct(varargin{1}), ...
+    assert(numel(varargin) == 1 && isstruct(varargin{1}), ...
         'NeuralEmbedding:CVOptions', 'Pass one explicit embedding.cvOptions struct.');
     options = varargin{1};
     assert(isfield(options, 'foldMode') || isfield(options, 'splitRegistry') || ...
@@ -35,7 +35,7 @@ function cv = validateEmbedding(obj, methodNames, dimensions, varargin)
         options.groupIds = obj.GroupIds;
     end
     counts = cellfun(@(x)x(selected, :), obj.P_, 'UniformOutput', false);
-    cv = embedding.crossValidate(counts, methodNames, dimensions, options);
+    cv = embedding.crossValidate(counts, methods, dimensions, options);
     if ~isfield(cv, 'provenanceStatus')
         cv.provenanceStatus = "unverifiedAcquisitionGroups";
         if isempty(options.splitRegistry)
