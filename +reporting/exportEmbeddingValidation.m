@@ -79,12 +79,12 @@ function manifest = exportEmbeddingValidation(report, figures, folder, varargin)
     metadata = report.metadata;
     fid = fopen(fullfile(folder, 'metadata.json'), 'w');
     assert(fid > 0, 'reporting:File', 'Unable to create metadata.json.');
-    cleanup = onCleanup(@()fclose(fid));
+    cleanup = onCleanup(@()fclose(fid)); %#ok<NASGU>
     fprintf(fid, '%s\n', jsonencode(metadata));
     manifest.files(end+1) = "metadata.json";
     clear cleanup;
     fid = fopen(fullfile(folder, 'manifest.json'), 'w');
     assert(fid > 0, 'reporting:File', 'Unable to create manifest.json.');
-    cleanup = onCleanup(@()fclose(fid));
+    cleanup = onCleanup(@()fclose(fid)); %#ok<NASGU>
     fprintf(fid, '%s\n', jsonencode(manifest));
 end

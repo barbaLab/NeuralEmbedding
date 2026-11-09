@@ -100,7 +100,7 @@ function report = summarizeEmbeddingValidation(input, varargin)
                 end
                 if height(exported) ~= height(reconstructed)
                     audit{end+1, 1} = issue(base, "runTableRowCount", ...
-                        "Flat summary and full record differ in row count");
+                        "Flat summary and full record differ in row count"); %#ok<AGROW>
                 end
             end
         end
@@ -121,7 +121,7 @@ function report = summarizeEmbeddingValidation(input, varargin)
         if isfield(input, 'execution') && isfield(input.execution, 'status') && ...
                 ~strcmpi(string(input.execution.status), 'complete')
             audit{end+1, 1} = issue(base, "partialExecution", ...
-                "Execution completed with missing or invalid jobs");
+                "Execution completed with missing or invalid jobs"); %#ok<AGROW>
         end
     elseif isstruct(input) && isfield(input, 'validation') && ...
             isstruct(input.validation) && isfield(input.validation, 'summary') && ...
@@ -170,14 +170,14 @@ function report = summarizeEmbeddingValidation(input, varargin)
                 isfield(rec.validation, 'summary')
             collectCV(rec.validation, m);
         else
-            audit{end+1, 1} = issue(m, "missingCV", "No complete validation structure");
+            audit{end+1, 1} = issue(m, "missingCV", "No complete validation structure"); %#ok<AGROW>
         end
         if isfield(rec, 'models') && isstruct(rec.models)
             names = fieldnames(rec.models);
-            for nameIdx = 1:numel(names)
-                fr = rec.models.(names{nameIdx});
+            for jj = 1:numel(names)
+                fr = rec.models.(names{jj});
                 if ~isstruct(fr) || ~isfield(fr, 'model') || isempty(fr.model)
-                    audit{end+1, 1} = issue(m, "missingFinalFit", "No final model: " + string(names{nameIdx})); %#ok<AGROW>
+                    audit{end+1, 1} = issue(m, "missingFinalFit", "No final model: " + string(names{jj})); %#ok<AGROW>
                 else
                     dim = NaN;
                     if isfield(fr, 'selection') && isfield(fr.selection, 'dimension')
@@ -188,7 +188,7 @@ function report = summarizeEmbeddingValidation(input, varargin)
             end
         end
         if isfield(rec, 'error') && strlength(string(rec.error)) > 0
-            audit{end+1, 1} = issue(m, "recordError", string(rec.error));
+            audit{end+1, 1} = issue(m, "recordError", string(rec.error)); %#ok<AGROW>
         end
     end
 
@@ -246,19 +246,16 @@ function report = summarizeEmbeddingValidation(input, varargin)
                 assert(isfield(cv, 'candidateDimensions') && ...
                     size(L, 1) == numel(cv.candidateDimensions), ...
                     'reporting:InnerSchema', 'Candidate rank count differs from loss matrix rows.');
-                for rankIdx = 1:size(L, 1)
+                for kk = 1:size(L, 1)
                     for gg = 1:size(L, 2)
                         errorText = "";
                         if isfield(fold, 'innerErrors') && ~isempty(fold.innerErrors)
                             assert(isequal(size(fold.innerErrors), size(L)), ...
                                 'reporting:InnerSchema', 'Inner errors and losses differ in shape.');
-                            % Candidates that fit leave an empty cell, not a message.
-                            if ~isempty(fold.innerErrors{rankIdx, gg})
-                                errorText = string(fold.innerErrors{rankIdx, gg});
-                            end
+                            errorText = string(fold.innerErrors{kk, gg});
                         end
                         cStatus = "finite";
-                        if ~isfinite(L(rankIdx, gg))
+                        if ~isfinite(L(kk, gg))
                             cStatus = "unknown";
                             if strlength(errorText) > 0
                                 cStatus = "failed";
@@ -266,8 +263,8 @@ function report = summarizeEmbeddingValidation(input, varargin)
                         end
                         inner{end+1, 1} = table(m.animal, m.session, m.phase, m.area, ... %#ok<AGROW>
                             m.runID, string(s.method), double(s.fold), ...
-                            double(cv.candidateDimensions(rankIdx)), double(gg), ...
-                            double(L(rankIdx, gg)), isfinite(L(rankIdx, gg)), ...
+                            double(cv.candidateDimensions(kk)), double(gg), ...
+                            double(L(kk, gg)), isfinite(L(kk, gg)), ...
                             errorText, cStatus, ...
                             'VariableNames', {'animal', 'session', 'phase', 'area', ...
                             'runID', 'method', 'outerFold', 'dimension', ...

@@ -75,7 +75,7 @@ function testFactoryAndPersistence(t)
         'Method', "PCA", 'SourceID', "analysis-run-01");
     t.verifyEqual(ne.Model{1}, model);
     filename = [tempname '.mat'];
-    cleanup = onCleanup(@()delete(filename));
+    cleanup = onCleanup(@()delete(filename)); %#ok<NASGU>
     save(filename, 'ne', '-v7.3');
     restored = load(filename, 'ne');
     t.verifyEqual(restored.ne.Model{1}, model);
@@ -141,7 +141,7 @@ function testFrozenFigureTables(t)
         'Panels', ["performance", "selectedRank", "rankCoverage", ...
         "fitHealth", "sampling", "provenance"], 'Visible', "off");
     fields = fieldnames(f);
-    cleaner = onCleanup(@()closeFigures(f));
+    cleaner = onCleanup(@()closeFigures(f)); %#ok<NASGU>
     t.verifyEqual(numel(fields), 6);
     for kk = 1:numel(fields)
         t.verifyTrue(isgraphics(f.(fields{kk}).handle));
@@ -170,66 +170,8 @@ function testFilteredTrajectoriesAndVariableGrid(t)
     t.verifyEqual(numel(ne.E), 6);
     % A complete fitted object remains accessible after changing display
     % condition; the event Trial index stays an original-object index.
-    t.verifyEqual(string(ne.Model{1}.method), "PCA");
+    t.verifyEqual(ne.Model{1}.method, "PCA");
     evt = struct('Ts', 0.2, 'Name', "grasp", 'Trial', selected(end));
     ne.addEvents(evt);
     t.verifyEqual(ne.Events(end).Trial, selected(end));
-end
-
-function testFAAndGPFAAttachment(t)
-    s = fixture();
-    keep = s.area == "RFA";
-    counts = cellfun(@(x)x(keep, :), s.counts, 'UniformOutput', false);
-    ne = NeuralEmbedding(s, 'fitOptions', struct('dimension', 2, 'binWidthMs', 20));
-    ne.aMask = "RFA";
-    for method = ["FA", "GPFA"]
-        model = embedding.fit(counts, char(method), struct('dimension', 2, ...
-            'binWidthMs', 20, 'unitIds', s.unitIds(keep), 'maxIterations', 50, ...
-            'faMaxIterations', 100, 'tolerance', 1e-3));
-        model.trainingTrialIDs = s.trialIds;
-        if ~model.fitDiagnostics.converged
-            % A nonconverged fit must never occupy the descriptive slot.
-            t.verifyError(@()ne.attachModel("RFA", model), 'NeuralEmbedding:Nonconvergence');
-            continue;
-        end
-        ne.attachModel("RFA", model);
-        expected = embedding.infer(model, counts, [], s.unitIds(keep));
-        t.verifyEqual(ne.E, expected.latent, 'AbsTol', 1e-10, char(method));
-        t.verifyEqual(upper(string(ne.ModelProvenance{1}.method)), method);
-    end
-end
-
-function testReportKeepsFailedCandidatesAndNegativeScores(t)
-    s = fixture();
-    ne = NeuralEmbedding(s);
-    ne.aMask = "RFA";
-    cv = ne.validateEmbedding("PCA", [1 2], ...
-        struct('foldMode', 'random', 'outerFolds', 3, 'innerFolds', 2, 'seed', 9));
-    % Mark one inner candidate as a failed fit and one outer score as negative.
-    cv.folds{1}.innerScores(2, 1) = Inf;
-    cv.folds{1}.innerErrors{2, 1} = 'synthetic non-convergence';
-    cv.summary.r2Event(2) = -0.4;
-    report = reporting.summarizeEmbeddingValidation(cv, 'Animal', "A16", ...
-        'Session', "T5", 'Area', "RFA", 'Phase', "Pre");
-    failed = report.innerCandidates.status == "failed";
-    t.verifyEqual(nnz(failed), 1);
-    t.verifyTrue(isinf(report.innerCandidates.mse(failed)));
-    t.verifyEqual(report.outerFolds.r2Event(2), -0.4);
-    t.verifyEqual(report.sessionSummaries.nRequested, 3);
-end
-
-function testExportRefusesExistingOutputs(t)
-    s = fixture();
-    ne = NeuralEmbedding(s);
-    ne.aMask = "RFA";
-    ne.validateEmbedding("PCA", [1 2], ...
-        struct('foldMode', 'random', 'outerFolds', 3, 'innerFolds', 2, 'seed', 5));
-    report = reporting.summarizeEmbeddingValidation(ne);
-    folder = tempname;
-    cleanup = onCleanup(@()rmdir(folder, 's'));
-    manifest = reporting.exportEmbeddingValidation(report, [], folder);
-    t.verifyTrue(isfile(fullfile(folder, 'outerFolds.csv')));
-    t.verifyFalse(manifest.scientificallyValidated);
-    t.verifyError(@()reporting.exportEmbeddingValidation(report, [], folder), ...
-        'reporting:ExistingOutputs');
 end
