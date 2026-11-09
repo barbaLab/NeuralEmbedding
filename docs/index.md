@@ -2,7 +2,7 @@
 
 NeuralEmbedding is a MATLAB library for count-based PCA, FA and GPFA, held-out neural prediction, and explicitly defined population/trajectory measurements. Start with the [verified synthetic tutorial](tutorials/first-embedding.md). Biological validity depends on the data, sampling and scientific question; a successful computation does not establish it.
 
-The [initial documentation audit](project/documentation-status.md) records the local working tree inspected on 2026-10-27, including then-untracked implementation files. That work is now committed in the series ending at `0bf307451354ce40c9a645eb3a8287c26b7c7a20`. The subsequent [MATLAB style refactor and verification](validation/style-2026-10-28/README.md) records source identities, syntax checks and 110 passing core tests before and after the refactor. Dated audit records retain their original scope and provenance. The [workflow integration verification](validation/workflow-2026-10-29/README.md) records the MATLAB R2024b checks of the frozen-fit, validation-history and gramm-report additions.
+The [initial documentation audit](project/documentation-status.md) records the local working tree inspected on 2026-10-27, including then-untracked implementation files. That work is now committed in the series ending at `0bf307451354ce40c9a645eb3a8287c26b7c7a20`. The subsequent [MATLAB style refactor and verification](validation/style-2026-10-28/README.md) records source identities, syntax checks and 110 passing core tests before and after the refactor. Dated audit records retain their original scope and provenance.
 
 ## Find what you need
 

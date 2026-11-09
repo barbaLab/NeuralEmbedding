@@ -1,7 +1,7 @@
 # NeuralEmbedding: unified workflow, model persistence, validation reports and visualization
 
 **Document ID:** NE-SPEC-003  
-**Status:** Implemented; synthetic software checks pass in MATLAB R2024b with gramm (2026-10-29, [verification record](../validation/workflow-2026-10-29/README.md)). Milestone M6 is **not** complete: no real-data run, cross-release restore or independent clean-environment rerun has been done.  
+**Status:** Implemented as an unverified source patch (2026-10-29); MATLAB runtime acceptance still pending  
 **Prepared:** 2026-10-29  
 **Intended repository location:** `docs/project/NEURAL_EMBEDDING_WORKFLOW_INTEGRATION.md`  
 **Scope:** MATLAB class/functional-model interoperability; validation lifecycle; `gramm`-based summaries; existing interactive plotting; documentation and testing.  
@@ -306,14 +306,9 @@ For cohort runs, run `execution.*`/R03 once, then call `fromSessionFit` with the
 
 The source patch adds the named public attachment, validation and reporting
 entry points, source-data exports, regression tests, documentation and the
-ADR. The standalone `gramm` dependency remains optional for the core library.
-See `../how-to/validation-workflow.md` and the [verification record](../validation/workflow-2026-10-29/README.md).
-Installing the patch exposed three defects, fixed in this repository: `methods`
-is a reserved word and could not name a prototype argument; inner-candidate
-rows broke on empty error cells; and a test compared a char to a string.
-
-**Do not label milestone M6 complete.** Open release gates: scientific
-synthetic-validation fixtures (Section 7.2), FA/GPFA parity beyond the small
-synthetic checks, a fit-call counter around attach/report/load, legacy `peth`
-and `plotEventDensity` array tests, cross-version serialization, and a
-real-data run with an audited split registry.
+ADR. The standalone `gramm` dependency remains optional. See
+`../how-to/validation-workflow.md` and the accompanying
+`INSTALL_WORKFLOW_PATCH.md` for replacement paths and verification steps.
+**Do not label milestone M6 complete:** MATLAB/gramm could not be executed
+in the development environment. Full scientific synthetic validation and
+cross-version serialization checks remain release gates.

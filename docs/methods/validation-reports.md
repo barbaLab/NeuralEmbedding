@@ -1,6 +1,6 @@
-# METHOD-005: descriptive neural embedding validation reports
+# Method: descriptive neural embedding validation reports
 
-**Status:** Implemented; synthetic software checks pass in MATLAB R2024b with gramm ([verification record](../validation/workflow-2026-10-29/README.md)). Not scientifically validated; no real-data report has been reviewed.
+**Status:** Implemented; MATLAB and gramm runtime checks pending.
 
 ## Purpose and population
 

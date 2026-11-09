@@ -1,8 +1,7 @@
 # Fitted objects, independent validation and gramm reports
 
-**Implementation state:** Implemented and exercised on synthetic data in MATLAB R2024b with gramm
-([verification record](../validation/workflow-2026-10-29/README.md)). Real R03 runs have not been
-reported with this workflow.
+**Implementation state:** Source patch supplied 2026-10-29; MATLAB execution
+remains to be verified on the target installation.
 
 ## Setup and prerequisite
 

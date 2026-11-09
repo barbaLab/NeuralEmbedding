@@ -6,33 +6,23 @@ Implemented source code and new regression tests for spec `NE-SPEC-003`.
 The source snapshot is the user-supplied `NeuralEmbedding.zip` (29 Oct 2026);
 no claim is made about a separate live Git working tree.
 
-**Status:** executed in MATLAB R2024b with gramm on the maintainer's machine.
-The first run failed (class load error), four defects were corrected, and the
-focused and complete suites then passed. The
-[verification record](../validation/workflow-2026-10-29/README.md) holds the
-results, corrections and source identities. This page keeps the remaining
-release gates.
+## Checks performed here
 
-## Checks performed
+- Compared replacement/new-file paths against the exact uploaded ZIP.
+- Reviewed method/prototype correspondence and key attachment/reporting
+  no-refit boundaries in the source.
+- Checked that only the documented files are included in the patch.
+- Produced SHA-256 file identities and a replacement-path manifest.
 
-- Compared replacement/new-file paths and SHA-256 values against the patch
-  manifest; all 22 files matched before the corrections.
-- Ran `tests/testWorkflowIntegration.m` (10 tests) and the complete
-  `tests/run_all.m` suite (129 tests, 0 failed).
-- Ran Code Analyzer on the changed MATLAB files; only two array-growth
-  advisories remain in `summarizeEmbeddingValidation`.
-- Ran `examples/validation_report_workflow.m` with gramm and checked the
-  exported tables, PNG/SVG/PDF files and manifests.
+## Checks not performed here
 
-## Checks not performed
+**MATLAB is not installed or licensed in the execution environment.** No
+MATLAB Code Analyzer, MATLAB unit-test suite, gramm plotting, MAT object
+serialization, GPFA/FA numerical parity, synthetic scientific-validation
+suite, or clean-environment MATLAB integration run was executed here.
+The supplied MATLAB tests are designed for the maintainer to execute.
 
-No real R03 data, no fit-call counter, no cross-release `.mat` restore, no
-other MATLAB or gramm versions, no GPFA parity on realistic data, no legacy
-`peth`/`plotEventDensity` array tests and none of the scientific synthetic
-fixtures in specification Section 7.2. An independent clean-environment rerun
-has not been done.
-
-## Re-running the checks
+## Required next verification in MATLAB
 
 ```matlab
 root = 'C:\path\to\NeuralEmbedding';
@@ -40,20 +30,24 @@ addpath(root);
 setupNeuralEmbedding;
 
 r = runtests(fullfile(root, 'tests', 'testWorkflowIntegration.m'));
+disp(table(r));
 assert(~any([r.Failed]), 'Workflow integration tests failed.');
 
-addpath(fullfile(root, 'tests'));
+% The complete historical suite can be run after the focused gate passes.
 allResults = run_all(fullfile(tempdir, 'ne_workflow_patch_tests'));
 ```
 
-Then run `examples/validation_report_workflow.m` and `checkcode` on the
-changed files, and record the MATLAB and gramm versions.
+Additionally run `examples/validation_report_workflow.m` with a compatible
+`gramm` installation. Verify offscreen PDF/SVG/PNG creation and figure CSVs.
+Run `checkcode`/`codeIssues` on changed MATLAB files on the supported release;
+inspect the output, do not suppress warnings without review. Confirm the
+MATLAB and gramm versions, toolboxes, seed settings and reference GPU/BLAS
+where relevant; record differences between baseline and patch outputs.
 
 ## Release gate
 
-This is a verified candidate for interactive and exploratory use, **not a
-validated release**. Do not use attached states or new reports to update locked
-R03 numerical results until a real session has been reported with an audited
-split registry and source identity is checked. Scientific claims about
-task-related cortical dynamics require independent measurement validation and
-animal-level inference.
+This patch is a candidate implementation, **not a validated release**. Do
+not use attached states or new reports to update locked R03 numerical results
+until clean MATLAB verification and source-identity checks pass. Scientific
+claims about task-related cortical dynamics require independent measurement
+validation and animal-level inference.
