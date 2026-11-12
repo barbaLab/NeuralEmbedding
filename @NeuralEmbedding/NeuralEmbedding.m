@@ -940,7 +940,7 @@ classdef NeuralEmbedding < handle & ...
     methods (Access = public)
         provenance = attachModel(obj, area, model, varargin)
         entry = attachValidation(obj, cv, area, varargin)
-        cv = validateEmbedding(obj, methods, dimensions, varargin)
+        cv = validateEmbedding(obj, methodNames, dimensions, varargin)
         entries = validationFor(obj, area, varargin)
         figures = plotValidation(obj, varargin)
     end

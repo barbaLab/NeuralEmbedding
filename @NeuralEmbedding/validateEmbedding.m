@@ -1,12 +1,13 @@
-function cv = validateEmbedding(obj, methods, dimensions, varargin)
-% VALIDATEEMBEDDING Run independent nested CV on selected count trials.
-%   CV = OBJ.VALIDATEEMBEDDING(METHODS, DIMENSIONS, CVOPTIONS) explicitly
-%   fits fold models and stores their original results separately from the
-%   descriptive model. CVOPTIONS is passed to embedding.cvOptions.
-%   A split policy must be stated; unspecified overlap provenance is flagged.
+function cv = validateEmbedding(obj, methodNames, dimensions, varargin)
+% validateEmbedding Validate one selected area through the shared worker engine.
+%   cv = ne.validateEmbedding(methodNames, dimensions, cvOptions) retains the
+%   scalar compatibility API and appends CV history without replacing Model.
+%   Use validateNE for an array, explicit sampling, checkpoints or scheduling.
+%   This facade delegates to execution.analyzeSessionArea/countModels; it does
+%   not implement CV. All trials and the full unmasked time window are required.
     assert(isscalar(obj) && sum(ismember(obj.UArea, obj.aMask_)) == 1, ...
         'NeuralEmbedding:Area', 'Select exactly one area.');
-    assert(numel(varargin) == 1 && isstruct(varargin{1}), ...
+    assert(isscalar(varargin) && isstruct(varargin{1}), ...
         'NeuralEmbedding:CVOptions', 'Pass one explicit embedding.cvOptions struct.');
     options = varargin{1};
     assert(isfield(options, 'foldMode') || isfield(options, 'splitRegistry') || ...
@@ -18,30 +19,45 @@ function cv = validateEmbedding(obj, methods, dimensions, varargin)
         'NeuralEmbedding:TrialSelection', ...
         'Validation requires all trials and an unmasked binned time window.');
     area = obj.UArea(ismember(obj.UArea, obj.aMask_));
-    selected = obj.Area == area;
-    if area == "AllNeurons"
-        selected(:) = true;
-    end
-    options.fitOptions.binWidthMs = obj.BinWidth;
-    options.fitOptions.transform = 'none';
+    p = options.fitOptions;
+    p.binWidthMs = obj.BinWidth;
+    p.transform = 'none';
     if obj.useSqrt
-        options.fitOptions.transform = 'sqrt';
+        p.transform = 'sqrt';
     end
-    options.fitOptions.standardize = obj.zscore;
-    options.fitOptions.minRateHz = obj.FRateLim;
-    options.fitOptions.minActiveTrialFraction = obj.acceptanceRatio;
-    options.fitOptions.unitIds = obj.UnitIds(selected);
-    if isempty(options.groupIds) && isempty(options.splitRegistry)
-        options.groupIds = obj.GroupIds;
+    p.standardize = obj.zscore;
+    p.minRateHz = obj.FRateLim;
+    p.minActiveTrialFraction = obj.acceptanceRatio;
+    % The worker binds the actual area-specific unit order.
+    p.unitIds = [];
+    cfg = execution.config(struct('binWidthMs', obj.BinWidth, ...
+        'methods', upper(string(methodNames)), 'dimensions', dimensions, ...
+        'foldMode', options.foldMode, 'seed', options.seed, ...
+        'outerFolds', options.outerFolds, 'innerFolds', options.innerFolds, ...
+        'fitOptions', p, 'fitFinal', false, 'diagnostics', false));
+    cfg.useParallel = options.useParallel;
+    if isfield(options, 'performance')
+        cfg.performance = options.performance;
     end
-    counts = cellfun(@(x)x(selected, :), obj.P_, 'UniformOutput', false);
-    cv = embedding.crossValidate(counts, methods, dimensions, options);
-    if ~isfield(cv, 'provenanceStatus')
-        cv.provenanceStatus = "unverifiedAcquisitionGroups";
-        if isempty(options.splitRegistry)
-            warning('NeuralEmbedding:Provenance', ...
-                'No audited split registry: acquisition overlap is not verified.');
+    session = extract.fromNE(obj, struct('binWidthMs', obj.BinWidth));
+    if ~isempty(options.groupIds)
+        session.groupIds = options.groupIds;
+    end
+    session.cv = struct('splitRegistry', options.splitRegistry, ...
+        'trialKeys', options.trialKeys, 'outerFoldId', options.outerFoldId);
+    session.provenanceStatus = "unverifiedAcquisitionGroups";
+    [record, info] = execution.analyzeSessionArea(session, area, cfg, ...
+        struct('SessionIndex', 1, 'BaseSeed', options.seed));
+    if ~isempty(record.error)
+        if isempty(info.identifier)
+            info.identifier = 'NeuralEmbedding:Validation';
         end
+        error(info.identifier, '%s', record.error);
+    end
+    cv = record.validation;
+    if isempty(options.splitRegistry)
+        warning('NeuralEmbedding:Provenance', ...
+            'No audited split registry: acquisition overlap is not verified.');
     end
     obj.attachValidation(cv, area, 'Scope', "withinSession");
 end

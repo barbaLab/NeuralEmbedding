@@ -6,6 +6,7 @@ function entry = attachValidation(obj, cv, area, varargin)
     p = inputParser;
     p.addParameter('Scope', "withinSession");
     p.addParameter('SourceID', "unknown");
+    p.addParameter('CheckOnly', false, @(x)islogical(x) && isscalar(x));
     p.parse(varargin{:});
     assert(isscalar(obj), 'NeuralEmbedding:Population', 'Store one session at a time.');
     area = string(area);
@@ -20,6 +21,19 @@ function entry = attachValidation(obj, cv, area, varargin)
         'NeuralEmbedding:TrialIdentity', 'Outer split length differs from the object trial count.');
     assert(numel(cv.folds) == height(cv.summary), ...
         'NeuralEmbedding:ValidationSchema', 'Fold details and summary rows disagree.');
+    if isfield(cv, 'trialIds')
+        assert(isequal(string(cv.trialIds(:)), obj.TrialIds(:)), ...
+            'NeuralEmbedding:TrialIdentity', 'Validation trial identities or order differ.');
+    end
+    if isfield(cv, 'population')
+        source = extract.fromNE(obj, struct('binWidthMs', obj.BinWidth));
+        actual = extract.signature(source, cv.population.area);
+        sameArea = string(cv.population.area) == area || ...
+            (area == "AllNeurons" && any(strcmpi(cv.population.area, ["All", "AllNeurons"])));
+        assert(sameArea && extract.same(actual, cv.population), ...
+            'NeuralEmbedding:Population', ...
+            'Validation counts, times, identities or population differ; reconstruct its selected source session.');
+    end
     if isfield(cv, 'options') && isfield(cv.options, 'fitOptions')
         opts = cv.options.fitOptions;
         assert(abs(opts.binWidthMs-obj.BinWidth) < 1e-8, ...
@@ -33,8 +47,16 @@ function entry = attachValidation(obj, cv, area, varargin)
                 'NeuralEmbedding:UnitOrder', 'Validation unit order does not match.');
         end
         if isfield(cv.options, 'groupIds') && ~isempty(cv.options.groupIds)
-            assert(isequal(string(cv.options.groupIds(:)), obj.GroupIds(:)), ...
-                'NeuralEmbedding:GroupIdentity', 'CV dependence groups differ.');
+            if isfield(cv.options, 'splitRegistry') && ~isempty(cv.options.splitRegistry) && ...
+                    isfield(cv, 'population')
+                [registered, ~] = embedding.registryFolds( ...
+                    cv.options.splitRegistry, cv.options.trialKeys);
+                assert(isequal(registered(:), cv.outerFoldId(:)), ...
+                    'NeuralEmbedding:GroupIdentity', 'CV folds differ from the attached registry.');
+            else
+                assert(isequal(string(cv.options.groupIds(:)), obj.GroupIds(:)), ...
+                    'NeuralEmbedding:GroupIdentity', 'CV dependence groups differ.');
+            end
         end
     end
     status = "current";
@@ -51,6 +73,24 @@ function entry = attachValidation(obj, cv, area, varargin)
         'validation', cv, 'attachedUTC', string(datetime('now', 'TimeZone', 'UTC')));
     if area == "AllNeurons"
         entry.unitIds = obj.UnitIds(:);
+    end
+    if isfield(cv, 'population')
+        entry.population = cv.population;
+    end
+    if isfield(cv, 'options') && isfield(cv.options, 'groupIds')
+        entry.analysisGroupIds = cv.options.groupIds;
+    end
+    if p.Results.CheckOnly
+        return;
+    end
+    for ii = 1:numel(obj.ValidationHistory_)
+        previous = obj.ValidationHistory_{ii};
+        if previous.status == "current" && previous.area == area && ...
+                previous.sourceID == entry.sourceID && ...
+                isequaln(previous.validation, cv)
+            entry = previous;
+            return;
+        end
     end
     obj.ValidationHistory_{end+1} = entry;
 end

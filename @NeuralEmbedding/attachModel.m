@@ -70,6 +70,14 @@ function provenance = attachModel(obj, area, model, varargin)
             'NeuralEmbedding:TrialIdentity', ...
             'The model training trials differ from this full-data population.');
     end
+    if isfield(model, 'population')
+        source = extract.fromNE(obj, struct('binWidthMs', obj.BinWidth));
+        actual = extract.signature(source, model.population.area);
+        sameArea = string(model.population.area) == area || ...
+            (area == "AllNeurons" && any(strcmpi(model.population.area, ["All", "AllNeurons"])));
+        assert(sameArea && extract.same(actual, model.population), ...
+            'NeuralEmbedding:Population', 'Model source counts, times or ordered identities differ.');
+    end
 
     % Inference is performed on the untouched binned count data. No model
     % fitting, reseeding, implicit unit reordering or cache mutation occurs.
@@ -90,6 +98,9 @@ function provenance = attachModel(obj, area, model, varargin)
         'attachedUTC', string(datetime('now', 'TimeZone', 'UTC')));
     if isfield(model, 'fitTimeUTC')
         provenance.fitTimeUTC = string(model.fitTimeUTC);
+    end
+    if isfield(model, 'population')
+        provenance.sourceHash = model.population.countsHash;
     end
 
     obj.invalidateDerivedState(area, "descriptive model replaced");
