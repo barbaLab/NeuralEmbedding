@@ -44,13 +44,31 @@ function figures = plotEmbeddingValidation(report, varargin)
                 g.geom_line();
             end
             g.geom_point();
+            if panel == "performance" && ~isUnavailable
+                % gramm does not extend the axis to a reference line, so include zero.
+                yLimits = [min([y(:); 0]), max([y(:); 0])];
+                yPad = 0.05*max(diff(yLimits), 0.1);
+                g.axe_property('YLim', yLimits + [-yPad, yPad]);
+            end
             g.set_names('x', char(xLabel), 'y', char(yLabel), 'color', 'Grouping/status');
-            heading = panel + " - descriptive neural-prediction validation";
+            heading = panel + ": descriptive validation";
             if isUnavailable
-                heading = panel + " - data unavailable (no effect estimated)";
+                heading = panel + ": data unavailable";
+            end
+            % gramm omits the legend for a single level, so name it in the title.
+            levels = unique(string(color));
+            if isscalar(levels)
+                heading = heading + " [" + levels + "]";
             end
             g.set_title(char(heading));
             g.draw();
+            if panel == "performance" && ~isUnavailable
+                % Zero is the training-baseline prediction; negative scores stay visible.
+                % geom_hline draws nothing on this categorical axis, so use yline.
+                for axisHandle = g.facet_axes_handles(:)'
+                    yline(axisHandle, 0, 'k--');
+                end
+            end
             % No fold-level error bars: folds share training data and animals.
         catch ex
             if isgraphics(fig)
@@ -76,9 +94,9 @@ function [source, x, y, color, xName, yName, note, lines] = prepare(panel, r)
     switch panel
         case {"performance", "mse"}
             xName = "Area / method / session";
-            yName = "Held-out R2 (baseline-relative transformed counts)";
+            yName = "Held-out R2 relative to training baselines";
             if panel == "mse"
-                yName = "Held-out MSE (transformed counts)^2";
+                yName = "Held-out MSE (score space in metadata)";
             end
             if isempty(f)
                 return;

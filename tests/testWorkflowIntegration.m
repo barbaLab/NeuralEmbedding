@@ -170,7 +170,7 @@ function testFilteredTrajectoriesAndVariableGrid(t)
     t.verifyEqual(numel(ne.E), 6);
     % A complete fitted object remains accessible after changing display
     % condition; the event Trial index stays an original-object index.
-    t.verifyEqual(ne.Model{1}.method, "PCA");
+    t.verifyEqual(string(ne.Model{1}.method), "PCA");
     evt = struct('Ts', 0.2, 'Name', "grasp", 'Trial', selected(end));
     ne.addEvents(evt);
     t.verifyEqual(ne.Events(end).Trial, selected(end));
