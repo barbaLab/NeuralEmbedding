@@ -1,109 +1,148 @@
-# Fitted objects, independent validation and gramm reports
+# Session arrays, frozen models and gramm reports
 
-**Implementation state:** Source patch supplied 2026-10-29; MATLAB execution
-remains to be verified on the target installation.
+**Current API:** implemented candidate; [MATLAB verification remains pending](../validation/ne-pipeline-2026-11-05/README.md).
+The earlier [29 October verification](../validation/workflow-2026-10-29/README.md)
+covers the earlier attachment/report patch only.
 
-## Setup and prerequisite
+Run `setupNeuralEmbedding`. Install `gramm` separately to draw figures; count
+fitting and report tables do not require it. Source help owns defaults; see the
+[pipeline contract](../reference/ne-pipeline.md) for identities, splits and backends.
 
-From MATLAB, run `setupNeuralEmbedding`. The core reporting tables require no
-extra plotting package. To draw validation figures, install `gramm` separately
-on your MATLAB path. This patch does **not** redistribute or install gramm.
-
-Follow `../project/MATLAB_STYLE_SPEC.md` for code and comments, and
-`../project/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md` for reproducibility.
-
-## 1. Interactive object from a saved full-data fit
+## Validate one session or an array
 
 ```matlab
-% The session must contain original counts, time, area and all stable IDs.
-% A run.results record alone does not reconstruct the source counts.
-fitRecord = record.models.GPFA;
-ne = NeuralEmbedding.fromSessionFit(session, fitRecord, ...
-    'Area', "RFA", 'Method', "GPFA", 'SourceID', "R03-run-001");
+% NE contains one NeuralEmbedding handle per session, in any array shape.
+cfg = execution.config(struct( ...
+    'methods', ["PCA", "FA", "GPFA"], ...
+    'dimensions', [1 2 3 4 6 8], ...
+    'foldMode', 'random', ...
+    'binWidthMs', 20));
 
-ne.attachValidation(record.validation, "RFA", 'Scope', "withinSession");
-ne.NumPC = min(3, fitRecord.model.options.dimension);
+% Set these explicitly when required by the scientific question.
+cfg.matchUnits = false;
+cfg.matchTrialCounts = false;
+cfg.execution.ExecutionMode = 'cohort';
+cfg.execution.MaxWorkers = 4;
+cfg.execution.MaxInFlight = 4;
 
-save('session_interactive.mat', 'ne', '-v7.3');
+% Use a new directory outside the source checkout.
+outDir = fullfile(tempdir, 'ne_validation_001');
+run = validateNE(NE, cfg, outDir);
 ```
 
-The factory performs **frozen inference but no fitting**. `attachModel` rejects
-nonconverged models, wrong input-unit order, incompatible bin width, wrong
-training-trial IDs when recorded and fold-role models. It does not prove data
-checksum identity: use an independently verified source manifest.
+Use `ExecutionMode='serial'` without Parallel Computing Toolbox. The wrapper
+extracts raw counts and applies configuration, leaving existing objects, fits and
+display masks untouched. With no `areas`, it discovers stored area labels. It
+does not infer lesion phase or longitudinal unit tracking. A scalar uses the same
+entry point.
 
-`ne.plot3` and `ne.animate3` require at least three displayed dimensions.
-Do not call them with a lower-rank model; use other plots for those models.
+A random/blocked designation alone does not establish acquisition independence.
+Use a keyed audited split registry when available, and `provenancePolicy='verified'`
+when that gate is required. The default records unverified inputs as provisional.
 
-## 2. Fit descriptively and validate independently
+To reuse completed matching jobs:
 
 ```matlab
-ne = NeuralEmbedding(session, 'fitOptions', struct( ...
-    'dimension', 3, 'binWidthMs', 20));
-ne.aMask = "RFA";
-ne.findEmbedding('PCA');        % Descriptive fit.
-
-cvOptions = struct('foldMode', 'random', ...
-    'outerFolds', 3, 'innerFolds', 2, 'seed', 20261029);
-cv = ne.validateEmbedding(["PCA", "FA", "GPFA"], 1:8, cvOptions);
+cfg.execution.Resume = true;
+run = validateNE(NE, cfg, outDir);
 ```
 
-`validateEmbedding` **does perform fitting** inside nested CV; it does not
-replace `ne.Model`. A blocked/random split designation is not evidence that
-original acquisition overlap or trial provenance is valid. Use an audited
-split registry when available. With raw data that were already binned, keep
-`binWidthMs` consistent with the actual observed sample width.
+Changed data, code, backend dependencies, selections or scientific options require
+a new directory. Execution-only options do not change scientific job identity.
 
-Read the original result via `ne.ValidationResults` or
-`ne.validationFor("RFA", 'Method', "PCA")`. Never call
-`ne.findEmbedding` solely to create a validation report.
-
-## 3. Report without refitting
+## Inspect and plot frozen results
 
 ```matlab
-report = reporting.summarizeEmbeddingValidation(ne);
+report = reporting.summarize(run);
 disp(report.sessionSummaries);
-disp(report.innerCandidates);  % Contains failed candidate ranks.
+disp(report.innerCandidates); % Failed and unavailable candidates are retained.
 
-figures = reporting.plotEmbeddingValidation(report, ...
+figures = reporting.plot(report, ...
     'Panels', ["performance", "pairedSessions", "selectedRank", ...
                "rankCoverage", "fitHealth", "sampling", "provenance"]);
 
-manifest = reporting.exportEmbeddingValidation(report, figures, ...
-    fullfile(pwd, 'new_validation_report_001'), ...
+manifest = reporting.export(report, figures, fullfile(outDir, 'report'), ...
     'Formats', ["pdf", "png", "svg"]);
+disp(manifest.warnings);
 ```
 
-`exportEmbeddingValidation` refuses nonempty target directories. Each figure
-has an accompanying source CSV. Export failures are returned in
-`manifest.warnings`; inspect them rather than assuming every graphic saved.
-The report writes `outerFolds.csv`, `innerCandidates.csv`, `finalFits.csv`,
-`sessionSummaries.csv`, `groupSummaries.csv` and `integrity.csv` **when
-available**, plus `report.mat` and metadata/manifest JSON.
+The longer `summarizeEmbeddingValidation`, `plotEmbeddingValidation` and
+`exportEmbeddingValidation` names remain supported. Neither form fits a model.
+Reports retain backend score-space definitions and figure source CSVs. Inspect
+export warnings; unsupported/failed work is never converted to a score of zero.
 
-A complete R03 run can be reported independently:
+## Attach compatible validation explicitly
 
 ```matlab
-report = reporting.summarizeEmbeddingValidation(run);
+[NE, attached] = attachRun(NE, run);
+disp(attached);
+save(fullfile(outDir, 'sessions_with_validation.mat'), 'NE', '-v7.3');
 ```
 
-This consumes `run.results` for nested-fold details and compares available
-`run.validation` flat scores to the reconstructed records. It cannot recreate
-inner errors from only a flat CSV.
+This appends validation history after checking all available records. It preserves
+the descriptive models and masks. The object's full binned population must match
+the count/time hashes, ordered IDs and bin width of the run. A current display
+mask does not alter that source-population check.
 
-## Interpretation boundaries
+CV retains its own training-only preprocessing and outer fits. Attaching it does
+not mean the object's separate descriptive model generated the held-out scores.
 
-- `r2Constant` and `r2Event` are separate baseline-relative held-out
-  neural-prediction scores in transformed-count space. Negative values are
-  valid observations. Failed fits must not be converted to zeros.
-- An inner-candidate loss is **tuning evidence**, not outer held-out evidence.
-- Frequency of selected latent dimension is not intrinsic dimensionality if
-  high-rank fits have missing or failed coverage.
-- Sessions, folds, trials and units are not independent animals. Paired-phase
-  figures are descriptive only; no fold-based group CIs or tests are generated.
-- For R03, no attempt can be made to generalize grasp-aligned reach trials to
-  no-attempt trials without additional data.
-- Runtime failures and unfinished tasks remain reported as failures; do not
-  treat an empty graph as an effect of zero.
+## Restore the exact selected descriptive fit
 
-See `../methods/validation-reports.md`, `../methods/held-out-validation.md`.
+A cropped, matched or sampled run can legitimately differ from the original
+objects. Use its saved analysis population instead of attaching it to full data:
+
+```matlab
+inputs = load(fullfile(outDir, 'inputs.mat'), 'sessions');
+sessionIndex = 1;
+areaIndex = 1;
+rec = run.results{sessionIndex, areaIndex};
+fitRecord = rec.models.GPFA;
+
+ne = NeuralEmbedding.fromSessionFit(inputs.sessions(sessionIndex), fitRecord, ...
+    'Area', string(rec.area), 'SourceID', string(run.execution.manifest.runId));
+ne.attachValidation(rec.validation, string(rec.area), ...
+    'SourceID', string(run.execution.manifest.runId));
+
+ne.NumPC = min(3, fitRecord.model.options.dimension);
+if ne.NumPC >= 3
+    ne.plot3(20);
+end
+save(fullfile(outDir, 'selected_session.mat'), 'ne', '-v7.3');
+```
+
+For an all-unit job named `All`, use the object's `AllNeurons` area label in
+attachment/reconstruction. The factory performs frozen inference without fitting.
+New pipeline models additionally verify source count/time identity. Old models
+without these fingerprints retain their original, weaker import checks.
+
+## Scalar compatibility API
+
+```matlab
+ne.aMask = "RFA";
+cv = ne.validateEmbedding("PCA", [1 2 3], ...
+    struct('foldMode', 'random', 'outerFolds', 3, 'innerFolds', 2, 'seed', 17));
+```
+
+The existing method still appends history and preserves its explicit seed. It
+delegates to the shared area backend, requires all trials/full time coverage and
+does not replace `Model`. Use `validateNE` for array inputs and explicit sampling,
+distributed jobs or resumable runs.
+
+## Scientific interpretation
+
+Outer folds estimate within-session neural prediction. Inner losses tune rank.
+Selected rank is conditional on candidate coverage and convergence, rather than
+a direct intrinsic-dimensionality estimate. R² values are relative to the declared
+training baselines; negative values remain visible. For countModels they are in
+transformed-count space. MSE need not be comparable across differently scaled
+populations.
+
+Folds, units and trials are not independent animals. The reporting layer computes
+no biological confidence intervals or significance tests. R03 animal-level
+relationships and information beyond anatomy/local activity remain downstream
+questions. A successful run or plot does not validate a dynamics interpretation.
+
+See [the complete synthetic example](../../examples/ne_array_workflow.m),
+[report method](../methods/validation-reports.md) and
+[ADR-0004](../decisions/ADR-0004-session-array-validation.md).

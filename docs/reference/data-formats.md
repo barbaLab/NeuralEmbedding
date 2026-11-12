@@ -19,6 +19,13 @@ Sources: [reader options](../../+datareader/options.m), [reader](../../+dataread
 
 ## Coordinates and missingness
 
+The [session-array contract](ne-pipeline.md) adds normalized session values and
+count/time `population` signatures to cohort records. Raw source labels remain
+distinct from a split registry's analysis groups. Full nested CV, declared score
+space and optional descriptive final models are preserved; a flat validation CSV
+does not replace them. These additions do not change the existing schema-2
+numerical model definition or metric coordinate conventions.
+
 For FA/GPFA the saved transform satisfies `C*x = Corth*xOrth`. Orthogonal observation coordinates retain scale through the transformed state; arbitrary latent rescaling/standardization changes many geometry estimands. Functional inference and the metric adapter transpose explicitly. Never infer orientation from a dimension's size.
 
 Metric validity masks preserve missing rows. Common-grid metrics reject implicit interpolation; physical-time derivatives cannot cross gaps and leave endpoints unavailable. Default `MinCoverage=1` requires complete requested support; a partial diagnostic value is not the primary. Unknown metadata is not evidence of matched units, synchronized recording or independent windows.

@@ -4,6 +4,12 @@
 
 ## Choose an interface
 
+For one recording or a collection, start with the
+[session-array workflow](validation-workflow.md): one object per session,
+`validateNE` for explicit validation, and optional frozen-result attachment.
+The lower-level interfaces below remain available for numerical experiments;
+they use the same headless computation rather than a second implementation.
+
 Use functional `embedding.fit`/`infer` for explicit quantitative records. Use the class for selection, cached area-specific models and visualization. Both use canonical count readers and fit options. The functional fitter does not rebin; a class constructor can sum input samples into a wider integer-multiple bin width.
 
 For a runnable starting point, continue from the tutorial's `result`:

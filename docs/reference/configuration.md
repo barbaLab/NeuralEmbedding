@@ -13,6 +13,7 @@
 | Diagnostics | [diagnostics.options](../../+diagnostics/options.m) | Covariance target, surrogate model and count, seed and parallel flag |
 | Numerical backend | [performance.backends](../../+performance/backends.m) | Reference default; explicit optimized prediction, bulk density, prepared folds, Cholesky, qualified MEX |
 | Execution | [execution.options](../../+execution/options.m) | Serial default; cohort or inner parallelism; worker/in-flight/RAM limits, resume/error policy |
+| Session validation | [execution.config](../../+execution/config.m) | Explicit fold policy, raw extraction, selection, named backend and provenance gate; [contract](ne-pipeline.md) |
 | Study choices | [Customization policy](../../CUSTOMIZATION.md), [generic template](../../templates/custom/analysisConfig.m) | Private paths, cohorts, endpoints and dataset adapters; not portable core defaults |
 
 Retrieve complete current values from these factories instead of copying static parameter tables into notebooks. Unknown fields generally fail explicitly. `cvPrediction` has its own metric defaults (3 outer folds), distinct from functional CV. A default is a development choice, not scientific endorsement for a dataset.

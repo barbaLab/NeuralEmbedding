@@ -4,6 +4,13 @@
 
 The supported runtime is MATLAB package functions plus a mutable `NeuralEmbedding` handle wrapper. The functional model records are the quantitative fitting/inference boundary. There is no package-manager build step for the MATLAB implementation. Study-specific adapters live in ignored `custom/`; the reusable core does not require them.
 
+The collection API is now a session object array passed to `validateNE`.
+`extract.fromNE` extracts raw value data; the existing scheduler calls a named
+projection backend. The diagram below covers computational responsibilities;
+the [session-array diagram](session-arrays.md) records the current coordinator,
+worker, checkpoint and optional-attachment boundaries. [ADR-0004](../decisions/ADR-0004-session-array-validation.md)
+supersedes the earlier recommendation for separate public workflows.
+
 ```mermaid
 flowchart TD
     R[Researcher and study configuration] --> D[Count trials and explicit identities]

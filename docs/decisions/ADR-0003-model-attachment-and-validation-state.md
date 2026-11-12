@@ -1,6 +1,11 @@
 # ADR-0003: Frozen model attachment, CV history and gramm reporting
 
-**Status:** Implemented in the supplied working patch; runtime verification pending.
+**Orchestration update, 2026-11-05:** [ADR-0004](ADR-0004-session-array-validation.md)
+promotes session arrays and the generic wrapper. This record remains authoritative
+for the original model/history boundary. Its earlier MATLAB results do not cover
+the newer pipeline implementation.
+
+**Status:** Implemented under the maintainer's workflow-patch request; synthetic software checks pass in MATLAB R2024b ([verification record](../validation/workflow-2026-10-29/README.md)). Scientific validation, GPFA parity on real data and cross-release restore remain open.
 **Date:** 2026-10-29
 **Related specification:** `../project/NEURAL_EMBEDDING_WORKFLOW_INTEGRATION.md`
 
@@ -43,6 +48,19 @@ filtered. The updated implementation preserves these indices and rejects
 out-of-range/noninteger values. Historical calls that deliberately relied on
 implicit acquisition-ID renumbering must construct an explicit trial mapping
 before `addEvents`; this is a deliberate compatibility correction.
+
+## Legacy plot corrections
+
+- `plot3` maps the closest-trajectory ranking back to original trial indices
+  before looking up events. The ranking is now the summed squared distance of
+  the first three dimensions to the median trajectory (previously a maximum of
+  signed sums), and is used only when all selected trials share one physical
+  time grid; otherwise the first selected trials are drawn in order, without
+  interpolation or truncation.
+- `plot3` and `animate3` raise `NeuralEmbedding:PlotRank` when fewer than three
+  dimensions were fitted. `peth` raises `NeuralEmbedding:TrialGrid` for
+  unequal-length windows; it previously warned and returned.
+- `plotEventDensity` on an object array requests one output per element.
 
 ## Deliberate limits
 

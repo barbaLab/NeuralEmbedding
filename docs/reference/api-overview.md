@@ -10,6 +10,9 @@ Source help is the authoritative signature/default reference. Use MATLAB `help e
 |---|---|---|
 | Setup | [setupNeuralEmbedding](../../setupNeuralEmbedding.m) | Paths struct; optional ignored custom directory; no downloads or permanent path write |
 | Read counts | [datareader.read](../../+datareader/read.m), [trials](../../+datareader/trials.m) | Canonical metadata record or trial cells; units × bins |
+| Extract session objects | [extract.fromNE](../../+extract/fromNE.m) | Raw counts, time and identities; explicit bin/window selection; no handle mutation |
+| Validate a session collection | [validateNE](../../validateNE.m), [execution.config](../../+execution/config.m) | Scalar/array input; value-only workers, explicit selection, complete records and resume |
+| Attach cohort validation | [attachRun](../../attachRun.m) | Explicit collection preflight, source count/time identity and CV history only |
 | Bin spikes | [embedding.binSpikes](../../+embedding/binSpikes.m) | Count cells and time; physical seconds plus bin width in milliseconds |
 | Fit | [embedding.fit](../../+embedding/fit.m), thin [PCA](../../+embedding/PCA.m)/[FA](../../+embedding/FA.m)/[GPFA](../../+embedding/GPFA.m) wrappers | Complete schema-2 model; optional inference on training data |
 | Infer | [infer](../../+embedding/infer.m), [inferCausal](../../+embedding/inferCausal.m) | Latent and prediction records; full-trial or prefix boundary |
@@ -19,6 +22,7 @@ Source help is the authoritative signature/default reference. Use MATLAB `help e
 | Attach a frozen fit | [attachModel](../../@NeuralEmbedding/attachModel.m), [fromSessionFit](../../@NeuralEmbedding/fromSessionFit.m) | Original count session + full schema-2 model; no refitting; source checksums not inferred |
 | Validate within an object | [validateEmbedding](../../@NeuralEmbedding/validateEmbedding.m), [attachValidation](../../@NeuralEmbedding/attachValidation.m), [validationFor](../../@NeuralEmbedding/validationFor.m) | Independent explicit nested CV / historical raw CV record |
 | Report validation | [summarizeEmbeddingValidation](../../+reporting/summarizeEmbeddingValidation.m), [plotEmbeddingValidation](../../+reporting/plotEmbeddingValidation.m), [exportEmbeddingValidation](../../+reporting/exportEmbeddingValidation.m) | Frozen tables and gramm figures; optional gramm dependency, no fitting |
+| Concise report API | [summarize](../../+reporting/summarize.m), [plot](../../+reporting/plot.m), [export](../../+reporting/export.m) | Same existing implementation and options; longer names remain supported |
 | Work with an object | [NeuralEmbedding](../../@NeuralEmbedding/NeuralEmbedding.m), [findEmbedding](../../@NeuralEmbedding/findEmbedding.m) | Handle state; selectors, complete area models and cached states |
 | Build metric input | [input](../../+metrics/input.m), [fromEmbedding](../../+metrics/fromEmbedding.m), [metricInput](../../@NeuralEmbedding/metricInput.m) | Time × dimension, identities, coordinates and preprocessing |
 | Evaluate/export | [registry](../../+metrics/registry.m), [evaluate](../../+metrics/evaluate.m), [computeMetrics](../../@NeuralEmbedding/computeMetrics.m), [export](../../+metrics/export.m) | Versioned full result, status, tables and hashes |

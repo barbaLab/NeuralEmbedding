@@ -1,8 +1,16 @@
-# Method: descriptive neural embedding validation reports
+# METHOD-005: descriptive neural embedding validation reports
 
-**Status:** Implemented; MATLAB and gramm runtime checks pending.
+**Status:** Implemented; synthetic software checks pass in MATLAB R2024b with gramm ([verification record](../validation/workflow-2026-10-29/README.md)). Not scientifically validated; no real-data report has been reviewed.
 
 ## Purpose and population
+
+The current concise calls are `reporting.summarize`, `reporting.plot` and
+`reporting.export`; the longer names remain compatible. `validateNE` supplies
+complete cohort records. Reports retain each backend's `scoreSpace` and
+`scoreDefinition` alongside outer rows. The definitions below describe the
+default countModels backend; another projection must declare its scoring target.
+See the [current contract](../reference/ne-pipeline.md) and
+[verification limits](../validation/ne-pipeline-2026-11-05/README.md).
 
 Normalize and display existing `embedding.crossValidate` results without
 recomputing any fitted model, tuning rule or predictive score. The population

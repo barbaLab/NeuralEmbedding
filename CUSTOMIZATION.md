@@ -21,6 +21,15 @@ custom; avoid shadowing library functions with local files.
 
 ## R03 migration
 
+New projects can call `validateNE(NE,execution.config(...),outDir)` directly.
+`extract.fromNE` is the generic object adapter. R03's `r03FromNE` now adds only
+study phase/row checks; the revised builder delegates selection and execution to
+the generic validator. `run.config` is the resolved generic configuration and
+`run.studyConfig` retains R03 settings. Existing R03 entry-point signatures remain.
+Keep result directories outside the source checkout. See the
+[pipeline contract](docs/reference/ne-pipeline.md) for projection backends,
+external dependency hashing and keyed splits.
+
 | Previous location/call | Local replacement |
 |---|---|
 | `embedding.r03Config()` | `custom/r03Config.m`, called as `r03Config()` |

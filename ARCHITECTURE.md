@@ -1,15 +1,25 @@
 # Supported analysis framework
 
-The runtime has four responsibilities. Study-specific paths and cohort choices
+The runtime separates data, computation, state and execution. Study-specific paths and cohort choices
 remain in the ignored `custom/` folder. Historical implementations are archived
 under `deprecated/` and are not added to the MATLAB path by setup.
 
 | Package | Responsibility | Public configuration |
 |---|---|---|
 | `datareader` | Validate counts, trial boundaries, time grids and identity | `datareader.options(overrides)` |
+| `extract` | Read raw count populations from session objects without mutation | `extract.fromNE(NE,options)` |
 | `embedding` | Fit complete PCA/FA/GPFA models, infer with frozen parameters, validate held-out prediction | `embedding.options(overrides)`, `embedding.cvOptions(overrides)` |
 | `diagnostics` | Low-level participation ratio and trial-preserving parallel analysis | `diagnostics.options(name,overrides)` |
 | `metrics` | Versioned scientific estimands, metadata, weighting, resampling and export | Metric-specific options validated by `metrics.evaluate` |
+| `execution` | Explicit selection, pluggable headless backend, existing scheduler and artifacts | `execution.config(overrides)`, `execution.options(overrides)` |
+| `reporting` | Frozen tables, gramm figures and source-data export | `reporting.summarize/plot/export` |
+
+The standard collection is an array of `NeuralEmbedding` handles, one per session.
+`validateNE` extracts value structs and dispatches area jobs without modifying
+those handles. Numerical methods live in the headless backend; optional
+`attachRun` verifies source identity before appending validation. See the
+[current component flow](docs/architecture/session-arrays.md) and
+[ADR-0004](docs/decisions/ADR-0004-session-array-validation.md).
 
 `+diagnostics` is still useful. Parallel analysis compares observed spectra with
 explicit surrogate models; it is not interchangeable with the versioned
@@ -64,8 +74,7 @@ data = datareader.read(counts,struct('fs',50,'unitIds',matchedUnitIds));
 p = embedding.options(struct('dimension',3,'binWidthMs',data.sampleWidthMs));
 p.unitIds = data.unitIds;
 [model,z] = embedding.fit(data.counts,'PCA',p);
-ne = NeuralEmbedding(data,'fitOptions',p);
-ne.findEmbedding('PCA');
+ne = NeuralEmbedding.fromSessionFit(data, struct('model',model), 'Area',"AllNeurons");
 ```
 
 The class constructor's former `pars` argument is replaced by `fitOptions`.

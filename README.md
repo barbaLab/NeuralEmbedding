@@ -2,9 +2,30 @@
 
 Count-based PCA, FA and GPFA fitting, conditional inference and whole-trial nested validation.
 
+One `NeuralEmbedding` object represents one recording session. Validate a scalar
+or a session array through the same headless worker pipeline:
+
+```matlab
+setupNeuralEmbedding;
+cfg = execution.config(struct('methods', "PCA", 'foldMode', 'random'));
+run = validateNE(NE, cfg, fullfile(tempdir, 'ne_validation_001'));
+report = reporting.summarize(run);
+figures = reporting.plot(report); % Requires gramm.
+```
+
+`extract.fromNE` reads raw counts and explicit metadata; existing fits and display
+masks do not choose the validation population. `attachRun(NE,run)` is an explicit
+optional step. Future projections can supply a named backend without changing the
+coordinator/scheduler. See the [session-array workflow](docs/how-to/validation-workflow.md),
+[API contract](docs/reference/ne-pipeline.md) and
+[current verification limits](docs/validation/ne-pipeline-2026-11-05/README.md).
+
 See [VALIDATION.md](VALIDATION.md) for installation, the revised analysis contract, tests, interpretation and the R03 entry point.
 
-Run `setupNeuralEmbedding` to add the library and the optional ignored `custom/` folder. Local R03 validation starts with `custom/buildNEobject_R03LesionStudy_revised.m`. Legacy embeddings must be refitted. See [CUSTOMIZATION.md](CUSTOMIZATION.md) for configuration and adapter ownership.
+Run `setupNeuralEmbedding` to add the library and the optional ignored `custom/`
+folder. R03 adapters retain their existing entry points and delegate to
+`validateNE`. Legacy fits unsupported by the current model contract require an
+explicit refit. See [CUSTOMIZATION.md](CUSTOMIZATION.md) for adapter ownership.
 
 A saved full-data fit can be restored into an interactive object without refitting, and stored nested-CV records can be reported with [gramm](https://github.com/piermorel/gramm) (installed separately, figures only). See [docs/how-to/validation-workflow.md](docs/how-to/validation-workflow.md) and `examples/validation_report_workflow.m`.
 # Versioned dynamics metrics

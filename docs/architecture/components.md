@@ -28,8 +28,21 @@ Status below describes code inspection; consult [verification evidence](../proje
 
 ## Extending the implementation
 
+The current coordinator/worker boundary is described in
+[session arrays](session-arrays.md). `validateNE` uses `extract.fromNE`,
+`execution.selectSessions`, `splitSessions`, `planJobs` and `runJobs`.
+`analyzeSessionArea` invokes `cfg.engine`; `execution.countModels` owns the default
+PCA/FA/GPFA workflow. `attachRun` and concise `reporting.summarize/plot/export`
+provide optional state attachment and the existing frozen report implementation.
+These new interfaces await [MATLAB verification](../validation/ne-pipeline-2026-11-05/README.md).
+
 For a new metric, add a concrete method contract, registry entry/options, compute function and typed validity behavior. Reuse canonical input/result/export helpers; supply analytic and negative controls appropriate to its intended quantity. An adapter must declare capabilities honestly; PCA loadings cannot supply FA private noise covariance. Start at [registry](../../+metrics/registry.m), [result](../../+metrics/+internal/result.m) and [finish](../../+metrics/+internal/finish.m).
 
-A new embedding method requires changes at the explicit method dispatch boundaries, a complete frozen model/inference contract, preprocessing/coordinate specifications, masked prediction/scoring if claimed, and leakage/convergence tests. A new name in `fit` alone is insufficient. A new preprocessing choice must be learned on training partitions and represented in cache/config identity.
+A new projection can supply a backend through the [pipeline contract](../reference/ne-pipeline.md)
+without changing generic extraction or scheduling. It still needs a complete
+frozen model/inference contract, preprocessing/coordinate specifications, masked
+prediction/scoring if claimed, and leakage/convergence tests. Interactive import
+and metrics require their own compatible adapters. A new name or callback alone
+does not establish a supported scientific method.
 
 Study-specific readers and cohort decisions belong to `custom/` or an independently maintained study repository. Add dataset provenance adapters without inventing identities or automatic scientific inclusion rules. See [maintenance guide](../project/documentation-maintenance.md).

@@ -1,0 +1,688 @@
+{
+  "scope": "source-only; no MATLAB, Code Analyzer or graphics execution",
+  "changed_matlab_files": [
+    "+execution/+internal/areaSession.m",
+    "+execution/+internal/assertValues.m",
+    "+execution/analyzeSessionArea.m",
+    "+execution/assembleRun.m",
+    "+execution/config.m",
+    "+execution/countModels.m",
+    "+execution/planJobs.m",
+    "+execution/runOne.m",
+    "+execution/selectSessions.m",
+    "+execution/source.m",
+    "+execution/splitSessions.m",
+    "+extract/fromNE.m",
+    "+extract/same.m",
+    "+extract/signature.m",
+    "+reporting/export.m",
+    "+reporting/plot.m",
+    "+reporting/plotEmbeddingValidation.m",
+    "+reporting/summarize.m",
+    "+reporting/summarizeEmbeddingValidation.m",
+    "@NeuralEmbedding/attachModel.m",
+    "@NeuralEmbedding/attachValidation.m",
+    "@NeuralEmbedding/validateEmbedding.m",
+    "attachRun.m",
+    "custom/buildNEobject_R03LesionStudy_revised.m",
+    "custom/r03Config.m",
+    "custom/r03FromNE.m",
+    "custom/run_R03_embedding_validation.m",
+    "docs/validation/ne-pipeline-2026-11-05/run_ne_checks.m",
+    "examples/ne_array_workflow.m",
+    "tests/fixtures/neTestEngine.m",
+    "tests/testNEPipeline.m",
+    "validateNE.m"
+  ],
+  "deleted_original_files": [],
+  "lexical_structure_issues": {},
+  "declaration_name_issues": [],
+  "new_broken_links": {},
+  "preexisting_broken_links": {},
+  "numerical_source_preservation": [
+    {
+      "path": "+embedding/predictiveLogDensity.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/fit.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/PCA.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/outcomeFolds.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/folds.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/sequence.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/predictionScore.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/predictHeldout.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/GPFA.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/conditionalCompositeDensity.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/inferCausal.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/FA.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/transform.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/cvOptions.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/crossValidate.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/selectDimension.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/binSpikes.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/splitRegistry.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/options.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/sourceManifest.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/epochDiagnostics.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/infer.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/outcomeAudit.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/registryFolds.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/scoreHeldoutFA.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/preparationParameters.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/foldPreparations.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/logLikelihood.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/predictHeldoutGPFA.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/fitPrepared.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/posteriorInverse.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+internal/prepareFold.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/segmentByTrial.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/logdet.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/invPerSymm.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/minimize.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/assignopts.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/postprocess.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/fillPerSymm.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/parseFilename.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/smoother.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/orthogonalize.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/cutTrials.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/getTrajNewTrials.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/getSeq.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/learnGPparams.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/gpfaEngine.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/causalInference.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/exactInferenceWithLL.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/cosmoother_gpfa_viaOrth.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/causalInferencePrecomp.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/grad_betgam.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/make_K_big.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/cosmoother_gpfa_viaOrth_fast.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_gpfa/em.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_twostage/cosmoother_pca.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_twostage/cosmoother_fa.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_twostage/fastfa_estep.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_twostage/twoStageEngine.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+core_twostage/fastfa.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.mexmaci64",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.c",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.mexmaci",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.mexa64",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitz.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.mexw32",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.mexglx",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFast.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+invToeplitz/invToeplitzFastZohar.mexw64",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.mexw32",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.mexw64",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.c",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.mexmaci64",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.mexglx",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePrecomp.m",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.mexa64",
+      "unchanged": true
+    },
+    {
+      "path": "+embedding/+GPFA/+util/+precomp/makePautoSumFast.mexmaci",
+      "unchanged": true
+    },
+    {
+      "path": "+diagnostics/ParallelAnalysis.m",
+      "unchanged": true
+    },
+    {
+      "path": "+diagnostics/options.m",
+      "unchanged": true
+    },
+    {
+      "path": "+diagnostics/ParticipationRatio.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/hash.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/eventShift.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/input.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/fromEmbedding.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/evaluate.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/registry.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/modelAdapter.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/sourceRevision.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/matchedSampling.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/taskReliability.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/epochGeometry.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/fromEnsemble.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/ensembleControl.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/epochSummary.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/export.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/shiftTaskEpochs.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/subspaceStability.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/tangling.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/effectiveDimensionality.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/subspaceAlignment.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/taskPhaseDecoding.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/eventConvergence.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/sharedVariance.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/taskReliability.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/localFlowConsistency.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/trajectoryDispersion.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/flowPredictability.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/trajectoryLength.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+compute/cvPrediction.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/supervisedRows.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/scientificModel.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/represent.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/refit.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/exactNeighbors.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/idTable.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/ridgePredict.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/derivative.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/result.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/finish.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/psd.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/trialSummary.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/select.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/taskTemplate.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/grid.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/distances.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/radius.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/validateInput.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/points.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/fail.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/ridgeFit.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/options.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/subset.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/foldPlan.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/checkpointStore.m",
+      "unchanged": true
+    },
+    {
+      "path": "+metrics/+internal/quantile.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/fileHash.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/hash.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/benchmark.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/compareResults.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/failureCount.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/backends.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/estimateMemory.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/predictionOptions.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/options.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/recordStage.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/report.m",
+      "unchanged": true
+    },
+    {
+      "path": "+performance/environment.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/epochMask.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/trialManifest.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/sessionAreas.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/unitManifest.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/legacySession.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/ensembleViews.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/areaView.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/read.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/populationView.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/auditProvenance.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/options.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/mergeOverlapGroups.m",
+      "unchanged": true
+    },
+    {
+      "path": "+datareader/trials.m",
+      "unchanged": true
+    }
+  ],
+  "whitespace_findings": "",
+  "matlab_tests_run": false,
+  "gramm_tests_run": false,
+  "passed": true
+}

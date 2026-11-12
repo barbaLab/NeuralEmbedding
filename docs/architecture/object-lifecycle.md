@@ -14,7 +14,19 @@ The [constructor](../../@NeuralEmbedding/NeuralEmbedding.m) calls `datareader.re
 
 `attachModel` and `NeuralEmbedding.fromSessionFit` adopt a complete schema-2 full-data fit produced elsewhere (for example `record.models.(METHOD).model`) without fitting. They verify method, convergence, unit order, bin width and recorded training trials, then re-run `embedding.infer` on the object's counts and update one area slot only if that succeeds. Each attached slot keeps a provenance record (`ModelProvenance`); an unknown source hash stays `unknown`. [ADR-0003](../decisions/ADR-0003-model-attachment-and-validation-state.md) records the decision.
 
-`validateEmbedding` runs new nested CV through `embedding.crossValidate` and `attachValidation` stores an existing record. Both append to a validation history (`ValidationResults`, `validationFor`); neither changes `Model`. `reporting.*` reads these records and never fits.
+`validateNE` accepts a session object/array and returns a run without changing
+the source handles. `extract.fromNE` reads their raw counts, time and identities;
+workers receive standalone values. `attachRun` explicitly appends compatible CV
+history after collection-wide population checks. The scalar `validateEmbedding`
+facade delegates to the same area backend and retains its existing selected-area
+contract. Neither validation API replaces `Model`. `reporting.*` reads frozen
+records and never fits. See the [current pipeline](session-arrays.md).
+
+New pipeline CV/final-fit records carry count/time population hashes. Attachment
+checks those hashes and ordered identities; an incompatible sampled/cropped run
+requires reconstruction from saved analysis sessions. Earlier models lacking
+fingerprints retain their original import checks. Source group labels and audited
+registry analysis-group labels are preserved separately.
 
 ## Mutation and cache caution
 

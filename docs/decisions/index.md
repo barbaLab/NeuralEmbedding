@@ -4,6 +4,11 @@
 
 Accepted decisions have one authoritative version-controlled home. Obsidian indexes these records and holds exploratory alternatives; it must not maintain a competing accepted copy.
 
+[ADR-0004](ADR-0004-session-array-validation.md) is the current accepted
+session-array/coordinator decision: `extract.fromNE`, `validateNE`, explicit
+`attachRun`, and pluggable headless backends. The implementation is a candidate
+pending the [new MATLAB checks](../validation/ne-pipeline-2026-11-05/README.md).
+
 | Record | Status / authority | Scope |
 |---|---|---|
 | [ADR-0001: documentation ownership](ADR-0001-documentation-ownership.md) | Accepted for this documentation system by the explicit user task, 2026-10-27 | Gradual Level C adoption, repository/Obsidian split and evidence labels |
@@ -16,4 +21,4 @@ Do not retroactively call all existing technical choices “accepted ADRs.” Cr
 
 [ADR-0002: independent fitting, inference and metric epochs](ADR-0002-epoch-models.md) records the 29 October extension and scientific limitations.
 
-[ADR-0003: frozen model attachment and validation reporting](ADR-0003-model-attachment-and-validation-state.md) records the proposed API boundary implemented in the 2026-10-29 patch; runtime verification remains outstanding.
+[ADR-0003: frozen model attachment and validation reporting](ADR-0003-model-attachment-and-validation-state.md) records the API boundary implemented on 2026-10-29. Synthetic software checks pass in MATLAB R2024b ([verification](../validation/workflow-2026-10-29/README.md)); scientific validation on real data is outstanding.

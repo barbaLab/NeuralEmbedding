@@ -1,5 +1,11 @@
 # PCA / FA / GPFA: revised analysis contract
 
+For the current session-array entry point, use
+[validateNE and extract.fromNE](docs/how-to/validation-workflow.md).
+R03 adapters retain their signatures and delegate to that generic coordinator.
+Its [new implementation](docs/project/NE_PIPELINE.md) is awaiting MATLAB runtime
+verification; historical results in this document keep their original scope.
+
 Regenerate old fits and downstream metrics. A saved loading matrix cannot be upgraded into a GPFA model. The new R03 entry point returns explicit model records and validation outputs, rather than legacy `NeuralEmbedding` handles.
 
 The primary R03 analysis fits each animal × session × area independently, with matched units and balanced trial counts. Refitting gives each session an opportunity to learn its own representation. A reproducible deficit after refitting supports reduced neural predictability, subject to controls for rates, noise, task composition, sampling and scale. Dimensionality and trajectory extent do not have an intrinsically healthy direction.
@@ -95,9 +101,19 @@ cfg.useParallel = true;
 run = run_R03_embedding_validation('C:/path/to/new_validation_run',cfg);
 ```
 
-This loads `NE_`, imports **only original counts and metadata**, and assigns stable per-animal row IDs using the data owner's validated matching. The supplied object contains 44 sessions from 11 animals, with 96–172 units per animal and 1-ms samples from −2 to 1.999 s. Counts are cropped and summed into the requested bins; bin centres are derived from the stored sample grid. Models, smoothing settings and masks from the old object are not reused.
+This loads `NE_` and imports original counts and stored identities through
+`extract.fromNE`; missing IDs remain labelled row placeholders. The historical
+pilot object was documented as 44 sessions from 11 animals, with 96–172 units per
+animal and 1-ms samples from −2 to 1.999 s. Counts are cropped and summed into the
+requested bins; times are derived from the stored grid. Old fitted parameters,
+display smoothing and masks are not reused.
 
-The historical object lacks absolute trial times and original acquisition trial IDs. Imported trial IDs record saved row order. The runner saves `inputCaveats` stating that overlapping windows and chronological order are unverified. Trial-wise CV from this import is provisional until that dependence has been checked. To provide known dependence groups, call `sessions=r03FromNE(NE_,cfg)`, set each session's `groupIds` using acquisition metadata, update its `validationCaveat` to describe the check, then pass the sessions to the revised builder. Stored condition labels are preserved verbatim; outcome composition is not balanced automatically.
+The historical object lacks audited acquisition timing/identity. Stored or
+generated labels alone do not establish independent windows or chronology, so
+validation remains provisional. For an audited run, supply keyed `cfg.splits`
+with the appropriate split registries and set `cfg.provenancePolicy='verified'`.
+Changing a caveat string or assigning group labels alone does not pass that gate.
+Stored conditions remain verbatim; outcome composition is not balanced automatically.
 
 For a fresh extraction from the nigeLab tank, the alternative interface is:
 
