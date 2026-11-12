@@ -12,7 +12,7 @@ function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
                 'error', char(integrity.Reason(k)));
         end
         results{job.SessionIndex, job.AreaIndex} = record;
-        if isempty(record.error) && isstruct(record.validation) && isfield(record.validation, 'summary')
+        if isstruct(record.validation) && isfield(record.validation, 'summary')
             t = record.validation.summary;
             t.animal = repmat(string(job.Animal), height(t), 1);
             t.session = repmat(string(job.Session), height(t), 1);
@@ -25,11 +25,12 @@ function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
             execution.writeAtomic(path, struct('record', record), true);
         end
     end
-    run = struct('config', cfg, 'selectionAudit', audit, 'codeManifest', embedding.sourceManifest(), ...
+    run = struct('config', cfg, 'selectionAudit', audit, 'codeManifest', execution.source(cfg), ...
         'results', {results}, 'validation', table(), 'scope', 'Embedding validation only; no animal-level biological inference');
     run.inputCaveats = strings(0, 1);
     if isfield(sessions, 'validationCaveat')
         run.inputCaveats = unique(string({sessions.validationCaveat}))';
+        run.inputCaveats = run.inputCaveats(strlength(run.inputCaveats) > 0);
     end
     if ~isempty(run.inputCaveats)
         warning('embedding:InputCaveat', '%s', strjoin(run.inputCaveats, ' '));

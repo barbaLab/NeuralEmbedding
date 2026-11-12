@@ -1,119 +1,104 @@
 function [record, errorInfo] = analyzeSessionArea(s, area, cfg, jobMeta)
-% ANALYZESESSIONAREA Fit and validate one normalized session-area population.
-%   [record,errorInfo] = execution.analyzeSessionArea(session,area,cfg,jobMeta)
-%   runs whole-trial nested CV, PR, surrogate PA, full-data tuning and final
-%   PCA/FA/GPFA refits with the established R03 formulas and seed attribution.
+% analyzeSessionArea Run a projection backend on one count population.
+%   The scheduler sends value-type session data only. cfg.engine names a
+%   callback(counts, cfg, context) returning validation and models. The
+%   default execution.countModels preserves the established PCA/FA/GPFA
+%   numerical engines; future projections supply another callback.
 %
-%   JOBMETA.SessionIndex retains cfg.seed + j from the original coordinator.
-%   The execution caller decides cfg.useParallel; a cohort worker sets it
-%   false. Optional cfg.performance selects explicitly validated numerical
-%   candidates. Unit/trial matching has already occurred before this call.
-%
-%   RECORD preserves animal, session, phase, area, models, validation,
-%   parallelAnalysis, participationRatio and error. ERRORINFO independently
-%   records the exception identifier/message/stack for the execution sidecar.
-%   Per-model convergence failures remain in each fitRecord.error.
-%
-%   See also execution.planJobs, execution.runOne, embedding.crossValidate.
-    j = jobMeta.SessionIndex;
+%   Context carries ordered identities, count/time hashes, per-session split
+%   options and the frozen job seed. Worker code neither reads nor modifies
+%   NeuralEmbedding handles. No figure is created here.
     errorInfo = struct('identifier', '', 'message', '', 'stack', []);
-    token = performance.recordStage('sessionArea');  %#ok<NASGU>
+    token = performance.recordStage('sessionArea'); %#ok<NASGU>
     record = struct('animal', s.animal, 'session', s.session, ...
-        'phase', s.phase, 'area', area, ...
-        'models', struct(), 'validation', [], 'parallelAnalysis', [], ...
-        'participationRatio', NaN, 'error', '');
-
+        'phase', s.phase, 'area', area, 'models', struct(), 'validation', [], ...
+        'parallelAnalysis', [], 'participationRatio', NaN, 'error', '');
     try
-        u = s.area == area;
-        if strcmpi(area, 'All')
-            u = true(size(u));
+        selected = string(s.area) == string(area);
+        if any(strcmpi(string(area), ["All", "AllNeurons"]))
+            selected(:) = true;
         end
-
-        assert(any(u), 'embedding:Area', 'No units for requested area.');
-
-        D = cellfun(@(x) x(u, :), s.counts, 'UniformOutput', false);
-
-        p = cfg.fitOptions;
-        p.binWidthMs = cfg.binWidthMs;
-        p.unitIds = s.unitIds(u);
-
-        opt = struct('outerFolds', cfg.outerFolds, ...
-            'innerFolds', cfg.innerFolds, 'seed', cfg.seed + j, ...
-            'foldMode', cfg.foldMode, 'groupIds', s.groupIds, ...
-            'fitOptions', p, 'useParallel', cfg.useParallel);
-
-        if isfield(cfg, 'performance') && ~isempty(fieldnames(cfg.performance))
-            opt.performance = cfg.performance;
+        assert(any(selected), 'embedding:Area', 'No units for requested area.');
+        D = cellfun(@(x)x(selected, :), s.counts, 'UniformOutput', false);
+        seed = cfg.seed+jobMeta.SessionIndex;
+        if isfield(jobMeta, 'BaseSeed')
+            seed = jobMeta.BaseSeed;
         end
-
-        % Outer folds estimate neural prediction after training-only rank selection.
-        record.validation = embedding.crossValidate(D, cfg.methods, cfg.dimensions, opt);
-
-        % PR and surrogate spectra summarize transformed observations separately from CV.
-        raw = cellfun(@double, D, 'UniformOutput', false);
-        if strcmp(p.transform, 'sqrt')
-            raw = cellfun(@sqrt, raw, 'UniformOutput', false);
-        end
-
-        pr = diagnostics.options('participationRatio');
-        pr.standardize = p.standardize;
-        record.participationRatio = diagnostics.ParticipationRatio(raw, pr);
-
-        pa = diagnostics.options('parallelAnalysis');
-        pa.nShuffle = cfg.nShuffle;
-        pa.seed = cfg.seed + j;
-        pa.null = cfg.null;
-        pa.standardize = p.standardize;
-        pa.useParallel = cfg.useParallel;
-
-        if isfield(s, 'conditions')
-            pa.conditions = s.conditions;
-        end
-
-        if strcmpi(cfg.null, 'trialShuffle')
-            assert(isfield(s, 'conditions'), ...
-                'embedding:Conditions', ...
-                'trialShuffle requires explicit conditions; use one common label only for homogeneous trial population.');
-        end
-
-        record.parallelAnalysis = diagnostics.ParallelAnalysis(raw, pa);
-
-        % Full-data fits support descriptive trajectories; outer scores remain the validation result.
-        for method = string(cfg.methods)
-            selection = embedding.selectDimension(D, method, cfg.dimensions, opt);
-            fitRecord = struct('selection', selection, 'model', [], ...
-                'inference', [], 'error', '');
-
-            try
-                assert(isfinite(selection.dimension), ...
-                    'embedding:Selection', 'No validated dimension for final fit.');
-
-                fp = p;
-                fp.dimension = selection.dimension;
-                fp.seed = cfg.seed + j;
-                if method ~= 'PCA'
-                    fp.smoothWidthMs = 0;
-                end
-
-                numericalOptions = struct();
-                if isfield(cfg, 'performance')
-                    numericalOptions = cfg.performance;
-                end
-                [fitRecord.model, fitRecord.inference] = embedding.fit(D, method, fp, numericalOptions);
-
-                if ~fitRecord.model.fitDiagnostics.converged
-                    fitRecord.error = 'Final refit did not converge; do not use for downstream metrics.';
-                end
-            catch ex
-                fitRecord.error = ex.message;
+        population = extract.signature(s, area);
+        context = struct('seed', seed, 'binWidthMs', s.binWidthMs, ...
+            'unitIds', s.unitIds(selected), 'trialIds', s.trialIds, ...
+            'groupIds', s.groupIds, 'population', population);
+        for field = ["cv", "conditions", "provenanceStatus"]
+            if isfield(s, field)
+                context.(field) = s.(field);
             end
-
-            record.models.(method) = fitRecord;
         end
-
+        engine = "execution.countModels";
+        if isfield(cfg, 'engine')
+            engine = string(cfg.engine);
+        end
+        result = feval(char(engine), D, cfg, context);
+        assert(isstruct(result) && isscalar(result) && ...
+            all(isfield(result, {'validation', 'models'})) && ...
+            isstruct(result.models) && isscalar(result.models), ...
+            'execution:EngineResult', 'The engine must return scalar validation and models structs.');
+        cv = result.validation;
+        assert(isstruct(cv) && isscalar(cv) && ...
+            all(isfield(cv, {'summary', 'folds', 'methods', 'outerFoldId'})) && ...
+            istable(cv.summary) && iscell(cv.folds) && ...
+            numel(cv.outerFoldId) == numel(D) && height(cv.summary) == numel(cv.folds), ...
+            'execution:EngineResult', 'The engine must return full CV records for the supplied trial population.');
+        columns = {'method', 'fold', 'dimension', 'mse', 'r2Constant', 'r2Event', ...
+            'nUnits', 'converged', 'error'};
+        assert(all(ismember(columns, cv.summary.Properties.VariableNames)) && ...
+            isequal(string(cv.methods(:)), string(cfg.methods(:))), ...
+            'execution:EngineResult', 'CV columns or method identities differ from the requested contract.');
+        assert(all(isfield(cv, {'scoreSpace', 'scoreDefinition'})), ...
+            'execution:EngineResult', 'The backend must declare its score space and baseline definition.');
+        foldIds = unique(cv.outerFoldId(:));
+        assert(isequal(double(foldIds), (1:numel(foldIds))') && numel(foldIds) >= 2 && ...
+            height(cv.summary) == numel(foldIds)*numel(cfg.methods) && ...
+            all(ismember(string(cv.summary.method), string(cfg.methods))) && ...
+            all(ismember(cv.summary.fold, foldIds)) && ...
+            height(unique(cv.summary(:, {'method', 'fold'}))) == height(cv.summary), ...
+            'execution:EngineResult', 'Every requested method/fold must have one complete CV record.');
+        for ii = 1:numel(cv.folds)
+            fold = cv.folds{ii};
+            assert(isstruct(fold) && isscalar(fold) && ...
+                all(isfield(fold, {'method', 'fold'})) && ...
+                string(fold.method) == string(cv.summary.method(ii)) && fold.fold == cv.summary.fold(ii), ...
+                'execution:EngineResult', 'CV detail and summary fold identities differ.');
+        end
+        if ~isfield(cfg, 'fitFinal') || cfg.fitFinal
+            assert(all(isfield(result.models, cellstr(string(cfg.methods)))), ...
+                'execution:EngineResult', 'Requested descriptive fits are missing from the backend result.');
+        end
+        for method = string(fieldnames(result.models))'
+            final = result.models.(method);
+            assert(isstruct(final) && isscalar(final) && all(isfield(final, {'model', 'error'})) && ...
+                (ischar(final.error) || (isstring(final.error) && isscalar(final.error))) && ...
+                (~isempty(final.model) || strlength(string(final.error)) > 0), ...
+                'execution:EngineResult', 'Each final-fit record needs a model or an explicit error.');
+        end
+        execution.internal.assertValues(result);
+        record.population = population;
+        record.engine = engine;
+        record.validation = cv;
+        record.validation.population = population;
+        record.validation.trialIds = string(s.trialIds(:));
+        for field = ["models", "parallelAnalysis", "participationRatio"]
+            if isfield(result, field)
+                record.(field) = result.(field);
+            end
+        end
+        if isfield(s, 'provenanceStatus') && ~isfield(record.validation, 'provenanceStatus')
+            record.validation.provenanceStatus = s.provenanceStatus;
+        end
+        if isfield(result, 'diagnosticError') && ~isempty(result.diagnosticError)
+            record.error = result.diagnosticError;
+        end
     catch ex
         record.error = ex.message;
-        errorInfo = struct("identifier", ex.identifier, "message", ex.message, "stack", ex.stack);
+        errorInfo = struct('identifier', ex.identifier, 'message', ex.message, 'stack', ex.stack);
     end
-
 end

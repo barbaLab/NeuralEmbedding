@@ -1,7 +1,7 @@
 function status = runOne(job, session, cfg, outDir, opts)
 % RUNONE Own exactly one job directory; completion is published after data.
     opts = execution.options(opts);
-    assert(strcmp(performance.hash(embedding.sourceManifest()), job.SourceHash), ...
+    assert(strcmp(performance.hash(execution.source(cfg)), job.SourceHash), ...
         'execution:SourceChanged', 'Worker source differs from the frozen plan.');
     assert(strcmp(performance.hash(session), job.TaskDataHash), ...
         'execution:InputChanged', 'Worker input differs from the planned session-area data.');
@@ -44,7 +44,8 @@ end
 function bad = hasFitFailure(record)
     bad = false;
     if isstruct(record.validation) && isfield(record.validation, 'summary')
-        bad = any(strlength(string(record.validation.summary.error)) > 0);
+        bad = any(strlength(string(record.validation.summary.error)) > 0 | ...
+            ~record.validation.summary.converged);
     end
     for f = string(fieldnames(record.models))'
         bad = bad || ~isempty(record.models.(f).error);

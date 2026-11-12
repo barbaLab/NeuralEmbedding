@@ -20,7 +20,7 @@ function hash = writeAtomic(path, value, replace)
     if ~isfolder(folder)
         mkdir(folder);
     end
-    temp = [tempname(folder) ext]; cleanup = onCleanup(@()removeTemporary(temp));  %#ok<NASGU>
+    temp = strcat(tempname(folder),ext); cleanup = onCleanup(@()removeTemporary(temp));  %#ok<NASGU>
     if strcmpi(ext, '.mat')
         save(temp, '-struct', 'value', '-v7.3');
     elseif strcmpi(ext, '.json')

@@ -25,7 +25,7 @@ function plan = planJobs(sessions, cfg, selectionAudit)
         end
     end
     configHash = performance.hash(scientific);
-    source = embedding.sourceManifest();
+    source = execution.source(cfg);
     sourceHash = performance.hash(source);
     auditHash = performance.hash(selectionAudit);
     plan = struct([]);
@@ -33,7 +33,7 @@ function plan = planJobs(sessions, cfg, selectionAudit)
         for ar = 1:numel(cfg.areas)
             area = string(cfg.areas(ar));
             u = string(sessions(j).area) == area;
-            if strcmpi(area, 'All')
+            if any(strcmpi(area, ["All", "AllNeurons"]))
                 u = true(size(u));
             end
             dataHash = performance.hash(sessions(j));

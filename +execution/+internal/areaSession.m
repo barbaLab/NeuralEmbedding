@@ -1,7 +1,7 @@
 function session = areaSession(session, area)
 % AREASESSION Dispatch one area's counts while preserving all trial metadata.
     units = string(session.area) == string(area);
-    if strcmpi(area, 'All')
+    if any(strcmpi(area, ["All", "AllNeurons"]))
         units = true(size(units));
     end
     if ~any(units)
