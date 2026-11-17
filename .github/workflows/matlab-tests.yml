@@ -48,6 +48,14 @@ jobs:
             Statistics_and_Machine_Learning_Toolbox
             Parallel_Computing_Toolbox
 
+      - name: Install Java-free hashing dependency
+        uses: matlab-actions/run-command@v2
+        with:
+          command: >-
+            archive = fullfile(tempdir, 'DataHash-1.10.0.mltbx');
+            websave(archive, 'https://github.com/stefanopradella/DataHash/releases/download/v1.10.0/DataHash.mltbx');
+            matlab.addons.toolbox.installToolbox(archive, true);
+
       - name: Run core tests
         id: tests
         uses: matlab-actions/run-tests@v3

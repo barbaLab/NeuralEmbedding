@@ -12,7 +12,20 @@ function e = environment()
         'poolType', 'none', 'workerCount', 0, 'maxNumCompThreads', NaN, 'blas', 'not measured', ...
         'gpu', 'not measured', 'workerPeakRAM', 'not measured', 'processLifetimePeakBytes', NaN);
     try
-        e.logicalCores = java.lang.Runtime.getRuntime.availableProcessors;
+        if ispc
+            count = str2double(getenv('NUMBER_OF_PROCESSORS'));
+        elseif ismac
+            [status, output] = system('sysctl -n hw.logicalcpu');
+            assert(status == 0);
+            count = str2double(strtrim(output));
+        else
+            [status, output] = system('getconf _NPROCESSORS_ONLN');
+            assert(status == 0);
+            count = str2double(strtrim(output));
+        end
+        if isscalar(count) && isfinite(count) && count > 0 && count == fix(count)
+            e.logicalCores = count;
+        end
     catch
     end
     try

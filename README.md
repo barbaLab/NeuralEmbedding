@@ -2,6 +2,10 @@
 
 Count-based PCA, FA and GPFA fitting, conditional inference and whole-trial nested validation.
 
+Requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0 or later
+for Java-free hashing. On MATLAB R2026b or later, run `mpminstall("datahash")`.
+For earlier releases, see [setup instructions](VALIDATION.md#setup-and-tests).
+
 One `NeuralEmbedding` object represents one recording session. Validate a scalar
 or a session array through the same headless worker pipeline:
 
