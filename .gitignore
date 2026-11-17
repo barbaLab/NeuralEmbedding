@@ -7,3 +7,15 @@
 
 # Generated GitHub Actions reports and local CI output.
 /test-results/
+
+# Local optional-GPFA environments and upstream inspection checkouts.
+/.gpfa-dev/
+/.neuralembedding/
+**/__pycache__/
+/.pytest_cache/
+/external/fast-mdlag/**/*.mex*
+
+# Generated validation records and source archives stay local.
+/docs/validation/gpfa-backends/runs/
+/docs/validation/gpfa-backends/README.md
+/@NeuralEmbedding.zip
