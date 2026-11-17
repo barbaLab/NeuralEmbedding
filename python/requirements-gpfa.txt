@@ -1,0 +1,11 @@
+# Select a MATLAB-compatible CPython with installNeuralEmbedding (3.11--3.13).
+# Historical stack checks used 3.12.14/3.13.14. CUDA wheel: see how-to.
+numpy==2.2.1
+scipy==1.15.0
+scikit-learn==1.6.0
+tqdm==4.67.1
+matplotlib==3.10.0
+torch==2.6.0
+blockinversegpfa @ git+https://github.com/DrugowitschLab/BlockInverseGPFA.git@b2609df108e4a5bb2ba339ac13082813d38bc66a
+mGPLVM @ git+https://github.com/tachukao/mgplvm-pytorch.git@497eac61b39bbb8726b61633f6d0019fb7d21a28
+

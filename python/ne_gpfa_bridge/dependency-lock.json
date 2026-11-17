@@ -1,0 +1,12 @@
+{
+  "blockinv": {
+    "module": "blockinvgpfa",
+    "commit": "b2609df108e4a5bb2ba339ac13082813d38bc66a",
+    "sourceSha256": "215ae2dc706f502c58afe160a74695675373d5f9d07169e073d49dedba4269e7"
+  },
+  "mgplvm": {
+    "module": "mgplvm",
+    "commit": "497eac61b39bbb8726b61633f6d0019fb7d21a28",
+    "sourceSha256": "260d167bb46167a073291cc419a071e8db875b0ad727f94f7ceaaa0481dacb9a"
+  }
+}

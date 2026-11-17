@@ -1,0 +1,290 @@
+{
+  "commit": "50ca037309fbf04dc8b5cd04f95bf5c82a0ba92a",
+  "hashConvention": "SHA256 UTF-8 text, CRLF normalized to LF",
+  "files": [
+    {
+      "path": "mDLAG/core_mdlag/construct_K_mdlag.m",
+      "sha256": "3d8044d4fb3283c07429961f0324ff3956b0be541ac358cbf2065707cd1bc8a6"
+    },
+    {
+      "path": "mDLAG/core_mdlag/em_mdlag.m",
+      "sha256": "32eb6a01dc09912b601dd8d395920ff97ae28c3d3699b3972de36ad5a42d9c94"
+    },
+    {
+      "path": "mDLAG/core_mdlag/em_mdlag_freq.m",
+      "sha256": "e6bb1bf889de8bfd08bed5944367f11f4f09fadfebfb4d5cf2a302f38936d153"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPdelays_freq.m",
+      "sha256": "4744bfbe66491260dd8d261c74d0cdd26678db8f7184610b5fcf1f43faee9a08"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_exp_approx.m",
+      "sha256": "07eba379b0de940f38243d7378658dbba76628356cab70ce9e56d8d9b41c1896"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_exp_freq.m",
+      "sha256": "480c52244d8466592a76e9010930a6cf850681547cc3f96c3a6964335f09f4f2"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_expcos_approx.m",
+      "sha256": "ddb49920a32fa51b4a498d990428ab04f309e46a1d74c230a92f59798e0ce664"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_expcos_freq.m",
+      "sha256": "d74af4946bced03e6b60922945e7214b274c6f4de0fe77e2524dce74f743e5fc"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_rbf.m",
+      "sha256": "bcb1dcee5ba80d19fa2c6deb3b0bd6d40fdaff0c6dd47a1dab60dc1cec04a736"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_rbf_freq.m",
+      "sha256": "53ae568ff0bd704f3def07e91fa8b06831299cdb1989713adececd4153c3c93e"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_sg.m",
+      "sha256": "e1020dd028e01fbb6697787b2cd310b68b1e6cae049e8c0bf2a43d5cd6677fc2"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPparams_sg_freq.m",
+      "sha256": "3eb8459e6d597f3af7b08c8fabd5691dd3b55afee3abc7baf5c1109eaf7ba57c"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPtimescales_exp.m",
+      "sha256": "ebd79d6fc7f85ae0500347319c0331079b6acc8c26631bd5d702a6ff7c8a105d"
+    },
+    {
+      "path": "mDLAG/core_mdlag/grad_GPtimescales_expcos.m",
+      "sha256": "87333e5e196587be965f2834f2121c61fb81572851309619c518bfa7f7ab0872"
+    },
+    {
+      "path": "mDLAG/core_mdlag/inferC.m",
+      "sha256": "dd085d35faf1765876122772480fb3b05fa856a50260a65842c294a71ed804af"
+    },
+    {
+      "path": "mDLAG/core_mdlag/inferX.m",
+      "sha256": "88dc24f711e67fdd4df857f8677778ab2a0512b5b024a30350cf1146aebab1c3"
+    },
+    {
+      "path": "mDLAG/core_mdlag/inferX_freq.m",
+      "sha256": "4e787b9e3514d20404afda948dc50b2546be82ac323a2efd7783a74e25b9975e"
+    },
+    {
+      "path": "mDLAG/core_mdlag/init_mdlag.m",
+      "sha256": "2b564f3870ea7d1b5b80442e276215337e1554f65deb31959da2d2bc745b1b84"
+    },
+    {
+      "path": "mDLAG/core_mdlag/learnGPparams_mdlag.m",
+      "sha256": "85f3f0e9565421abe9541a45c7fa4636602708206ee5fe7e09f9dac9bee0a665"
+    },
+    {
+      "path": "mDLAG/core_mdlag/learnGPparams_mdlag_freq.m",
+      "sha256": "62aef62c9d357b2ef8fe5d95f556132b280764f0eec725f658b66b044145c80f"
+    },
+    {
+      "path": "mDLAG/core_mdlag/make_S_mdlag.m",
+      "sha256": "bd302accd385c8ccb3c2c586585325ec2bc77b19408de4cea21989fab9333c3f"
+    },
+    {
+      "path": "mDLAG/core_mdlag/make_delayOperator_full_mdlag.m",
+      "sha256": "c0763c1c791b621ba11e89850ff9aa522dc37816833ecbf22e8d58ccd2cef79b"
+    },
+    {
+      "path": "mDLAG/core_mdlag/make_delayOperator_mdlag.m",
+      "sha256": "ac9789fce5739e1d0a90b835de25ac3d0849cbdc2922822efbe39042edb811f7"
+    },
+    {
+      "path": "mDLAG/core_mdlag/predX.m",
+      "sha256": "d99ef7e1cde1cd56007213c492f739387df4f05df9c0b4a4d92799b243b60661"
+    },
+    {
+      "path": "mDLAG/util/StartParPool.m",
+      "sha256": "5db837e283b634d28bfe933a661d5c3f5fc1d96a07b0af6a54ed3e02b834a738"
+    },
+    {
+      "path": "mDLAG/util/apply_taper.m",
+      "sha256": "76c3bab8ae86c9158c4da0afee1e326bbf7963bd4f9f1aba3d0f91c6b7ec1d42"
+    },
+    {
+      "path": "mDLAG/util/assignopts.m",
+      "sha256": "e2da04e266a1b81bee20ebc524df51ecb6aedbfc3b8b2babad1abc245b523ff7"
+    },
+    {
+      "path": "mDLAG/util/computeCPhiC.m",
+      "sha256": "5b17fd0ec36b01d36485424344749e0011207ee9cfacc7bbe2102b3deb0417c6"
+    },
+    {
+      "path": "mDLAG/util/computeXmoment.m",
+      "sha256": "6d9881f0fd72162276459bd66d6c24ceb52d25d0f93a09f1735b5e132b87b1db"
+    },
+    {
+      "path": "mDLAG/util/computeXmoment_freq.m",
+      "sha256": "83cf35de99a90467c7e82a16a05c113cfadb9930088bfb82f4ddcfa7bf44d4f0"
+    },
+    {
+      "path": "mDLAG/util/construct_K_pred.m",
+      "sha256": "da971120169b99da01eccc56377669f061424f73c5735d8d6aaadcaa457ccea4"
+    },
+    {
+      "path": "mDLAG/util/cutTrials.m",
+      "sha256": "f58832585ee598d8dd2f1ff324e6ca9c1db50a768a4293e58d257fc05353b3be"
+    },
+    {
+      "path": "mDLAG/util/dat2seq.m",
+      "sha256": "f6a8936d144590c2f9c3f08456f8de70b2777dccac1455a7689bd6fdd2211abb"
+    },
+    {
+      "path": "mDLAG/util/explodeGroups_params.m",
+      "sha256": "52465705e44f1007369551400dd1557dc6a074b786bc9bd497ac46f43cc4abfa"
+    },
+    {
+      "path": "mDLAG/util/extractLatentIndices.m",
+      "sha256": "afd6a9ed0fac8c5682db78cb273d979448145062416981ed165dc301dd322b1b"
+    },
+    {
+      "path": "mDLAG/util/fftseq.m",
+      "sha256": "bfdd98bbde3f539e88f07f7e404c8f798e71f1e9f0ab95c6cd5ef1c7afdbf3da"
+    },
+    {
+      "path": "mDLAG/util/freq2time_mdlag.m",
+      "sha256": "cbad0f1edfecd4a798d7c7ffeff5ea6575b5559689e5e03d0c399ec95bc29661"
+    },
+    {
+      "path": "mDLAG/util/generateDimTypes.m",
+      "sha256": "7001c303774e66c47372235500cc8e6d895a2509431ad267c1121147b491dcb6"
+    },
+    {
+      "path": "mDLAG/util/getGPparams_mdlag.m",
+      "sha256": "d14afc5a94f3f231946ad52399bff86afb8893e8f881065d35de2006b90f6a3b"
+    },
+    {
+      "path": "mDLAG/util/getSubsetGroups_params.m",
+      "sha256": "163017bdcb204bcd1284e884c02453ec0e85935ff0c8c227b010a807e7205538"
+    },
+    {
+      "path": "mDLAG/util/getSubsetGroups_seq.m",
+      "sha256": "65bcb6a9a3183bc65654924fa9ee298695620d6817bf4896e0d37a23d94bad50"
+    },
+    {
+      "path": "mDLAG/util/getSubsetXDims_params.m",
+      "sha256": "3e7583f3c3b015afe0002cfe180c80f16fba2675fa491198ca8935ad17c189e8"
+    },
+    {
+      "path": "mDLAG/util/getSubsetXDims_seq.m",
+      "sha256": "e938b4518d714f38fe7dd55472d0cd6ff5790d3a147600a15cd6b6796e794b64"
+    },
+    {
+      "path": "mDLAG/util/getSubsetXDims_trackedParams.m",
+      "sha256": "5ac85ed6a7f8d2d2b6fb1efc33eed709c592dc2309c1ae76ac161417f3b073df"
+    },
+    {
+      "path": "mDLAG/util/getZeroLagK.m",
+      "sha256": "a58f271fdc42e13424b405d797e1e0db2747e40ab39857a675702ca653ad6747"
+    },
+    {
+      "path": "mDLAG/util/get_block_idxs.m",
+      "sha256": "91ad671e9c06d635436247249ba0d2d7860e510b3b03985832273cc79259c1d6"
+    },
+    {
+      "path": "mDLAG/util/ifftseq.m",
+      "sha256": "af1067fec321d214e15cb03d6ad8d64a2253316c4685f4385bdb35430ed6646c"
+    },
+    {
+      "path": "mDLAG/util/invChol/compile_invChol.m",
+      "sha256": "f32a00329e12befe47d0e6cad8edd2ba36ac84b10d2137fbca8eaa804c6b63f6"
+    },
+    {
+      "path": "mDLAG/util/invChol/invChol_mex.c",
+      "sha256": "062e82f40e710a32aea0f4f56c04e80256de75e866ffa760dd8165a318941036"
+    },
+    {
+      "path": "mDLAG/util/logdet.m",
+      "sha256": "de3c153f058b2f93d7ae7fe3b7f9222dfb5ecb8a73456f41561e899abd5f7703"
+    },
+    {
+      "path": "mDLAG/util/makePrecomp_GP.m",
+      "sha256": "d42a0627d2a3d4451c88df74ff50a2bf309fcbf12955c8bb845a7495e74b4ffb"
+    },
+    {
+      "path": "mDLAG/util/makePrecomp_GPdelays_freq.m",
+      "sha256": "fafdfbbf2d029891089d0766e648a8741e2ed86cf93598430598bc8944c4067e"
+    },
+    {
+      "path": "mDLAG/util/makePrecomp_GPtimescales_freq.m",
+      "sha256": "9b54995c1c8a6af9d2e7a971ac63bc283c59fcd5a7c0e84513362182d943b5cc"
+    },
+    {
+      "path": "mDLAG/util/minimize.m",
+      "sha256": "93aee0d23333e604e3df5c99d370ac963ea6e821bad89fd5e1a4e84b3825235c"
+    },
+    {
+      "path": "mDLAG/util/partitionSeq.m",
+      "sha256": "8c880d834d59b53bff1d2bc15897bb5d7834951b4e661d815e3e9c0e0beacc97"
+    },
+    {
+      "path": "mDLAG/util/segmentByTrial.m",
+      "sha256": "cda15da7fd5d8a9ec73520673ae8fc730c9d9d877852f9349709919067239655"
+    },
+    {
+      "path": "mDLAG/util/seq2array3D.m",
+      "sha256": "e31c5d1c848d28f2e748fbef24620c41b4b048ae395dfc9cd075a24bd0acd0dd"
+    },
+    {
+      "path": "mDLAG/util/seq2cell2D.m",
+      "sha256": "44c2cf2065b8299b00d7158d9f4ebafbd8410c3bd44a580fc81433e57f1d531c"
+    },
+    {
+      "path": "mDLAG/variable_transformations/correlativeModes_mdlag.m",
+      "sha256": "f87e36e5b6461f466944416973795fdab55b419ac3530a0e1135045eb40ea669"
+    },
+    {
+      "path": "mDLAG/variable_transformations/correlativeProjection_mdlag.m",
+      "sha256": "45720d53f73da1684d361167bdabcccc7fdde5fc6892cdd6e4a9981fc8ddb9d0"
+    },
+    {
+      "path": "mDLAG/variable_transformations/covariantModes_mdlag.m",
+      "sha256": "7937ace157f21d3ab8f36b715a0b49f035f3af06ac89b7fa20b2b2807e0da033"
+    },
+    {
+      "path": "mDLAG/variable_transformations/covariantProjection_mdlag.m",
+      "sha256": "1a54166047ec15597d2875754ab3f7564e1833b0c79c88bd6ffc1313056ea4b4"
+    },
+    {
+      "path": "mDLAG/variable_transformations/customProjection_mdlag.m",
+      "sha256": "6170c9ab157f111006b1fd3133008d3939868f020242def20247c60404a6b1f8"
+    },
+    {
+      "path": "mDLAG/variable_transformations/dominantModes_mdlag.m",
+      "sha256": "610e51ab87cb22e09b1c2ae41426828c73e01ede66d4eaa6b0b6484830cd0e95"
+    },
+    {
+      "path": "mDLAG/variable_transformations/dominantProjection_mdlag.m",
+      "sha256": "e0121a6b84859306801e932494bfc38e3554c31d427e08821f12d867b90cbef5"
+    },
+    {
+      "path": "mDLAG/variable_transformations/predictiveModes_mdlag.m",
+      "sha256": "77963eda6622e8f5c1a901c46cf08cdd9ce9a2325bd162a7af67a1835c980d84"
+    },
+    {
+      "path": "mDLAG/variable_transformations/predictiveProjection_mdlag.m",
+      "sha256": "52843d0cf80f92249cc9bd21cfce71ad2fbba640e5fa00b0b1aba1cec24f2789"
+    },
+    {
+      "path": "mDLAG/variable_transformations/scaleByVarExp.m",
+      "sha256": "81bffce1d7aa3fff31ed1d6b9b19603e3ce8873772f0440d0711917a538d6690"
+    },
+    {
+      "path": "mDLAG/variable_transformations/transformed_gpcov_mdlag.m",
+      "sha256": "03629c7d2de15737a07db56432491c3501e10eb815625b52792c2de77e3fa36a"
+    },
+    {
+      "path": "mDLAG/variable_transformations/transformed_gpcov_mdlag_mixdemo.m",
+      "sha256": "eee4945ff53c47fc0b4123cf8b2d4dd204f110066fc18cf6ee3c20636f3e3581"
+    },
+    {
+      "path": "mDLAG/variable_transformations/transformed_gpspec_mdlag.m",
+      "sha256": "85e5699211bece40bfb93b351ea07e7d931cb5b53f71bc83775ca77b5454a6c6"
+    }
+  ]
+}
