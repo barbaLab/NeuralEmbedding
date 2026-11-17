@@ -2,6 +2,9 @@
 
 Count-based PCA, FA and GPFA fitting, conditional inference and whole-trial nested validation.
 
+Install/check dependencies with `installNeuralEmbedding` (MATLAB R2024a–R2026b).
+See [installation options and Python compatibility](INSTALLATION.md).
+
 Requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0 or later
 for Java-free hashing. On MATLAB R2026b or later, run `mpminstall("datahash")`.
 For earlier releases, see [setup instructions](VALIDATION.md#setup-and-tests).

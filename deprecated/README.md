@@ -18,7 +18,8 @@ fingerprint. Files already deleted before this cleanup were not restored.
 | `ManifoldVolume`, `PermutationTest`, `TimeShiftTest`, generic null helpers | Historical assumptions and dependence handling not validated; no automatic replacement |
 | Legacy `Arclength`, `Alignment`, `DPrime` and their pars/compute helpers | `trajectoryLength` / `subspaceAlignment` where scientifically appropriate; no versioned DPrime replacement |
 | CCA/MCCA functions and parameter packages | Await an explicit paired-set fitting/validation contract; see `MULTISET_STATUS.md` |
-| UMAP bundle and old dependency installer | Unsupported optional backend; setup performs no downloads |
+| UMAP bundle | Unsupported optional backend |
+| Old dependency installer | Forwards to root `installNeuralEmbedding`; lightweight setup performs no downloads |
 
 The archived `object_api` files preserve the previous dispatch and parameter
 loading implementation for reference. The active object now accepts only

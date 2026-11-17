@@ -12,6 +12,9 @@ The primary R03 analysis fits each animal × session × area independently, with
 
 ## Setup and tests
 
+Use `installNeuralEmbedding` for dependency installation on MATLAB R2024a–R2026b;
+see [installation and compatible Python versions](INSTALLATION.md).
+
 MATLAB R2024b is the development environment. Statistics and Machine Learning Toolbox supplies percentile calculations. Parallel Computing Toolbox is optional for analysis and required by the serial/parallel equivalence test. The vendored Yu et al. GPFA implementation supplies exact inference and EM, with repaired integration, likelihood checks and covariance accumulation.
 
 Hashing requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0

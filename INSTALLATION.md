@@ -1,0 +1,108 @@
+# Install NeuralEmbedding
+
+The installer supports MATLAB **R2024a, R2024b, R2025a, R2025b, R2026a and
+R2026b**. From the NeuralEmbedding folder:
+
+```matlab
+report = installNeuralEmbedding;
+assert(report.ready);
+```
+
+The default installs DataHash, gramm figures and the Python GPFA dependencies,
+and checks Statistics and Machine Learning Toolbox and Parallel Computing
+Toolbox. Missing or unlicensed MathWorks products prompt for installation through
+MathWorks; account permissions and a valid license are still required. Complete
+that installation and return to the prompt to recheck. A missing product is
+never reported as ready.
+
+On R2026b the installer tries `mpminstall` for File Exchange dependencies.
+If a dependency has no mpm package, or on older MATLAB releases, it downloads
+the pinned upstream release into `.neuralembedding/matlab`. DataHash's MEX
+accelerator is optional. Neither the supported runtime nor the installer calls
+Java directly. The archived `deprecated/install` forwards to this entry point;
+do not add the archived folder to your path.
+
+For a smaller install, or an offline check:
+
+```matlab
+report = installNeuralEmbedding(Python=false, Figures=false, Parallel=false);
+audit = installNeuralEmbedding(Mode="check"); % No downloads or Python reconfiguration.
+```
+
+`setupNeuralEmbedding` remains the lightweight per-session path setup, including
+locally downloaded dependencies. It performs no installation. `SavePath=true`
+on the installer explicitly persists the path; the default does not.
+
+## Python selection and installation
+
+The installer intersects the [MathWorks Python compatibility table](https://www.mathworks.com/support/requirements/python-compatibility.html)
+(checked 17 November 2026) with the versions supported by NE's pinned GPFA stack:
+
+| MATLAB release | Python minor versions accepted by the installer |
+|---|---|
+| R2024a | 3.11 |
+| R2024b, R2025a, R2025b | 3.11, 3.12 |
+| R2026a, R2026b | 3.11, 3.12, 3.13 |
+
+Only standard 64-bit CPython with the same architecture as MATLAB is accepted.
+Microsoft Store and free-threaded builds are rejected. Python 3.14 is supported
+by MATLAB R2026b but is outside this pinned GPFA stack. Unknown MATLAB releases
+require an explicit registry update rather than guessed compatibility.
+
+The installer reuses a compatible base interpreter when one is available.
+Otherwise, R2026b first offers **MATLAB Support for Python 3.13** through
+MATLAB's interactive support-package installer. If unavailable or declined,
+the fallback downloads from **python.org**, selecting the newest published
+installer for a compatible minor version. On Windows it verifies the Python
+Software Foundation signature and installs per user without adding to PATH.
+On macOS the official package installer needs user interaction. On Linux the
+fallback compiles a shared-library CPython under `.neuralembedding`; a C compiler
+and the platform's Python build prerequisites must already be available.
+Security-only branches can have newer source releases than binary installers.
+
+Select a base or source explicitly when needed:
+
+```matlab
+report = installNeuralEmbedding(PythonExecutable="C:/Python312/python.exe");
+report = installNeuralEmbedding(PythonSource="python.org");
+```
+
+Packages are installed in the dedicated `.neuralembedding/venv`, never into the
+base interpreter or a global Python installation. `Environment="..."` selects
+another new NE-owned environment. The installer refuses to modify an existing
+unmarked environment; use `Mode="check"` to audit one. Existing loaded Python
+sessions are not terminated: a conflicting interpreter produces a restart-required
+report with the command to run after restarting MATLAB.
+
+Installation runs `pip check`, checks exact package pins and the pinned GPFA
+source fingerprints, imports the scientific libraries, then verifies the MATLAB
+bridge. GitHub commit requirements use immutable archives so Git is not needed.
+The installer records its report, Python package freeze, resolved requirements,
+source fingerprints and install log under `.neuralembedding`. This directory is
+ignored by Git. GPU drivers and CUDA-specific PyTorch wheels remain an explicit
+optional configuration; see [GPFA setup](docs/how-to/gpfa-backends.md).
+
+## Batch use and future dependencies
+
+`Prompt=false` never waits for user input. Missing licensed MATLAB products or
+an interactive macOS/support-package installation remain visible as incomplete;
+the installer does not bypass those installation steps.
+
+Add File Exchange packages/toolboxes to `installation.manifest`, and add Python
+requirements to its requirements list or pass additional files:
+
+```matlab
+report = installNeuralEmbedding(ExtraRequirements="custom/requirements-extra.txt");
+```
+
+Conflicting requirements fail installation. Keep compatible versions explicit
+when extending the stack. MATLAB compatibility selection is tested for all six
+releases; runtime checks are executed on locally available releases, rather than
+claimed for installations that were not exercised.
+
+Local Windows verification on 17 November 2026 passed 17 MATLAB tests each on
+R2024b and R2026b with Java disabled, plus six Python bootstrap tests. A clean
+official CPython 3.12.10 installation passed both MATLAB bridge checks; repeat
+installation, gramm drawing, and small fits with both Python GPFA backends also
+passed. The interactive MathWorks installation dialogs and macOS/Linux runtime
+installation paths were not exercised in this verification.

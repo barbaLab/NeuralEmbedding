@@ -1,0 +1,147 @@
+function info = configurePython(root, policy, opts)
+% CONFIGUREPYTHON Select a supported base and prepare an isolated NE environment.
+    if ispc, suffix = fullfile('Scripts', 'python.exe'); else, suffix = fullfile('bin', 'python'); end
+    target = fullfile(opts.Environment, suffix);
+    if strlength(opts.PythonExecutable) > 0
+        assert(isfile(opts.PythonExecutable), 'installation:PythonExecutable', ...
+            'PythonExecutable does not exist: %s.', opts.PythonExecutable);
+    end
+    candidates = findCandidates(root, opts.PythonExecutable, target);
+    [base, facts, rejected] = selectPython(candidates, root, policy);
+    if strlength(opts.PythonExecutable) > 0 && strlength(base) == 0
+        error('installation:PythonVersion', '%s', strjoin(rejected, newline));
+    end
+    if strlength(base) == 0 && opts.Mode == "install"
+        if opts.PythonSource ~= "python.org" && policy.release == "2026b" && opts.Prompt
+            dependencies = installation.manifest();
+            fprintf('MATLAB can install its Python 3.13 support package.\n');
+            answer = input('Open MATLAB Support for Python installation? [Y/n]: ', 's');
+            if isempty(answer) || startsWith(lower(answer), 'y')
+                try
+                    supportPackageInstaller;
+                    fprintf('Select MATLAB Support for Python 3.13 in the support-package installer.\n');
+                catch
+                    web(dependencies.pythonSupport, '-browser');
+                end
+                input('Finish the support-package installation, then press Return: ', 's');
+                [base, facts, rejected] = selectPython(findCandidates(root, "", target), root, policy);
+            end
+        end
+        if strlength(base) == 0
+            assert(opts.PythonSource ~= "matlab", 'installation:PythonSupport', ...
+                'MATLAB Python support-package installation needs the R2026b desktop. Rerun with PythonSource="python.org".');
+            base = installation.downloadPython(root, policy.versions(end), opts.Prompt);
+            facts = installation.pythonProbe(base, root, "probe");
+            [valid, reason] = installation.validPython(facts, policy);
+            assert(valid, 'installation:PythonVersion', '%s', reason);
+        end
+    end
+    info = struct('status', "missing", 'ready', false, 'compatibility', policy, ...
+        'environment', opts.Environment, 'executable', target, 'rejectedCandidates', rejected);
+    if strlength(base) == 0, return; end
+    if opts.Mode == "check" && ~isfile(target)
+        info.baseInterpreter = facts;
+        info.message = "A compatible base exists; the requested NE environment has not been installed.";
+        return;
+    end
+    % An incompatible existing environment cannot be repaired by pip.
+    if isfile(target)
+        actual = installation.pythonProbe(target, root, "probe");
+        [valid, reason] = installation.validPython(actual, policy);
+        assert(valid, 'installation:PythonVersion', ...
+            'Existing Environment is incompatible: %s Choose a new Environment folder.', reason);
+    end
+    requirements = fullfile(root, installation.manifest().requirements);
+    requirements = [requirements; opts.ExtraRequirements(:)];
+    assert(all(isfile(requirements)), 'installation:Requirements', 'A requirements file is missing.');
+    args = [opts.Mode, "--environment", opts.Environment, "--backend-dir", fullfile(root, 'python'), "--verify-gpfa"];
+    for file = requirements'
+        args = [args, "--requirements", file]; %#ok<AGROW>
+    end
+    [prepared, output] = installation.pythonProbe(base, root, args);
+    info = prepared;
+    info.compatibility = policy;
+    info.baseInterpreter = facts;
+    info.executable = target;
+    if opts.Mode == "install"
+        logFile = fullfile(opts.Environment, 'installation.log');
+        fid = fopen(logFile, 'w');
+        assert(fid >= 0, 'installation:Report', 'Cannot write Python install log.');
+        cleanup = onCleanup(@()fclose(fid));
+        fprintf(fid, '%s', output);
+        configured = pyenv;
+        if configured.Status == "Loaded" && ...
+                ~strcmpi(normalize(configured.Executable), normalize(target))
+            info.ready = false;
+            info.status = "restart-required";
+            info.message = "Python is already loaded from another environment. Restart MATLAB, then call pyenv(Version=" ...
+                + '"'+target+'"'+", ExecutionMode="+ '"OutOfProcess"'+").";
+            return;
+        end
+        if configured.Status ~= "Loaded"
+            pyenv('Version', target, 'ExecutionMode', 'OutOfProcess');
+        end
+        info.matlabCheck = embedding.checkGPFAEnvironment(target);
+    end
+end
+
+function candidates = findCandidates(root, explicit, target)
+    candidates = strings(1,0);
+    if strlength(explicit) > 0
+        candidates = explicit;
+        return;
+    end
+    candidates(end+1) = target;
+    try
+        current = pyenv;
+        candidates(end+1) = current.Executable;
+    catch
+    end
+    if ispc
+        candidates(end+1) = fullfile(root, '.gpfa-dev', 'venv', 'Scripts', 'python.exe');
+        [status, output] = system('py -0p');
+        if status == 0
+            found = regexp(output, '(?m)([A-Za-z]:[^\r\n]*?python(?:w)?\.exe)\s*$', 'tokens');
+            for ii = 1:numel(found), candidates(end+1) = string(found{ii}{1}); end %#ok<AGROW>
+        end
+        [~, output] = system('where python');
+    else
+        [~, output] = system('which -a python3 python3.13 python3.12 python3.11');
+    end
+    candidates = [candidates, reshape(splitlines(string(output)), 1, [])];
+    if exist('matlabshared.supportpkg.getSupportPackageRoot', 'file')
+        supportRoot = matlabshared.supportpkg.getSupportPackageRoot;
+        if isfolder(supportRoot)
+            if ispc, pattern = 'python.exe'; else, pattern = 'python3'; end
+            files = dir(fullfile(supportRoot, '**', pattern));
+            candidates = [candidates, string(fullfile({files.folder}, {files.name}))];
+        end
+    end
+    candidates = unique(strip(candidates(strlength(strip(candidates)) > 0)), 'stable');
+    candidates = candidates(~contains(lower(candidates), 'windowsapps'));
+end
+
+function [base, facts, rejected] = selectPython(candidates, root, policy)
+    base = "";
+    facts = struct();
+    rejected = strings(0,1);
+    for candidate = reshape(candidates, 1, [])
+        if ~isfile(candidate), continue; end
+        try
+            probe = installation.pythonProbe(candidate, root, "probe");
+            [valid, reason] = installation.validPython(probe, policy);
+            if valid
+                base = candidate;
+                facts = probe;
+                return;
+            end
+        catch ex
+            reason = string(ex.message);
+        end
+        rejected(end+1,1) = candidate+": "+reason; %#ok<AGROW>
+    end
+end
+
+function value = normalize(value)
+    value = replace(string(value), '\', '/');
+end

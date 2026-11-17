@@ -18,6 +18,11 @@ function paths = setupNeuralEmbedding()
 
     addpath(root);
 
+    % Restore only locally installed dependency entry points; no downloads.
+    for folder = installation.localPaths(root)'
+        addpath(folder);
+    end
+
     if isfolder(localDir)
         addpath(localDir);
     end

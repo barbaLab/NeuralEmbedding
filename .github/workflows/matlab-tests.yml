@@ -40,6 +40,9 @@ jobs:
       - name: Prepare test output folder
         run: New-Item -ItemType Directory -Force -Path test-results | Out-Null
 
+      - name: Check Python installer bootstrap
+        run: python -m unittest discover -s python/tests -p test_install.py -v
+
       - name: Set up MATLAB and required toolboxes
         uses: matlab-actions/setup-matlab@v3
         with:

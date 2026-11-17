@@ -16,7 +16,9 @@ cfg = r03Config();
 `setupNeuralEmbedding` locates itself, adds the library root and adds `custom/`
 only when it exists. It works from any current directory, performs no downloads,
 does not call savepath, and does not recursively add test/template directories.
-Call it once per MATLAB session (or from your own startup file). The old optional dependency installer is archived; current setup needs no downloads. Use unique names or your own package under
+Call it once per MATLAB session (or from your own startup file). Use
+`installNeuralEmbedding` for dependency installation; see [installation](INSTALLATION.md).
+Use unique names or your own package under
 custom; avoid shadowing library functions with local files.
 
 ## R03 migration
