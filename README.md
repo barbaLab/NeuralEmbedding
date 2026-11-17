@@ -9,6 +9,14 @@ Requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0 or later
 for Java-free hashing. On MATLAB R2026b or later, run `mpminstall("datahash")`.
 For earlier releases, see [setup instructions](VALIDATION.md#setup-and-tests).
 
+Optional trajectory methods: `GPFA_BLOCKINV` (Python classical GPFA),
+`GPFA_MGPLVM` (Python Bayesian GPFA, optional CUDA), and `GPFA_FREQUENCY`
+(native approximate Bayesian GPFA). They use the normal
+`embedding.fit` / `NE.findEmbedding` API. See [setup and examples](docs/how-to/gpfa-backends.md),
+[method differences and inference limits](docs/methods/gpfa-backends.md), and
+[validation workflow](docs/validation/gpfa-backends.md). Existing nested CV remains
+restricted to its validated PCA/FA/classical GPFA contract.
+
 One `NeuralEmbedding` object represents one recording session. Validate a scalar
 or a session array through the same headless worker pipeline:
 

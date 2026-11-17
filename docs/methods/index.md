@@ -16,6 +16,10 @@ Definitions below are reconstructed from the current code, not a claim of indepe
 
 ## Implemented registry metrics
 
+Optional trajectory reconstruction backends are documented separately in
+[GPFA backends](gpfa-backends.md), including their pinned dependencies,
+coordinate conventions and inference/validation limits.
+
 The linked existing metric pages are the detailed per-method contracts: assumptions, defaults, mathematical definitions, invalid conditions and references. Their source implementations are indexed explicitly here to avoid copying those contracts into a second authoritative directory.
 
 | Name | Scientific quantity / main scale dependence | Definition and source |
