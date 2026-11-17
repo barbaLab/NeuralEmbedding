@@ -5,8 +5,8 @@ function [E, W, VarExplained] = findEmbedding(obj, type, projectOnly)
         projectOnly = false;
     end
     assert(isscalar(obj), 'embedding:Population', 'Fit one population object at a time.');
-    assert(any(strcmpi(type, {'PCA', 'SmoothPCA', 'FA', 'GPFA'})), ...
-        'embedding:UnsupportedMethod', 'Supported methods are PCA, FA and GPFA. See deprecated/README.md for retired APIs.');
+    assert(any(strcmpi(type, [embedding.methods(), {'SmoothPCA'}])), ...
+        'embedding:UnsupportedMethod', 'See embedding.methods for supported projection methods.');
     if strcmpi(type, 'SmoothPCA')
         type = 'PCA';
     end

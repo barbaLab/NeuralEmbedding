@@ -7,7 +7,7 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
     end
     numericalOptions = performance.backends(numericalOptions);
     p = embedding.options(p);
-    method = upper(validatestring(method, {'PCA', 'FA', 'GPFA'}));
+    method = upper(validatestring(method, embedding.methods()));
     assert(prepared.schemaVersion == 1 && strcmp(prepared.method, method), 'embedding:Preparation', ...
         'Prepared method differs.');
     model = prepared.model;
@@ -20,6 +20,12 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
         'embedding:Rank', 'Requested dimension exceeds available nonconstant units (FA/GPFA require d<N).');
     assert(prepared.numericalRank >= p.dimension, 'embedding:Rank', ...
         'Training data have insufficient numerical rank.');
+    if startsWith(method, 'GPFA_')
+        assert(isequal(numericalOptions, performance.backends()), 'embedding:BackendOptions', ...
+            'Classical numerical solver overrides do not apply to optional GPFA methods.');
+        [model, result] = embedding.internal.fitAlternativeGPFA(prepared, method, p);
+        return
+    end
     model.options = p;
     model.fitTimeUTC = char(datetime('now', 'TimeZone', 'UTC'));
     y = prepared.y;

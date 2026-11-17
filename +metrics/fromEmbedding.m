@@ -8,6 +8,10 @@ function in = fromEmbedding(model, inference, counts, timeSeconds, metadata)
         'causal', false, 'supervision', 'unsupervised', 'latentTransform', model.orthTransform, ...
         'observationTransform', model.options.transform, 'featureScale', model.scale);
     metadata.preprocessing = model.options;
+    if strcmp(model.method, 'GPFA_MGPLVM')
+        metadata.coordinates.name = 'nativePosteriorMean';
+        metadata.coordinates.units = 'latent GP units; descending ARD prior scale';
+    end
     metadata.model = model;
     metadata.rawCounts = counts(:);
     metadata.unitIDs = model.inputUnitIds;

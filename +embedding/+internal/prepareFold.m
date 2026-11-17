@@ -24,7 +24,7 @@ function prepared = prepareFold(D, method, p, foldMeta)
     end
     p = embedding.options(p);
     D = datareader.trials(D);
-    method = upper(validatestring(method, {'PCA', 'FA', 'GPFA'}));
+    method = upper(validatestring(method, embedding.methods()));
     assert(strcmp(method, 'PCA') || p.smoothWidthMs == 0, 'embedding:Presmoothing', ...
         'FA/GPFA require unsmoothed counts; smoothWidthMs must be zero.');
     token = performance.recordStage('training fold preparation');  %#ok<NASGU>

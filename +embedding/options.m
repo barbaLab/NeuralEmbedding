@@ -24,6 +24,8 @@ function p = options(p)
 %       gpNoise                — 1e-3
 %       nStarts                — 1
 %       verbose                — false
+%       gpfaBackend            — optional GPFA solver struct; see
+%                                embedding.gpfaBackendOptions
 %
 %   INPUTS:
 %       p — (optional) user parameter struct
@@ -59,7 +61,8 @@ function p = options(p)
         'startTauMs', 100, ...
         'gpNoise', 1e-3, ...
         'nStarts', 1, ...
-        'verbose', false);
+        'verbose', false, ...
+        'gpfaBackend', struct());
 
     % Reject unknown fields
     unknown = setdiff(fieldnames(p), fieldnames(d));
@@ -72,6 +75,8 @@ function p = options(p)
             p.(f) = d.(f);
         end
     end
+
+    p.gpfaBackend = embedding.gpfaBackendOptions(p.gpfaBackend);
 
     % Validate numeric ranges
     validateattributes(p.dimension, {'numeric'}, {'scalar', 'integer', 'positive'});

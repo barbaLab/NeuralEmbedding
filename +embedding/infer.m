@@ -1,4 +1,4 @@
-function out = infer(model, D, observedUnits, unitIds)
+function out = infer(model, D, observedUnits, unitIds, options)
 % INFER Infer latent states from a fitted model on new trials.
 %
 %   DESCRIPTION
@@ -15,6 +15,13 @@ function out = infer(model, D, observedUnits, unitIds)
 %       D               — cell array of count trials (nUnits x nBins)
 %       observedUnits   — (optional) original-row logical mask of observed units
 %       unitIds         — (optional) unit ID vector matching training order
+%       options         — (optional) scalar struct, GPFA_* models only:
+%                         ForceInference (false): GPFA_MGPLVM optimizes the
+%                           test-latent posterior even for the identical
+%                           training counts instead of replaying them.
+%                         Inference: struct overriding the infer*/scoreMcSamples
+%                           fields of options.gpfaBackend; fitted parameters
+%                           are never changed.
 %
 %   OUTPUTS:
 %       out.latent               — per-trial latent states (orthogonalized)
@@ -25,6 +32,7 @@ function out = infer(model, D, observedUnits, unitIds)
 %       out.unitIds              — retained unit IDs
 %       out.observedUnits        — observed-unit mask
 %       out.observationSpace     — description of output space
+%       out.inference            — GPFA_* backend inference diagnostics
 %
 %   USAGE:
 %       out = infer(model, D);
@@ -33,6 +41,9 @@ function out = infer(model, D, observedUnits, unitIds)
     perfScope = performance.recordStage('embedding.infer');  %#ok<NASGU>
     assert(model.schemaVersion == 2, ...
         'embedding:Schema', 'Refit with the current model format.');
+    if nargin < 5
+        options = struct();
+    end
 
     D = datareader.trials(D);
     n = numel(model.unitMask);
@@ -40,7 +51,7 @@ function out = infer(model, D, observedUnits, unitIds)
     assert(size(D{1}, 1) == n, ...
         'embedding:Units', 'Input row count differs from training.');
 
-    if nargin >= 4
+    if nargin >= 4 && ~isempty(unitIds)
         assert(isequal(string(unitIds(:)), model.inputUnitIds), ...
             'embedding:UnitOrder', 'Matched unit IDs/order differ from training.');
     end
@@ -53,6 +64,24 @@ function out = infer(model, D, observedUnits, unitIds)
     observedUnits = observedUnits(:);
     obs = observedUnits(model.unitMask);
     assert(any(obs), 'embedding:Mask', 'No retained observations remain.');
+
+    if startsWith(model.method, 'GPFA_')
+        known = struct('ForceInference', false, 'Inference', struct());
+        assert(isstruct(options) && isscalar(options) && ...
+            isempty(setdiff(fieldnames(options), fieldnames(known))), ...
+            'embedding:InferOptions', 'Unknown inference option; see help embedding.infer.');
+        for f = string(fieldnames(known))'
+            if ~isfield(options, f)
+                options.(f) = known.(f);
+            end
+        end
+        validateattributes(options.ForceInference, {'logical'}, {'scalar'});
+        model = embedding.internal.withInferenceOptions(model, options.Inference);
+        out = embedding.internal.inferAlternativeGPFA(model, D, observedUnits, options.ForceInference);
+        return
+    end
+    assert(isstruct(options) && isempty(fieldnames(options)), 'embedding:InferOptions', ...
+        'Inference options apply only to the GPFA_* backends.');
 
     % Zero masked units
     for k = 1:numel(D)

@@ -2,7 +2,8 @@ function [model, result] = fit(D, method, p, numericalOptions)
 % FIT Training-only PCA, FA or GPFA model from binned count trials.
 %   model = embedding.fit(counts,method,fitOptions) accepts a numeric array
 %   or cells of neurons-by-time count matrices; unequal trial lengths are
-%   supported. METHOD is 'PCA', 'FA' or 'GPFA'.
+%   supported by PCA, FA, GPFA and GPFA_BLOCKINV. GPFA_MGPLVM and
+%   GPFA_FREQUENCY require equal lengths; see embedding.methods.
 %   [model,result] = embedding.fit(...) also infers the supplied training
 %   trials. RESULT follows embedding.infer's latent/prediction contract.
 %
@@ -35,7 +36,7 @@ function [model, result] = fit(D, method, p, numericalOptions)
     p = embedding.options(p);
     D = datareader.trials(D);
 
-    method = upper(validatestring(method, {'PCA', 'FA', 'GPFA'}));
+    method = upper(validatestring(method, embedding.methods()));
 
     prepared = embedding.internal.prepareFold(D, method, p);
 

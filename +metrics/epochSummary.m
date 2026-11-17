@@ -8,6 +8,9 @@ function out = epochSummary(model, inference, counts, times, events, epoch)
         'varianceCapture', NaN, 'dimensionMatchedCapture', NaN, ...
         'scaling', "unwhitened orthogonal observation coordinates", ...
         'inference', "offline; GPFA conditions on the complete inference interval");
+    if strcmp(model.method, 'GPFA_MGPLVM')
+        out.scaling = "native posterior mean, ordered by ARD prior scale";
+    end
     Y = embedding.transform(counts, model);
     target = {};
     residualValues = [];

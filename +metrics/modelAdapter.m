@@ -10,7 +10,30 @@ function a = modelAdapter(model)
     if isempty(model)
         return;
     end
-    if isfield(model, 'schemaVersion') && model.schemaVersion == 2 && isfield(model, 'method')
+    if isfield(model, 'schemaVersion') && model.schemaVersion == 2 && ...
+            isfield(model, 'method') && startsWith(model.method, 'GPFA_')
+        assert(ismember(string(model.method), string(embedding.methods())), ...
+            'metrics:Unsupported', 'Unknown GPFA backend.');
+        a.C = model.loadings;
+        a.scale = model.scale;
+        a.unitIDs = model.unitIds;
+        a.observationTransform = model.options.transform;
+        a.latentTransform = model.orthTransform;
+        a.capabilities.hasLoadings = true;
+        a.capabilities.canFitOnTrials = true;
+        a.capabilities.canMapToObservationGeometry = true;
+        a.capabilities.canTransformNewTrials = ~strcmp(model.method, 'GPFA_MGPLVM');
+        if strcmp(model.method, 'GPFA_BLOCKINV')
+            a.R = model.params.R;
+            a.K0 = eye(size(a.C, 2));
+            a.capabilities.hasObservationModel = true;
+            a.capabilities.hasPrivateCovariance = true;
+            a.capabilities.hasLatentMarginalCovariance = true;
+            a.capabilities.canInferWithObservationMask = true;
+        end
+        % Bayesian posterior-mean loadings alone do not define shared
+        % covariance. Do not claim those metrics without loading uncertainty.
+    elseif isfield(model, 'schemaVersion') && model.schemaVersion == 2 && isfield(model, 'method')
         assert(ismember(string(model.method), ["PCA", "FA", "GPFA"]), 'metrics:Unsupported', ...
             'Unknown model backend.');
         a.C = model.loadings;

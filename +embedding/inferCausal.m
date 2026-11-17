@@ -26,6 +26,9 @@ function out = inferCausal(model, D, unitIDs)
     if nargin < 3
         unitIDs = model.inputUnitIds;
     end
+    assert(ismember(string(model.method), ["PCA", "FA", "GPFA"]), ...
+        'embedding:UnsupportedInference', ...
+        'Causal prefix inference has not been validated for optional GPFA backends.');
 
     D = datareader.trials(D);
     assert(isequal(string(unitIDs(:)), model.inputUnitIds), ...
