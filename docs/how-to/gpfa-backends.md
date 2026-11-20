@@ -1,5 +1,10 @@
 # Fit optional GPFA backends
 
+For the new bounded process-worker implementation, see
+[concurrent GPFA fitting](gpfa-concurrent-fitting.md). That implementation is
+awaiting workstation validation; it does not extend the legacy `validateNE`
+reporting engine to optional GPFA methods.
+
 Use `installNeuralEmbedding` to install the Python stack and configure MATLAB;
 see [installation and release compatibility](../../INSTALLATION.md).
 R2024a uses Python 3.11; R2024b–R2025b accepts 3.11/3.12; R2026a/b also

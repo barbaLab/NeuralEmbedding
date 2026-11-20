@@ -64,6 +64,7 @@ def fit(values, lengths, options):
     Y = np.stack(trials).astype(np.float64 if dtype == torch.float64 else np.float32)
     n_trials, n_units, n_bins = Y.shape
     start = time.perf_counter()
+    started_unix = time.time()
     devices = [torch.device(device).index or 0] if device.startswith("cuda") else []
     rng_devices = list(range(torch.cuda.device_count())) if torch.cuda.is_available() else []
     try:
@@ -124,6 +125,7 @@ def fit(values, lengths, options):
                 "effectiveDimensionRule": "prior scale >= ardThreshold * maximum scale; diagnostic only",
                 "latentConvention": "posterior mean ordered by descending ARD prior scale; not orthogonalized",
                 "device": device, "precision": cfg["precision"], "fitSeconds": time.perf_counter()-start,
+                "fitStartedUnix": started_unix, "fitFinishedUnix": time.time(),
                 "warnings": [str(w.message) for w in caught],
                 "peakAllocatedBytes": torch.cuda.max_memory_allocated(device) if devices else 0,
                 "timescaleMs": tau.tolist(),

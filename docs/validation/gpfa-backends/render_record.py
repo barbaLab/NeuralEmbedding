@@ -24,6 +24,18 @@ assert all(row["Passed"] == "1" and row["Failed"] == "0" for row in core)
 coverage = pytest_coverage(run / "python-tests.xml", bool(bench["environment"]["cudaAvailable"]),
                            bool(record.get("config", {}).get("requireCUDA", False)), BRIDGE_TESTS)
 assert bool(bench["cuda"]["tested"]) == coverage["cudaAvailable"]
+concurrency = summary.get("concurrency")
+concurrency_text = "Concurrent fitting was not exercised by this run."
+if concurrency:
+    assert concurrency["status"] == "passed", "Concurrent fitting checks did not pass."
+    checks = concurrency["checks"]
+    concurrency_text = (
+        "Concurrent fitting checks passed for the explicitly selected modes. "
+        f"Exclusive GPU: {bool(checks.get('gpuExclusive', False))}; "
+        f"shared GPU: {bool(checks.get('gpuShared', False))}; "
+        f"multiple GPUs: {bool(checks.get('gpuMultiple', False))}. "
+        "Backend interval overlap does not establish simultaneous CUDA kernels or a speedup."
+    )
 relative = run.relative_to(base).as_posix()
 rows = []
 for item in bench["records"]:
@@ -93,6 +105,8 @@ GPU: {bench["environment"]["gpu"]}.
   findings and the findings for the new code for review.
 
 ## Matched synthetic workload
+
+{concurrency_text}
 
 18 units, 5 trials, 100 bins/trial, dimension 3, seed 17, float64.
 Timings include the ordinary fit/inference boundary and exclude installation.

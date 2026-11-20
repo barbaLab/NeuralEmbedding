@@ -9,8 +9,16 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
         pythonExe
         realSource
         options.RequireCUDA (1,1) logical = false
+        options.Concurrency (1,1) logical = false
+        options.SharedGPU (1,1) logical = false
+        options.GPUDevices (1,:) double = 0
     end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    assert(~options.SharedGPU || (options.Concurrency && options.RequireCUDA), ...
+        'validation:Options', 'SharedGPU requires Concurrency=true and RequireCUDA=true.');
+    if options.Concurrency
+        execution.gpfaOptions(struct('GPUDevices', options.GPUDevices));
+    end
     assert(strcmp(pwd, root), 'validation:Root', 'Run from the repository root.');
     assert(~isfolder(outputDir) && ~isfile(outputDir), 'validation:Output', 'Use a new output directory.');
     assert(isfile(realSource), 'validation:RealSource', 'Real-data source file is missing.');
@@ -36,7 +44,8 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
     config = struct('coreSuite', 'tests, IncludeSubfolders=false', ...
         'optionalSteps', 500, 'realSteps', 100, 'seed', 17, ...
         'matlabRelease', policy.release, 'pythonVersion', environment.interpreter.version, ...
-        'pythonExe', string(pythonExe), 'requireCUDA', options.RequireCUDA);
+        'pythonExe', string(pythonExe), 'requireCUDA', options.RequireCUDA, ...
+        'concurrency', options.Concurrency, 'sharedGPU', options.SharedGPU, 'gpuDevices', options.GPUDevices);
     source = gpfaValidationSource(outputDir, config);
     started = tic;
     tests = runtests('tests', 'IncludeSubfolders', false);
@@ -78,6 +87,10 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
     real = rmfield(real, {'sourceFile', 'animal', 'session', 'trialIDs', 'unitIDs'});
     real.source = source;
     writeJSON(fullfile(outputDir, 'real-smoke.json'), real);
+    if options.Concurrency
+        summary.concurrency = runGPFAConcurrencyValidation(fullfile(outputDir, 'concurrency'), string(pythonExe), ...
+            RequireCUDA=options.RequireCUDA, SharedGPU=options.SharedGPU, GPUDevices=options.GPUDevices);
+    end
     summary.totalSeconds = toc(started);
     summary.sourceRevision = source.sourceRevision;
     writeJSON(fullfile(outputDir, 'summary.json'), summary);

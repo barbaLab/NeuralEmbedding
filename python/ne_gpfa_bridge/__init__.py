@@ -5,6 +5,22 @@ from .common import backend_info
 def info_json():
     return json.dumps(backend_info())
 
+
+def release_cuda_cache_json(device):
+    """Release unused model allocations between independent worker tasks.
+
+    Only empty the allocator cache after the full MATLAB task has completed.
+    Active tensors and the CUDA context remain owned by the Python process.
+    """
+    import gc
+    import torch
+    gc.collect()
+    torch.cuda.synchronize(device)
+    with torch.cuda.device(device):
+        torch.cuda.empty_cache()
+    return json.dumps({"allocatedBytes": torch.cuda.memory_allocated(device),
+                       "reservedBytes": torch.cuda.memory_reserved(device)})
+
 def run_mat(input_path, output_path, backend, mode="fit"):
     from scipy.io import loadmat, savemat
     from . import blockinv_backend, mgplvm_backend

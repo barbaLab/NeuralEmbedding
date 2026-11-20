@@ -12,11 +12,19 @@ function result = runInstalledGPFAValidation(realSource, options)
         options.Setup (1,1) logical = false
         options.Environment (1,1) string = ""
         options.RequireCUDA (1,1) logical = false
+        options.Concurrency (1,1) logical = false
+        options.SharedGPU (1,1) logical = false
+        options.GPUDevices (1,:) double = 0
         options.TorchBackend (1,1) string {mustBeMember(options.TorchBackend, ...
             ["default", "cpu", "cu124"])} = "default"
         options.Launcher (1,1) string = ""
     end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    assert(~options.SharedGPU || (options.Concurrency && options.RequireCUDA), ...
+        'validation:Options', 'SharedGPU requires Concurrency=true and RequireCUDA=true.');
+    if options.Concurrency
+        execution.gpfaOptions(struct('GPUDevices', options.GPUDevices));
+    end
     oldFolder = pwd;
     oldPath = path;
     cleanup = onCleanup(@()restoreSession(oldFolder, oldPath));
@@ -80,7 +88,8 @@ function result = runInstalledGPFAValidation(realSource, options)
     if ~isfolder(fileparts(logFile)), mkdir(fileparts(logFile)); end
     fprintf('New output directory: %s\n', outputDir);
     try
-        summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource, RequireCUDA=options.RequireCUDA);
+        summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource, RequireCUDA=options.RequireCUDA, ...
+            Concurrency=options.Concurrency, SharedGPU=options.SharedGPU, GPUDevices=options.GPUDevices);
         writeJSON(fullfile(outputDir, 'launcher-preflight.json'), result);
         writeJSON(fullfile(outputDir, 'launcher-options.json'), options);
         if strlength(launcherSource) > 0

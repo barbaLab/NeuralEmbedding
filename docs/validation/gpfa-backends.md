@@ -7,6 +7,12 @@ evidence; they are not distributed as part of the source checkout.
 
 ## Final validation on MATLAB 2024--2026
 
+The new [concurrent fitting implementation](../how-to/gpfa-concurrent-fitting.md)
+has not been validated yet. On the workstation, add `Concurrency=true` to the
+launcher to exercise its integration checks; add `RequireCUDA=true, SharedGPU=true`
+to require demonstrated overlapping GPU fits. Default runs do not claim concurrent
+fitting coverage. The standalone runner is `runGPFAConcurrencyValidation`.
+
 The installed-environment launcher covers **R2024a, R2024b, R2025a, R2025b,
 R2026a and R2026b**. It selects an existing Python environment only when both
 MATLAB's compatibility rules and the pinned GPFA stack accept that interpreter.

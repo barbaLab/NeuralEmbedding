@@ -60,6 +60,7 @@ def backend_info():
             packages[name] = {"version": "", "commit": "", "source": ""}
     report = {"python": platform.python_version(), "executable": sys.executable,
               "packages": packages, "expectedCommits": PINS, "cudaAvailable": False,
+              "cudaDeviceCount": 0, "cudaDevices": [],
               "sources": {key: source_identity(key) for key in PINS},
               "bridge": bridge_identity()}
     if packages["torch"]["version"]:
@@ -67,6 +68,13 @@ def backend_info():
         report.update(cudaAvailable=torch.cuda.is_available(),
                       torchVersion=torch.__version__, cudaVersion=torch.version.cuda or "")
         report["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else ""
+        if report["cudaAvailable"]:
+            report["cudaDeviceCount"] = torch.cuda.device_count()
+            for index in range(report["cudaDeviceCount"]):
+                properties = torch.cuda.get_device_properties(index)
+                report["cudaDevices"].append({"index": index, "name": properties.name,
+                                              "uuid": str(getattr(properties, "uuid", "")),
+                                              "totalMemoryBytes": properties.total_memory})
     return report
 
 def trials_from_matrix(values, lengths, dimension=None, equal=False):

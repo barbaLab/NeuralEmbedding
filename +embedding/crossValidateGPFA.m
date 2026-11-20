@@ -18,6 +18,9 @@ function out = crossValidateGPFA(D, method, dims, opts)
 %   Other fields: folds (5), seed (1), foldMode ('blocked'|'random'), groupIds,
 %   outerFoldId (explicit per-trial fold IDs), trialIds, fitOptions,
 %   targetFraction (.2, leaveUnitOut), inference (bGPFA overrides), keepLatents.
+%   execution (struct): execution.gpfaOptions, including ExecutionMode='cohort',
+%   PythonExecutable, GPUDevices, MaxFitsPerGPU and CheckpointDirectory.
+%   Parallelize folds OR independent sessions; nested process pools are rejected.
 %
 %   Folds, targets and seeds are shared by all candidate dimensions. A failed
 %   fit or evaluation stays in out.summary and out.byDimension; a dimension
@@ -32,7 +35,7 @@ function out = crossValidateGPFA(D, method, dims, opts)
     end
     known = struct('mode', 'trialScore', 'folds', 5, 'seed', 1, 'foldMode', 'blocked', ...
         'groupIds', [], 'outerFoldId', [], 'trialIds', strings(0, 1), 'fitOptions', struct(), ...
-        'targetFraction', .2, 'inference', struct(), 'keepLatents', false);
+        'targetFraction', .2, 'inference', struct(), 'keepLatents', false, 'execution', struct());
     assert(isstruct(opts) && isscalar(opts) && isempty(setdiff(fieldnames(opts), fieldnames(known))), ...
         'embedding:CVOptions', 'Unknown crossValidateGPFA option.');
     for f = string(fieldnames(known))'
@@ -69,9 +72,32 @@ function out = crossValidateGPFA(D, method, dims, opts)
     end
 
     records = cell(numel(dims), opts.folds);
-    for kk = 1:numel(dims)
-        for ff = 1:opts.folds
-            records{kk, ff} = runFold(D, method, dims(kk), kk, ff, outer, trialIds, baseOptions, opts);
+    tasks = repmat(struct('id', "", 'kind', 'fold', 'method', method, 'counts', [], ...
+        'fitOptions', baseOptions, 'parameters', struct()), numel(records), 1);
+    scientificOptions = rmfield(opts, 'execution');
+    for job = 1:numel(records)
+        [kk, ff] = ind2sub(size(records), job);
+        tasks(job).id = "dimension-"+dims(kk)+"-fold-"+ff;
+        tasks(job).counts = D;
+        tasks(job).fitOptions.dimension = dims(kk);
+        tasks(job).parameters = struct('dimensionIndex', kk, 'fold', ff, 'outer', outer, ...
+            'trialIds', trialIds, 'options', scientificOptions);
+    end
+    executionRun = execution.runGPFATasks(tasks, opts.execution);
+    for job = 1:numel(records)
+        record = executionRun.records{job};
+        if isempty(record)
+            failure = struct('identifier', 'execution:GPFANotRun', 'message', 'Task was not run.');
+            records{job} = embedding.internal.runGPFACVTask(tasks(job), failure);
+        elseif isempty(record.value)
+            records{job} = embedding.internal.runGPFACVTask(tasks(job), record.error);
+        else
+            records{job} = record.value;
+            if strcmp(record.status, 'failed') && strlength(string(records{job}.error)) == 0
+                records{job}.inferenceStatus = "failed";
+                records{job}.error = record.error.message;
+                records{job}.errorIdentifier = record.error.identifier;
+            end
         end
     end
 
@@ -104,100 +130,7 @@ function out = crossValidateGPFA(D, method, dims, opts)
     out = struct('method', method, 'mode', string(opts.mode), 'candidateDimensions', dims, ...
         'outerFoldId', outer, 'folds', {records}, 'summary', summary, 'byDimension', byDimension, ...
         'selectedDimension', selected, 'selectionRule', rule, 'options', opts, ...
-        'scoreDefinition', firstScoreDefinition(records));
-end
-
-function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOptions, opts)
-% runFold Fit on one fold's training trials, then evaluate its held-out trials.
-    trainIdx = find(outer ~= fold);
-    testIdx = find(outer == fold);
-    p = baseOptions;
-    p.dimension = dimension;
-    p.seed = opts.seed+100*dimIdx+fold;
-    p.smoothWidthMs = 0; % GPFA-family models require unsmoothed counts.
-    r = struct('method', method, 'mode', string(opts.mode), 'dimension', dimension, 'fold', fold, ...
-        'trainTrialIdx', trainIdx, 'testTrialIdx', testIdx, 'trainTrialIds', trialIds(trainIdx), ...
-        'testTrialIds', trialIds(testIdx), 'seed', p.seed, 'fitOptions', p, ...
-        'fitStatus', "failed", 'inferenceStatus', "not run", 'fitConverged', false, ...
-        'primaryName', "", 'primary', NaN, 'mse', NaN, 'r2Constant', NaN, ...
-        'fitSeconds', NaN, 'evaluateSeconds', NaN, 'score', [], 'prediction', [], ...
-        'inferenceType', "", 'isOutOfSampleInference', false, 'isPredictiveScore', false, ...
-        'observedUnitIdx', [], 'targetUnitIdx', [], 'device', "", 'precision', "", ...
-        'warnings', strings(0, 1), 'latent', [], 'error', '', 'errorIdentifier', '');
-    try
-        timer = tic;
-        model = embedding.fit(D(trainIdx), method, p);
-        r.fitSeconds = toc(timer);
-        r.fitStatus = "ok";
-        r.fitConverged = logical(model.fitDiagnostics.converged);
-        if isfield(model, 'backendInfo') && isfield(model.backendInfo, 'device')
-            r.device = string(model.backendInfo.device);
-            r.precision = string(model.backendInfo.precision);
-            r.warnings = string(model.backendInfo.warnings(:));
-        end
-    catch ex
-        r.error = ex.message;
-        r.errorIdentifier = ex.identifier;
-        return
-    end
-    try
-        timer = tic;
-        switch opts.mode
-            case 'trialScore'
-                score = embedding.scoreTrials(model, D(testIdx), [], inferenceArguments(method, opts));
-                r.score = score;
-                r.primaryName = score.name;
-                r.primary = score.perObservation;
-                r.inferenceType = "posterior-from-all-test-units";
-                r.isOutOfSampleInference = true;
-            case 'leaveUnitOut'
-                targets = chooseTargets(model, opts, fold);
-                prediction = embedding.predictUnits(model, D(testIdx), targets, ...
-                    struct('Inference', opts.inference, 'LogDensity', true));
-                r.prediction = rmfield(prediction, {'trials', 'actual', 'latent'});
-                r.primaryName = "r2Constant";
-                r.primary = prediction.score.r2Constant;
-                r.mse = prediction.score.mse;
-                r.r2Constant = prediction.score.r2Constant;
-                r.inferenceType = prediction.inferenceType;
-                r.isOutOfSampleInference = true;
-                r.isPredictiveScore = prediction.isPredictiveScore;
-                r.observedUnitIdx = prediction.observedUnitIdx;
-                r.targetUnitIdx = prediction.targetUnitIdx;
-            case 'latentInference'
-                inferred = embedding.infer(model, D(testIdx), [], [], inferenceArguments(method, opts));
-                r.latent = inferred.latent;
-                r.inferenceType = "posterior-from-all-test-units";
-                r.isOutOfSampleInference = true;
-        end
-        r.evaluateSeconds = toc(timer);
-        r.inferenceStatus = "ok";
-        if opts.keepLatents && isempty(r.latent) && strcmp(opts.mode, 'trialScore')
-            r.latent = embedding.infer(model, D(testIdx), [], [], inferenceArguments(method, opts)).latent;
-        end
-    catch ex
-        r.inferenceStatus = "failed";
-        r.error = ex.message;
-        r.errorIdentifier = ex.identifier;
-    end
-end
-
-function targets = chooseTargets(model, opts, fold)
-% chooseTargets Seeded target units among retained rows; shared by all dimensions of a fold.
-    retained = find(model.unitMask(:));
-    nTarget = min(numel(retained)-1, max(1, round(opts.targetFraction*numel(retained))));
-    assert(nTarget >= 1, 'embedding:PredictionUnits', 'Leave-unit-out needs at least two retained units.');
-    stream = RandStream('mt19937ar', 'Seed', opts.seed+fold);
-    targets = sort(retained(randperm(stream, numel(retained), nTarget)));
-end
-
-function arguments = inferenceArguments(method, opts)
-% inferenceArguments Options struct for embedding.infer; classical GPFA takes none.
-    if method == "GPFA"
-        arguments = struct();
-    else
-        arguments = struct('Inference', opts.inference);
-    end
+        'scoreDefinition', firstScoreDefinition(records), 'execution', executionRun);
 end
 
 function T = dimensionSummary(summary, dims, nFolds)
