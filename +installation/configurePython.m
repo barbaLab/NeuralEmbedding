@@ -2,6 +2,7 @@ function info = configurePython(root, policy, opts)
 % CONFIGUREPYTHON Select a supported base and prepare an isolated NE environment.
     if ispc, suffix = fullfile('Scripts', 'python.exe'); else, suffix = fullfile('bin', 'python'); end
     target = fullfile(opts.Environment, suffix);
+    installation.assertTorchSetupAllowed(opts.Mode, opts.TorchBackend, pyenv, target);
     if strlength(opts.PythonExecutable) > 0
         assert(isfile(opts.PythonExecutable), 'installation:PythonExecutable', ...
             'PythonExecutable does not exist: %s.', opts.PythonExecutable);
@@ -54,7 +55,8 @@ function info = configurePython(root, policy, opts)
     requirements = fullfile(root, installation.manifest().requirements);
     requirements = [requirements; opts.ExtraRequirements(:)];
     assert(all(isfile(requirements)), 'installation:Requirements', 'A requirements file is missing.');
-    args = [opts.Mode, "--environment", opts.Environment, "--backend-dir", fullfile(root, 'python'), "--verify-gpfa"];
+    args = [opts.Mode, "--environment", opts.Environment, "--backend-dir", fullfile(root, 'python'), ...
+        "--verify-gpfa", "--torch-backend", opts.TorchBackend];
     for file = requirements'
         args = [args, "--requirements", file]; %#ok<AGROW>
     end

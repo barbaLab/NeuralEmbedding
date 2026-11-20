@@ -43,6 +43,9 @@ jobs:
       - name: Check Python installer bootstrap
         run: python -m unittest discover -s python/tests -p test_install.py -v
 
+      - name: Check validation coverage accounting
+        run: python -m unittest discover -s python/tests -p test_validation.py -v
+
       - name: Set up MATLAB and required toolboxes
         uses: matlab-actions/setup-matlab@v3
         with:

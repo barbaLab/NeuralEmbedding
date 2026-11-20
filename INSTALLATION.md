@@ -80,7 +80,32 @@ bridge. GitHub commit requirements use immutable archives so Git is not needed.
 The installer records its report, Python package freeze, resolved requirements,
 source fingerprints and install log under `.neuralembedding`. This directory is
 ignored by Git. GPU drivers and CUDA-specific PyTorch wheels remain an explicit
-optional configuration; see [GPFA setup](docs/how-to/gpfa-backends.md).
+optional choice; see below and [GPFA setup](docs/how-to/gpfa-backends.md).
+
+## Select Torch during installation
+
+Torch is already part of the GPFA requirements. To install the CUDA 12.4 build
+as part of toolbox setup, start a fresh MATLAB session and run:
+
+```matlab
+installReport = installNeuralEmbedding(TorchBackend="cu124", ...
+    ExtraRequirements=fullfile(pwd, 'python', 'requirements-validation.txt'));
+assert(installReport.ready);
+```
+
+`TorchBackend="default"` keeps an existing compatible build and uses normal
+requirements installation for a new environment. `"cpu"` explicitly selects
+the CPU build; `"cu124"` selects the CUDA 12.4 build of the pinned Torch version.
+The workstation needs an NVIDIA GPU and driver compatible with that build.
+These wheel indexes are published in the [PyTorch previous-version instructions](https://pytorch.org/get-started/previous-versions/#v260).
+
+The selected Torch wheel is installed before the remaining Python requirements
+and before MATLAB loads Python. An existing CPU wheel is replaced when CUDA
+is selected; an already matching build is reused. Setup verifies the runtime,
+CUDA availability and a small GPU operation before reporting GPU readiness.
+GPU driver/kernel incompatibility remains an installation failure rather than
+being accepted as working GPU support. Explicit build installation into an
+environment already loaded by MATLAB requires a MATLAB restart first.
 
 ## Batch use and future dependencies
 
@@ -94,6 +119,11 @@ requirements to its requirements list or pass additional files:
 ```matlab
 report = installNeuralEmbedding(ExtraRequirements="custom/requirements-extra.txt");
 ```
+
+Full GPFA validation also needs `python/requirements-validation.txt`.
+The [validation launcher](docs/validation/gpfa-backends.md) selects a compatible
+environment for the running MATLAB release and can install those extras with
+`Setup=true`. This avoids reusing a Python 3.12/3.13 environment on R2024a.
 
 Conflicting requirements fail installation. Keep compatible versions explicit
 when extending the stack. MATLAB compatibility selection is tested for all six

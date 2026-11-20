@@ -16,16 +16,20 @@ python -m venv .gpfa-dev/venv
 .gpfa-dev/venv/Scripts/python -m pip install -r python/requirements-gpfa.txt
 ```
 
-For CUDA, install the compatible PyTorch wheel explicitly. The tested Windows
-configuration uses PyTorch 2.6.0+cu124, CUDA wheel runtime 12.4, and NVIDIA driver
-592.82. The driver must support the selected wheel; a GPU is optional.
+For CUDA setup, select the build during installation in a fresh MATLAB session:
 
-```powershell
-.gpfa-dev/venv/Scripts/python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-.gpfa-dev/venv/Scripts/python -m pip install -r python/requirements-gpfa.txt
+```matlab
+installReport = installNeuralEmbedding(TorchBackend="cu124");
+assert(installReport.ready);
 ```
 
-Configure MATLAB before its Python session is loaded:
+This installs the CUDA 12.4 build of the pinned PyTorch 2.6.0 before MATLAB loads
+Python, then verifies a GPU operation. The GPU and NVIDIA driver must support
+that build. The prior Windows reference used driver 592.82. A GPU is optional;
+`TorchBackend="default"` preserves a compatible installed build, while `"cpu"`
+explicitly selects a CPU build. The installer already configures its environment.
+
+For the manual environment above, configure MATLAB before Python is loaded:
 
 ```matlab
 setupNeuralEmbedding;

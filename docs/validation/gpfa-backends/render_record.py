@@ -7,9 +7,10 @@ import hashlib
 import json
 import sys
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 base = Path(__file__).resolve().parent
+sys.path.insert(0, str(base.parents[2] / "python"))
+from ne_validation import BRIDGE_TESTS, pytest_coverage
 run = (base / sys.argv[1]).resolve()
 record = json.loads((run / "run-record.json").read_text())
 for artifact in record["artifacts"]:
@@ -20,9 +21,9 @@ bench = json.loads((run / "benchmark" / "benchmark.json").read_text())
 core = list(csv.DictReader((run / "matlab-tests.csv").open(newline="")))
 assert len(core) == summary["total"]
 assert all(row["Passed"] == "1" and row["Failed"] == "0" for row in core)
-xml = ET.parse(run / "python-tests.xml").getroot()
-cases = xml.findall(".//testcase")
-assert all(c.find("failure") is None and c.find("error") is None and c.find("skipped") is None for c in cases)
+coverage = pytest_coverage(run / "python-tests.xml", bool(bench["environment"]["cudaAvailable"]),
+                           bool(record.get("config", {}).get("requireCUDA", False)), BRIDGE_TESTS)
+assert bool(bench["cuda"]["tested"]) == coverage["cudaAvailable"]
 relative = run.relative_to(base).as_posix()
 rows = []
 for item in bench["records"]:
@@ -78,8 +79,9 @@ GPU: {bench["environment"]["gpu"]}.
 
 - MATLAB core suite: **{len(core)}/{len(core)} passed**, no failures or incomplete tests;
   [individual results]({relative}/matlab-tests.csv).
-- Python bridge: **{len(cases)}/{len(cases)} passed**, including CPU/CUDA,
-  float32 recovery, dependency errors and bridge identity;
+- Python validation: **{coverage['passed']}/{coverage['total']} passed**,
+  **{coverage['skippedCount']} skipped**. Coverage: **{coverage['scope']}**.
+  Float32 recovery, dependency errors and bridge identity are included;
   [JUnit results]({relative}/python-tests.xml).
 - [Real-data smoke]({relative}/real-smoke.json): all three backends fit, plot,
   save/load, replay and consume the trajectory metric on the documented subset.
@@ -144,11 +146,9 @@ scores are comparable only within one backend, and latents inferred from all tes
 units are reconstruction, not predictive validation. Existing classical
 CV/causal contracts and Bayesian covariance-metric restrictions are retained.
 
-This record supersedes the earlier unlinked 129-test count and timing table.
-The earlier regression CSV contains 145 passing tests; the current count is
-derived above from a new run including the corrective provenance tests.
-Earlier pin-check failures remain historical; their cause is not established
-by this record. No new scientific endpoint or R03 result is introduced.
+Counts and coverage above come from this run's checksummed artifacts. Older
+records do not establish coverage for changed code or environments. No new
+scientific endpoint or R03 result is introduced.
 """
 (base / "README.md").write_text(page, encoding="utf-8")
 print("Generated validation page from verified artifacts:", relative)

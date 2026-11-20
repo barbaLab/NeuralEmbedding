@@ -7,6 +7,9 @@ function report = installNeuralEmbedding(opts)
 %   PythonSource is "auto", "matlab", or "python.org". Auto prefers an existing
 %   compatible Python, then MATLAB's R2026b support package, then python.org.
 %   ExtraRequirements adds requirement files for future Python extensions.
+%   TorchBackend="default" preserves a compatible build; "cpu" or "cu124"
+%   selects a build before MATLAB loads Python. CUDA needs a compatible NVIDIA
+%   GPU/driver; setup verifies a small CUDA operation.
 %   Prompt=false never waits for input; licensed products needing a manual
 %   installation are reported as incomplete. Loaded Python is never terminated.
     arguments
@@ -20,6 +23,8 @@ function report = installNeuralEmbedding(opts)
         opts.PythonSource (1,1) string {mustBeMember(opts.PythonSource, ...
             ["auto", "matlab", "python.org"])} = "auto"
         opts.ExtraRequirements string = strings(0,1)
+        opts.TorchBackend (1,1) string {mustBeMember(opts.TorchBackend, ...
+            ["default", "cpu", "cu124"])} = "default"
         opts.SavePath (1,1) logical = false
     end
     paths = setupNeuralEmbedding();

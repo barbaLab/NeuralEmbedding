@@ -1,13 +1,42 @@
-function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource)
+function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource, options)
 % RUNGPFACORRECTIVEVALIDATION Fresh source-bound review evidence in a new folder.
 %   Run from repository root. Private real-data objects/plots stay under
 %   .gpfa-dev; only the source hash, subset description and status are exported.
-    assert(~isfolder(outputDir), 'validation:Output', 'Use a new output directory.');
-    mkdir(outputDir);
+%   Supports R2024a--R2026b with a compatible interpreter. RequireCUDA=true
+%   requires full GPU coverage; CPU runs retain explicit CUDA skip records.
+    arguments
+        outputDir
+        pythonExe
+        realSource
+        options.RequireCUDA (1,1) logical = false
+    end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     assert(strcmp(pwd, root), 'validation:Root', 'Run from the repository root.');
+    assert(~isfolder(outputDir) && ~isfile(outputDir), 'validation:Output', 'Use a new output directory.');
+    assert(isfile(realSource), 'validation:RealSource', 'Real-data source file is missing.');
+    policy = installation.compatiblePython(version('-release'));
+    environment = installation.pythonProbe(pythonExe, root, ["verify", ...
+        "--requirements", fullfile(root, 'python', 'requirements-gpfa.txt'), ...
+        "--requirements", fullfile(root, 'python', 'requirements-validation.txt'), ...
+        "--backend-dir", fullfile(root, 'python'), "--verify-gpfa"]);
+    [valid, reason] = installation.validPython(environment.interpreter, policy);
+    assert(valid, 'validation:PythonCompatibility', '%s', reason);
+    assert(~options.RequireCUDA || environment.backends.cudaAvailable, ...
+        'validation:CUDA', 'CUDA coverage was required, but the selected environment cannot use CUDA.');
+    configured = pyenv;
+    same = strcmp(replace(string(configured.Executable), '\', '/'), replace(string(pythonExe), '\', '/'));
+    if ispc, same = strcmpi(replace(string(configured.Executable), '\', '/'), replace(string(pythonExe), '\', '/')); end
+    assert(configured.Status ~= "Loaded" || (same && configured.ExecutionMode == "OutOfProcess"), ...
+        'validation:RestartPython', 'Restart MATLAB before changing the loaded Python environment.');
+    if configured.Status ~= "Loaded"
+        pyenv('Version', pythonExe, 'ExecutionMode', 'OutOfProcess');
+    end
+    embedding.checkGPFAEnvironment(pythonExe);
+    mkdir(outputDir);
     config = struct('coreSuite', 'tests, IncludeSubfolders=false', ...
-        'optionalSteps', 500, 'realSteps', 100, 'seed', 17);
+        'optionalSteps', 500, 'realSteps', 100, 'seed', 17, ...
+        'matlabRelease', policy.release, 'pythonVersion', environment.interpreter.version, ...
+        'pythonExe', string(pythonExe), 'requireCUDA', options.RequireCUDA);
     source = gpfaValidationSource(outputDir, config);
     started = tic;
     tests = runtests('tests', 'IncludeSubfolders', false);
@@ -26,14 +55,25 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource)
         end
     end
     writeJSON(fullfile(outputDir, 'code-analyzer.json'), analysis);
-    pyenv('Version', pythonExe, 'ExecutionMode', 'OutOfProcess');
-    pytestCommand = sprintf('"%s" -m pytest "%s" -q --junitxml="%s"', pythonExe, ...
-        fullfile(root, 'python', 'tests'), fullfile(outputDir, 'python-tests.xml'));
-    [pytestStatus, pytestOutput] = system(pytestCommand);
+    pytestCommand = installation.command(pythonExe, ["-m", "pytest", ...
+        fullfile(root, 'python', 'tests'), "-q", "--junitxml="+string(fullfile(outputDir, 'python-tests.xml'))]);
+    [pytestStatus, pytestOutput] = system(pytestCommand, '-echo');
     assert(pytestStatus == 0, 'validation:PythonTests', 'Python bridge tests failed:\n%s', pytestOutput);
+    coverageFile = fullfile(outputDir, 'python-coverage.json');
+    command = installation.command(pythonExe, [fullfile(root, 'python', 'ne_validation.py'), ...
+        fullfile(outputDir, 'python-tests.xml'), "--report", coverageFile, ...
+        "--cuda-available", string(double(environment.backends.cudaAvailable)), ...
+        "--require-cuda", string(double(options.RequireCUDA))]);
+    [coverageStatus, coverageOutput] = system(command);
+    assert(coverageStatus == 0, 'validation:PythonCoverage', '%s', coverageOutput);
+    summary.python = jsondecode(fileread(coverageFile));
     addpath(fullfile(root, 'benchmarks'));
     summary.benchmark = run_gpfa_backends(fullfile(outputDir, 'benchmark'));
-    privateDir = fullfile(root, '.gpfa-dev', 'corrective-real-'+string(datetime('now', 'Format', 'yyyyMMdd_HHmmss')));
+    assert(logical(summary.benchmark.cuda.tested) == logical(environment.backends.cudaAvailable), ...
+        'validation:CUDACoverage', 'Benchmark CUDA coverage differs from the preflight environment.');
+    privateParent = fullfile(root, '.gpfa-dev');
+    if ~isfolder(privateParent), mkdir(privateParent); end
+    privateDir = string(tempname(privateParent))+"-real-smoke";
     real = runGPFARealSmoke(realSource, privateDir);
     real = rmfield(real, {'sourceFile', 'animal', 'session', 'trialIDs', 'unitIDs'});
     real.source = source;
@@ -42,7 +82,9 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource)
     summary.sourceRevision = source.sourceRevision;
     writeJSON(fullfile(outputDir, 'summary.json'), summary);
     finalizeGPFAEvidence(outputDir, source);
-    fprintf('VALIDATION_PASS core=%d/%d\n', summary.passed, summary.total);
+    fprintf('VALIDATION_PASS core=%d/%d Python=%d/%d skipped=%d (%s)\n', ...
+        summary.passed, summary.total, summary.python.passed, summary.python.total, ...
+        summary.python.skippedCount, summary.python.scope);
 end
 
 function writeJSON(file, value)

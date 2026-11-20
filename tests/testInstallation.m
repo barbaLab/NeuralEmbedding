@@ -82,3 +82,18 @@ function testCheckDoesNotInstallOrLoadPython(t)
     t.verifyEqual(after.Executable, before.Executable);
     t.verifyEqual(isfolder(folder), existed);
 end
+
+function testExplicitTorchSetupProtectsLoadedPython(t)
+    configured = struct('Status', "Loaded", 'Executable', "C:\env\Scripts\python.exe");
+    t.verifyError(@()installation.assertTorchSetupAllowed("install", "cu124", ...
+        configured, "c:/env/Scripts/python.exe", true), 'installation:LoadedPython');
+    t.verifyError(@()installation.assertTorchSetupAllowed("install", "cpu", ...
+        configured, "C:/env/Scripts/python.exe", true), 'installation:LoadedPython');
+    t.verifyError(@()installation.assertTorchSetupAllowed("install", "cu124", ...
+        configured, "C:/env/Scripts/pythonw.exe", true), 'installation:LoadedPython');
+    installation.assertTorchSetupAllowed("check", "cu124", configured, "C:/env/Scripts/python.exe", true);
+    installation.assertTorchSetupAllowed("install", "default", configured, "C:/env/Scripts/python.exe", true);
+    installation.assertTorchSetupAllowed("install", "cu124", configured, "C:/other/python.exe", true);
+    configured.Status = "NotLoaded";
+    installation.assertTorchSetupAllowed("install", "cu124", configured, "C:/env/Scripts/python.exe", true);
+end
