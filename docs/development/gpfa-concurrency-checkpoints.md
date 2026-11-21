@@ -113,6 +113,12 @@ repository or its user-owned custom scripts. No push is authorized.
 
 ## Files in this checkpoint (relative to repository root)
 
+Single-script handoff, 21 November 2026: `examples/run_workstation_gpfa_validation.m`
+adds editable repo/data paths, dependency installation, initial checks, a fresh
+two-process pool and the full validation with required shared-GPU coverage.
+Per-stage state, setup/preflight/test results and failure logs are retained.
+The script is authored only: no installation or validation was executed locally.
+
 Workstation handoff correction, 21 November 2026: source inspection identified
 that the optional concurrency runner applied a nondefault mGPLVM-only inference
 setting to every backend. The runner now resets backend options between methods

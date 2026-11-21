@@ -112,6 +112,15 @@ termination is attempted. Do not resume while previous GPU work is still running
 
 ## Workstation validation (not yet run)
 
+For a single-script install and full validation, edit `repoRoot` and `dataFile`
+at the top of `examples/run_workstation_gpfa_validation.m`, then run the whole
+script in a fresh MATLAB session with no existing worker pool. It installs the
+CUDA Torch/validation requirements in a release-specific environment, records
+setup/preflight/initial checks, starts two process workers and requires the full
+suite plus exclusive/shared-GPU checks to pass. Its logs and progress/failure
+records go into a unique directory under `test-results`. No checks in that
+script have been run locally. GPU 0 is the default; edit `gpuIndex` if needed.
+
 First run the core tests and inspect failures before an integration run. The
 optional runner needs a fresh compatible Python environment and a two-worker
 process pool (an existing larger/thread pool is rejected):
