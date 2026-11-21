@@ -113,6 +113,13 @@ repository or its user-owned custom scripts. No push is authorized.
 
 ## Files in this checkpoint (relative to repository root)
 
+Workstation handoff correction, 21 November 2026: source inspection identified
+that the optional concurrency runner applied a nondefault mGPLVM-only inference
+setting to every backend. The runner now resets backend options between methods
+and applies `inferMaxSteps` only to mGPLVM jobs, including CUDA jobs. No validation
+was executed for this correction. Transfer the updated concurrency packet rather
+than the original `447620b` ZIP before starting workstation validation.
+
 ```
 +embedding/crossValidateGPFA.m
 +embedding/fitGPFABatch.m

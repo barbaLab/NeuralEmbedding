@@ -28,7 +28,6 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
     try
         [counts, ~, p] = gpfaBackendFixture(10, 4, 32, 2);
         p.maxIterations = options.MaxIterations;
-        p.gpfaBackend.inferMaxSteps = options.MaxIterations;
         p.gpfaBackend.device = 'cpu';
         jobs = repmat(struct('id', "", 'counts', {counts}, 'method', "", 'fitOptions', p), 2, 1);
         jobs(1).id = "session-a";
@@ -40,6 +39,12 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         methods = ["GPFA", "GPFA_BLOCKINV", "GPFA_MGPLVM", "GPFA_FREQUENCY"];
         for method = methods
             [jobs.method] = deal(method);
+            for k = 1:numel(jobs)
+                jobs(k).fitOptions.gpfaBackend = p.gpfaBackend;
+                if method == "GPFA_MGPLVM"
+                    jobs(k).fitOptions.gpfaBackend.inferMaxSteps = options.MaxIterations;
+                end
+            end
             reference = embedding.fitGPFABatch(jobs, serialOptions);
             parallelOptions.CheckpointDirectory = fullfile(outputDir, method+"-cpu");
             concurrent = embedding.fitGPFABatch(jobs, parallelOptions);
@@ -99,7 +104,10 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         if options.RequireCUDA
             [jobs.method] = deal("GPFA_MGPLVM");
             firstGPU = options.GPUDevices(1);
-            for k = 1:2, jobs(k).fitOptions.gpfaBackend.device = char("cuda:"+firstGPU); end
+            for k = 1:2
+                jobs(k).fitOptions.gpfaBackend.device = char("cuda:"+firstGPU);
+                jobs(k).fitOptions.gpfaBackend.inferMaxSteps = options.MaxIterations;
+            end
             serialOptions.GPUDevices = firstGPU;
             reference = embedding.fitGPFABatch(jobs, serialOptions);
             gpuOptions = rmfield(parallelOptions, {'Resume', 'RetryFailed'});
