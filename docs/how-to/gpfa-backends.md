@@ -85,9 +85,37 @@ p.gpfaBackend.precision = 'float64'; % float32 is an explicit alternative
 disp(model.backendInfo);
 ```
 
-Inspect status and warnings before interpreting any trajectories.
-bGPFA reports fixed-budget completion, not verified convergence. Existing
-`attachModel` retains its strict convergence requirement.
+Check `gate = embedding.fitAcceptance(model)` before interpreting trajectories.
+`gate.accepted` requires the corrected driver's versioned numerical certificate.
+`attachModel` and metrics use the same policy. A rejected fit can be saved for
+diagnosis and frozen inference; metrics return `valid=false`, `status="fitRejected"`
+and `value=NaN`. Older optional models require refitting. Never change an old
+`converged` flag or reuse old metric results to bypass the new policy.
+
+The NE-owned drivers preserve pinned upstream files and likelihood/model
+definitions. BlockInverse floors the FA initializer before its first likelihood,
+then monitors the returned post-update state using relative absolute-likelihood
+change. Frequency EM computes the expected noise residual before the variance
+floor changes the Gamma rate; its previous shortcut evaluated an incorrect bound
+when that floor was active. Both reject material objective decreases and require
+`fitWindow=3` consecutive changes within `tolerance` (default `1e-4`), with
+`objectiveDecreaseTolerance=1e-6` in relative objective units.
+
+bGPFA now uses a finite linear KL/variance-learning-rate warm-up of `burnin=100`
+steps, then the full objective. Every `fitCheckEvery=25` steps it evaluates two
+independent fixed MC banks (`fitMcSamples=32` each), preserving the training RNG.
+Both full negative-ELBO estimates and all trainable parameters must be stable
+for `fitWindow=3` consecutive comparisons. The parameter relative tolerance is
+`fitParameterTolerance=1e-3`; objective tolerance uses the per-observation loss.
+Adam's learning rate halves after three full-objective checks without a material
+best-value improvement, down to 0.001 times the requested rate. Diagnostics retain
+the monitor, schedule and full-weight checks separately from the ramped loss.
+Numerical stability does not establish a global optimum. Check tighter tolerances,
+budgets, seeds and held-out predictive stability on the intended workload.
+
+These changes concern training acceptance. Frozen test-latent optimization keeps
+its separate infer* budget/stopping diagnostics; training acceptance does not
+establish convergence of every new test posterior.
 
 ## Held-out inference, scores, prediction and CV
 
@@ -131,6 +159,12 @@ Scores are not comparable across backends, and inferring latents from every
 test unit is not a predictive validation. `examples/gpfa_inference_cv.m` runs
 this workflow end to end on synthetic counts. Trial-level CV is distinct from
 across-animal prediction, which must hold out complete animals.
+
+CV rejects a fit before held-out evaluation unless `fitAcceptance` passes.
+Dimension selection requires every planned fold accepted and finitely scored;
+partial-fold means are diagnostic only and cannot win selection. No eligible
+dimension returns `selectedDimension=NaN`. Plan budgets before inspecting results;
+inspect acceptance/missingness across animals rather than silently dropping failures.
 
 ## Native frequency dependency and optional MEX
 
@@ -182,8 +216,11 @@ addpath('tests/optional');
 runGPFACorrectiveValidation(tempname, pythonExe, realSourceFile);
 ```
 
-This runs the core suite, Code Analyzer, the benchmark and a small read-only
-real-data smoke test. It retains code/configuration snapshots, checksums and
+This runs the core suite, Code Analyzer, benchmark, a read-only real-data smoke
+and bounded corrected-fit qualification on synthetic and real-data subsets.
+Default fresh-fit budgets are `[500 1500]`; failure within them stops acceptance.
+Concurrency runs additionally require accepted fits and finite CV folds.
+It retains code/configuration snapshots, checksums and
 numerical results. Private real-data objects/plots stay in `.gpfa-dev`; the
 portable evidence contains only source hashes, subset description and status.
 Changes to source identity invalidate older resume records; start a new run.

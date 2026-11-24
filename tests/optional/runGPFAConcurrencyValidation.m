@@ -12,6 +12,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         options.SharedGPU (1,1) logical = false
         options.GPUDevices (1,:) double = 0
         options.MaxIterations (1,1) double {mustBeInteger, mustBePositive} = 100
+        options.RequireAccepted (1,1) logical = false
         options.AvailableRAMBytes (1,1) double {mustBePositive} = 16*1024^3
     end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -23,7 +24,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
     mkdir(outputDir);
     report = struct('status', 'running', 'matlabRelease', string(version('-release')), ...
         'options', options, 'pythonExe', pythonExe, 'checks', struct(), ...
-        'scope', 'Software/process admission only; not scientific fit acceptance or simultaneous GPU kernels');
+        'scope', 'Process admission/parity; RequireAccepted additionally gates every compared fit and CV fold; no simultaneous-kernel or biological claim');
     writeReport();
     try
         [counts, ~, p] = gpfaBackendFixture(10, 4, 32, 2);
@@ -48,7 +49,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
             reference = embedding.fitGPFABatch(jobs, serialOptions);
             parallelOptions.CheckpointDirectory = fullfile(outputDir, method+"-cpu");
             concurrent = embedding.fitGPFABatch(jobs, parallelOptions);
-            compareFits(reference, concurrent);
+            compareFits(reference, concurrent, options.RequireAccepted);
             if method == "GPFA_MGPLVM"
                 assert(concurrent.records{1}.execution.pythonPID ~= concurrent.records{2}.execution.pythonPID, ...
                     'validation:PythonIsolation', 'Independent concurrent fits shared a Python host.');
@@ -98,8 +99,16 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         serialSeeds = cellfun(@(r)r.seed, serialFolds.folds);
         parallelSeeds = cellfun(@(r)r.seed, parallelFolds.folds);
         assert(isequal(serialSeeds, parallelSeeds), 'validation:Folds', 'Seeds changed.');
-        assert(max(abs(serialFolds.summary.primary-parallelFolds.summary.primary)) < 1e-7, ...
+        assert(isequal(serialFolds.summary.fitAccepted, parallelFolds.summary.fitAccepted) && ...
+            isequal(isfinite(serialFolds.summary.primary), isfinite(parallelFolds.summary.primary)), ...
+            'validation:Folds', 'Parallel fold acceptance/score availability changed.');
+        finiteScores = isfinite(serialFolds.summary.primary);
+        assert(all(abs(serialFolds.summary.primary(finiteScores)-parallelFolds.summary.primary(finiteScores)) < 1e-7), ...
             'validation:Folds', 'Parallel held-out scores changed.');
+        if options.RequireAccepted
+            assert(all(serialFolds.summary.fitAccepted) && all(finiteScores), ...
+                'validation:FoldAcceptance', 'A fold was rejected or unscored.');
+        end
         report.checks.foldParity = true;
         if options.RequireCUDA
             [jobs.method] = deal("GPFA_MGPLVM");
@@ -115,7 +124,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
             gpuOptions.MaxFitsPerGPU = 1;
             gpuOptions.CheckpointDirectory = fullfile(outputDir, 'gpu-exclusive');
             exclusive = embedding.fitGPFABatch(jobs, gpuOptions);
-            compareFits(reference, exclusive);
+            compareFits(reference, exclusive, options.RequireAccepted);
             assert(exclusive.execution.actualMaxInFlight == 1 && ~backendOverlap(exclusive), ...
                 'validation:GPUAdmission', 'Default GPU admission allowed overlapping fits.');
             report.checks.gpuExclusive = true;
@@ -123,7 +132,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
                 gpuOptions.MaxFitsPerGPU = 2;
                 gpuOptions.CheckpointDirectory = fullfile(outputDir, 'gpu-shared');
                 shared = embedding.fitGPFABatch(jobs, gpuOptions);
-                compareFits(reference, shared);
+                compareFits(reference, shared, options.RequireAccepted);
                 assert(shared.execution.actualMaxInFlight == 2 && backendOverlap(shared), ...
                     'validation:GPUOverlap', 'No overlapping GPU backend fits were demonstrated; inspect timings or increase the explicit budget.');
                 assert(shared.records{1}.execution.pythonPID ~= shared.records{2}.execution.pythonPID, ...
@@ -136,7 +145,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
                 gpuOptions.MaxFitsPerGPU = 1;
                 gpuOptions.CheckpointDirectory = fullfile(outputDir, 'gpu-multiple');
                 multi = embedding.fitGPFABatch(jobs, gpuOptions);
-                compareFits(reference, multi);
+                compareFits(reference, multi, options.RequireAccepted);
                 expected = "cuda:"+options.GPUDevices(1:2)';
                 assert(isequal(multi.summary.device, expected), 'validation:GPUAssignment', 'GPU assignment changed.');
                 report.checks.gpuMultiple = true;
@@ -156,10 +165,18 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
     end
 end
 
-function compareFits(reference, actual)
+function compareFits(reference, actual, requireAccepted)
     assert(strcmp(reference.status, 'complete') && strcmp(actual.status, 'complete'), ...
         'validation:FitFailure', 'Inspect per-task errors; a requested fit did not complete.');
     for k = 1:numel(reference.records)
+        gateA = embedding.fitAcceptance(reference.records{k}.value.model);
+        gateB = embedding.fitAcceptance(actual.records{k}.value.model);
+        assert(gateA.accepted == gateB.accepted, 'validation:AcceptanceParity', ...
+            'Serial and worker fits disagreed about fit acceptance.');
+        if requireAccepted
+            assert(gateA.accepted && gateB.accepted, 'validation:FitAcceptance', ...
+                'A required serial/concurrent fit was rejected: %s / %s.', gateA.reason, gateB.reason);
+        end
         a = cat(2, reference.records{k}.value.inferred.latent{:});
         b = cat(2, actual.records{k}.value.inferred.latent{:});
         assert(isequal(size(a), size(b)) && all(isfinite(b), 'all'), 'validation:Latents', 'Invalid latent output.');

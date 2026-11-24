@@ -38,11 +38,18 @@ function results = runGPFAIntegration(outputDir)
             'Area', "population", 'ConditionID', "task", 'TrialID', "t"+(1:5)');
         metricInput = metrics.fromEmbedding(loaded.model, inferred{ii}, D, (0:99)'*.02, meta);
         metric = metrics.evaluate(metricInput, 'trajectoryLength');
-        assert(metric.valid, 'validation:Metric', 'Trajectory metric adapter failed.');
+        acceptance = embedding.fitAcceptance(model);
+        assert(metric.valid == acceptance.accepted, 'validation:Metric', 'Fit acceptance was not enforced.');
+        if ~acceptance.accepted
+            assert(metric.status == "fitRejected" && isnan(metric.value), 'validation:Metric', ...
+                'Rejected diagnostic fits must not produce a usable metric.');
+        end
         records(ii).method = methods(ii);
         records(ii).wallSeconds = elapsed;
         records(ii).minimumCanonicalCorrelation = recovery;
         records(ii).converged = model.fitDiagnostics.converged;
+        records(ii).fitAccepted = acceptance.accepted;
+        records(ii).acceptanceReason = acceptance.reason;
         records(ii).metricValid = metric.valid;
         records(ii).maximumIterations = p.maxIterations;
         if isfield(model.fitDiagnostics, 'iterations')

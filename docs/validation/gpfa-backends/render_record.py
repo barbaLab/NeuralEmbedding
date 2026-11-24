@@ -63,7 +63,20 @@ if cuda_heldout:
         f'{i["heldoutSimilarityToTruth"]:.5f} | {i["predictiveR2"]:.4f} | '
         f'{i["targetLeakageMaxAbsDifference"]:.1e} | {i["observedPositiveControlChange"]:.3g} |')
 real = json.loads((run / "real-smoke.json").read_text())
-assert all(item["finiteLatents"] and item["metricValid"] and item["savedObjectReplay"] for item in real["records"])
+assert all(item["finiteLatents"] and item["savedObjectReplay"] for item in real["records"])
+for item in real["records"]:
+    if "fitAccepted" in item:
+        assert item["metricValid"] == item["fitAccepted"], "Metric acceptance mismatch"
+qualification = summary.get("fitQualification")
+qualification_text = "This historical run did not run the corrected-driver fit qualification."
+if qualification:
+    assert qualification["status"] == "passed" and all(case["accepted"] for case in qualification["cases"])
+    qualification_text = (
+        f"Corrected-driver fit qualification passed {len(qualification['cases'])} requested cases "
+        "on the synthetic fixture and one real-data subset within explicit budgets. "
+        "See fit-qualification/qualification.json for every attempt, rejection and criterion. "
+        "This does not qualify every production session or establish biological validity."
+    )
 page = f"""# GPFA backend validation record
 
 Generated from [{relative}/run-record.json]({relative}/run-record.json).
@@ -95,8 +108,9 @@ GPU: {bench["environment"]["gpu"]}.
   **{coverage['skippedCount']} skipped**. Coverage: **{coverage['scope']}**.
   Float32 recovery, dependency errors and bridge identity are included;
   [JUnit results]({relative}/python-tests.xml).
-- [Real-data smoke]({relative}/real-smoke.json): all three backends fit, plot,
-  save/load, replay and consume the trajectory metric on the documented subset.
+- [Real-data smoke]({relative}/real-smoke.json): all three backends return finite
+  diagnostic trajectories, plot, save/load and replay on the documented subset.
+  In corrected-driver records, a valid metric requires an accepted fit.
   Source counts were checked unchanged. Private objects and plots stay local.
 - Source mutation checks cover Python, native code and locks; development
   checkout edits do not invalidate source identity. Native modified-source
@@ -107,6 +121,8 @@ GPU: {bench["environment"]["gpu"]}.
 ## Matched synthetic workload
 
 {concurrency_text}
+
+{qualification_text}
 
 18 units, 5 trials, 100 bins/trial, dimension 3, seed 17, float64.
 Timings include the ordinary fit/inference boundary and exclude installation.
@@ -150,8 +166,9 @@ does not call invChol_mex. Optional time-domain MEX compilation is untested.
 ## Interpretation and remaining limits
 
 Passing integration checks does not establish biological validity or
-convergence. BlockInverse budget/status, frequency lower-bound flags and
-bGPFA fixed-budget completion remain in the saved diagnostics. Unconverged
+convergence. Per-backend budgets, objective histories and fit acceptance
+remain in the saved diagnostics. Historical bGPFA completion was unassessed.
+Corrected drivers require explicit numerical stability. Rejected
 fits do not become accepted analysis fits because their trajectories look
 plausible. Strict attachment gates remain in force. bGPFA infers unseen and
 masked-unit trials by optimizing only the test latent posterior with its fitted

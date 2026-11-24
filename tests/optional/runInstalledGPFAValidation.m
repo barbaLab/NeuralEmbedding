@@ -15,6 +15,7 @@ function result = runInstalledGPFAValidation(realSource, options)
         options.Concurrency (1,1) logical = false
         options.SharedGPU (1,1) logical = false
         options.GPUDevices (1,:) double = 0
+        options.QualificationBudgets (1,:) double {mustBeInteger, mustBePositive} = [500 1500]
         options.TorchBackend (1,1) string {mustBeMember(options.TorchBackend, ...
             ["default", "cpu", "cu124"])} = "default"
         options.Launcher (1,1) string = ""
@@ -89,7 +90,8 @@ function result = runInstalledGPFAValidation(realSource, options)
     fprintf('New output directory: %s\n', outputDir);
     try
         summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource, RequireCUDA=options.RequireCUDA, ...
-            Concurrency=options.Concurrency, SharedGPU=options.SharedGPU, GPUDevices=options.GPUDevices);
+            Concurrency=options.Concurrency, SharedGPU=options.SharedGPU, GPUDevices=options.GPUDevices, ...
+            QualificationBudgets=options.QualificationBudgets);
         writeJSON(fullfile(outputDir, 'launcher-preflight.json'), result);
         writeJSON(fullfile(outputDir, 'launcher-options.json'), options);
         if strlength(launcherSource) > 0

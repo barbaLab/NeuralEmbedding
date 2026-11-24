@@ -88,8 +88,11 @@ cv = embedding.crossValidateGPFA(counts, 'GPFA_MGPLVM', [2 3], cvOptions);
 The training/test partitions, training-only preprocessing, target selection and
 per-fold seeds retain their original definitions. Completion order does not
 change the output order. Scores remain comparable within a backend only.
-Bayesian fixed-budget completion still does not assert fit convergence. Failed
-fits, inference and cleanup remain visible in the run and CV summaries.
+Completion alone does not assert convergence. Corrected bGPFA fits now report
+full-weight ELBO and parameter stability after finite warm-up. All CV fits must
+pass `embedding.fitAcceptance` before scoring; selection requires accepted fits
+and finite scores in every fold. Failed fits, inference and cleanup stay visible.
+See [training acceptance](gpfa-backends.md) for criteria and old-model migration.
 
 ## Resume and failure handling
 
@@ -146,6 +149,10 @@ and optional sharing/multi-device assignment. Overlapping backend fit intervals
 establish concurrent fits, not simultaneous CUDA kernels or a speedup. Insufficient
 overlap fails explicitly; inspect timings and choose an explicit larger iteration
 budget rather than weakening the check. Completion does not establish convergence.
+The full corrective launcher now passes `RequireAccepted=true` and the largest
+explicit qualification budget to this runner, additionally requiring accepted
+serial/shared-GPU fits and all finite, accepted CV folds. Standalone default
+100-step checks remain process diagnostics only.
 
 The full installed validation can opt into this runner with
 `Concurrency=true, RequireCUDA=true, SharedGPU=true`. Default validation does not

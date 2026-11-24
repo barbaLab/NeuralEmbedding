@@ -32,7 +32,13 @@ function summary = runGPFARealSmoke(sourceFile, outputDir)
         elapsed = toc(timer);
         assert(all(cellfun(@(x)isequal(size(x), [3 50]) && all(isfinite(x), 'all'), E)));
         [metric, valid] = obj.computeMetrics('trajectoryLength');
-        assert(valid, 'validation:Metric', 'Real-data trajectory metric failed.');
+        models = obj.Model;
+        acceptance = embedding.fitAcceptance(models{1});
+        assert(valid == acceptance.accepted, 'validation:Metric', 'Real-data fit acceptance was not enforced.');
+        if ~acceptance.accepted
+            assert(metric.status == "fitRejected" && isnan(metric.value), 'validation:Metric', ...
+                'Rejected real-data fits must not produce a usable metric.');
+        end
         obj.plot3(3);
         fig = gcf;
         exportgraphics(fig, fullfile(outputDir, methods(ii)+"-trajectories.png"), 'Resolution', 120);
@@ -47,6 +53,8 @@ function summary = runGPFARealSmoke(sourceFile, outputDir)
         records(ii).method = methods(ii);
         records(ii).wallSeconds = elapsed;
         records(ii).converged = models{1}.fitDiagnostics.converged;
+        records(ii).fitAccepted = acceptance.accepted;
+        records(ii).acceptanceReason = acceptance.reason;
         records(ii).status = string(models{1}.fitDiagnostics.status);
         records(ii).metricValid = valid;
         records(ii).finiteLatents = true;

@@ -12,6 +12,8 @@ workstationSettings.dataFile = "C:\Data\NE_prepost_gpfa.mat";
 %% Optional settings
 % Zero-based PyTorch-visible GPU ordinal. Both concurrent fits use THIS GPU.
 workstationSettings.gpuIndex = 0;
+% Fresh fits may retry once at the larger budget; failure is never auto-accepted.
+workstationSettings.qualificationBudgets = [500 1500];
 % Empty paths select release-specific Python and unique logs inside the repo.
 workstationSettings.environment = "";
 workstationSettings.logRoot = "";
@@ -146,7 +148,8 @@ function result = runWorkstationGPFA(settings, launcherFile)
         result = runInstalledGPFAValidation(settings.dataFile, ...
             Environment=settings.environment, Setup=false, PreflightOnly=false, ...
             RequireCUDA=true, Concurrency=true, SharedGPU=true, ...
-            GPUDevices=settings.gpuIndex, Launcher=launcherFile);
+            GPUDevices=settings.gpuIndex, Launcher=launcherFile, ...
+            QualificationBudgets=settings.qualificationBudgets);
         state.validationDirectory = string(result.outputDirectory);
         save(fullfile(logDir, 'validation-result.mat'), 'result', 'preflight', 'installReport', '-v7.3');
 
@@ -160,6 +163,9 @@ function result = runWorkstationGPFA(settings, launcherFile)
         assert(result.summary.benchmark.cuda.tested, 'workstation:CUDAValidation', ...
             'The benchmark did not exercise CUDA.');
         concurrency = result.summary.concurrency;
+        assert(strcmp(result.summary.fitQualification.status, 'passed') && ...
+            all([result.summary.fitQualification.cases.accepted]), 'workstation:FitAcceptance', ...
+            'Every requested synthetic/real-subset backend must pass numerical fit acceptance.');
         assert(strcmp(concurrency.status, 'passed') && concurrency.checks.gpuExclusive && ...
             concurrency.checks.gpuShared, 'workstation:SharedGPUValidation', ...
             'Exclusive and shared-GPU concurrency checks must both pass.');
@@ -169,7 +175,7 @@ function result = runWorkstationGPFA(settings, launcherFile)
         saveState(logDir, settings, state);
         fprintf('\nWORKSTATION_VALIDATION_PASS\nShared-GPU fits: passed\n');
         fprintf('Validation output: %s\nLauncher logs: %s\n', result.outputDirectory, logDir);
-        fprintf('Numerical completion does not establish scientific fit convergence.\n');
+        fprintf('Numerical fit acceptance passed for these fixtures; each analysis fit still needs its own acceptance check.\n');
     catch ex
         state.status = "failed";
         state.finishedUTC = utcNow();

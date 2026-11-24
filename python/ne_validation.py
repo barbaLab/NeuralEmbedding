@@ -12,6 +12,15 @@ BRIDGE_TESTS = CUDA_TESTS | {
     "test_mgplvm_leave_unit_out_has_no_target_leakage", "test_mgplvm_inference_through_mat_boundary",
     "test_blockinv_scores_and_leave_unit_out_use_upstream",
 }
+FIT_ACCEPTANCE_TESTS = {
+    "test_floor_precedes_initial_score_and_stopping_uses_post_update_absolute_scale",
+    "test_material_post_update_drop_rejects_and_restores_previous_parameters",
+    "test_budget_exhaustion_is_not_convergence",
+    "test_burnin_and_budget_are_not_convergence",
+    "test_full_objective_and_parameters_must_both_stabilize",
+    "test_one_mc_bank_cannot_hide_instability_in_the_other",
+    "test_nonfinite_and_changed_schema_fail_closed",
+}
 
 
 def pytest_coverage(file, cuda_available=False, require_cuda=False, required_tests=()):
@@ -49,7 +58,7 @@ def main():
     parser.add_argument("--require-cuda", type=int, choices=[0, 1], default=0)
     args = parser.parse_args()
     try:
-        result = pytest_coverage(args.junit, bool(args.cuda_available), bool(args.require_cuda), BRIDGE_TESTS)
+        result = pytest_coverage(args.junit, bool(args.cuda_available), bool(args.require_cuda), BRIDGE_TESTS | FIT_ACCEPTANCE_TESTS)
     except (ValueError, OSError, ET.ParseError) as error:
         Path(args.report).write_text(json.dumps(dict(error=str(error))), encoding="utf-8")
         print(error)

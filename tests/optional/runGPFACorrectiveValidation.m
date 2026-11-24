@@ -12,8 +12,12 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
         options.Concurrency (1,1) logical = false
         options.SharedGPU (1,1) logical = false
         options.GPUDevices (1,:) double = 0
+        options.QualificationBudgets (1,:) double {mustBeInteger, mustBePositive} = [500 1500]
     end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    assert(~isempty(options.QualificationBudgets) && issorted(options.QualificationBudgets) && ...
+        numel(unique(options.QualificationBudgets)) == numel(options.QualificationBudgets), ...
+        'validation:Budget', 'QualificationBudgets must be nonempty, increasing and distinct.');
     assert(~options.SharedGPU || (options.Concurrency && options.RequireCUDA), ...
         'validation:Options', 'SharedGPU requires Concurrency=true and RequireCUDA=true.');
     if options.Concurrency
@@ -45,7 +49,8 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
         'optionalSteps', 500, 'realSteps', 100, 'seed', 17, ...
         'matlabRelease', policy.release, 'pythonVersion', environment.interpreter.version, ...
         'pythonExe', string(pythonExe), 'requireCUDA', options.RequireCUDA, ...
-        'concurrency', options.Concurrency, 'sharedGPU', options.SharedGPU, 'gpuDevices', options.GPUDevices);
+        'concurrency', options.Concurrency, 'sharedGPU', options.SharedGPU, 'gpuDevices', options.GPUDevices, ...
+        'qualificationBudgets', options.QualificationBudgets);
     source = gpfaValidationSource(outputDir, config);
     started = tic;
     tests = runtests('tests', 'IncludeSubfolders', false);
@@ -87,9 +92,12 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
     real = rmfield(real, {'sourceFile', 'animal', 'session', 'trialIDs', 'unitIDs'});
     real.source = source;
     writeJSON(fullfile(outputDir, 'real-smoke.json'), real);
+    summary.fitQualification = runGPFAFitQualification(fullfile(outputDir, 'fit-qualification'), string(realSource), ...
+        RequireCUDA=options.RequireCUDA, Budgets=options.QualificationBudgets, GPUDevice=options.GPUDevices(1));
     if options.Concurrency
         summary.concurrency = runGPFAConcurrencyValidation(fullfile(outputDir, 'concurrency'), string(pythonExe), ...
-            RequireCUDA=options.RequireCUDA, SharedGPU=options.SharedGPU, GPUDevices=options.GPUDevices);
+            RequireCUDA=options.RequireCUDA, SharedGPU=options.SharedGPU, GPUDevices=options.GPUDevices, ...
+            MaxIterations=max(options.QualificationBudgets), RequireAccepted=true);
     end
     summary.totalSeconds = toc(started);
     summary.sourceRevision = source.sourceRevision;
