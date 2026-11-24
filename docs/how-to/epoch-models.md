@@ -47,7 +47,12 @@ Sensitivity plans include 300, 500 and 800 ms grasp-centred windows and full tri
 
 ## Private R03 entry points
 
-The ignored `custom/` folder contains `run_R03_PCA_timing_masks.m`, an interactive script using `r03Sessions`; `run_R03_PCA_epochs` is its callable PCA-only counterpart. The existing `run_R03_neuraldynamics` dispatches epoch configurations to this general workflow. Run `setupNeuralEmbedding` to expose private helpers.
+Use the ignored `custom/run_R03_PCA_epochs.m` callable PCA-only entry point with
+audited sessions, a new output directory and explicit epoch options. The redundant
+interactive `run_R03_PCA_timing_masks.m` wrapper was archived outside the checkout.
+`run_R03_neuraldynamics` also dispatches epoch configurations to this general
+workflow. Run `setupNeuralEmbedding` to expose private helpers. See the
+[R03 workstation guide](r03-workstation.md) for the active entry points.
 
 `r03EpochSessions(NE_, eventTable)` adapts complete stored coverage without unit/trial count matching. The optional event table uses `animal`, `session`, `source_index`, `grasp`, `reachOnset`, `contact`, `retraction`, all in the stored trial-relative seconds. Without it, the historical grasp alignment supplies zero and unavailable other events remain NaN. Original identity and synchrony are not invented. The 28 October owner non-overlap assumption is recorded; it does not verify chronology or synchrony. `cfg.cv.AllowProvisional=true` permits explicitly provisional area-specific diagnostics on legacy data, never silently validated mixed-outcome claims or unverified pooled fits.
 

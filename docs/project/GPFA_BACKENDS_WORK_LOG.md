@@ -1,5 +1,14 @@
 # GPFA alternative backends: plan and resume log
 
+Current checkpoint, 24 November 2026: corrected optional-backend convergence
+drivers and shared fit acceptance supersede the historical status below. The
+private R03 workflow now uses the policy before metrics and retains rejection
+audits. See [the convergence investigation](../development/gpfa-convergence-investigation.md)
+and [current R03 entry points](../how-to/r03-workstation.md). The old private
+validation/R03 wrappers listed there were archived outside the checkout. All new
+execution validation is reserved for the workstation; earlier results do not
+validate these source changes.
+
 ## Inference and cross-validation increment — 2026-11-13 to 2026-11-16 (in progress)
 
 Authority: owner request plus `NE_GPFA_BACKENDS_INFERENCE_CV_INCREMENTAL_SPEC.md`.

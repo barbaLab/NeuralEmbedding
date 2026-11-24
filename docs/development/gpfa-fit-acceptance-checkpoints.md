@@ -48,3 +48,16 @@ output directories. Qualification requires every synthetic/real-subset case and
 every compared concurrent fit/CV fold accepted; failures remain failures. Preserve
 qualification.json, fitted models, convergence histories and concurrency artifacts.
 Do not modify pinned upstream files or relax gates to make qualification pass.
+
+Private follow-up, 24 November 2026: the owner authorized the R03 script migration
+and launcher cleanup. `custom/run_R03_NE_workflow_latest.m` now recomputes the
+shared policy before geometry metrics and retains acceptance/rejection details in
+the fit audit. Private code stays ignored and travels in a separate private
+transfer payload. Three superseded private wrappers were archived outside code;
+distinct task-structure/epoch entry points and all results remain. See
+[current R03 entry points](../how-to/r03-workstation.md). No validation ran here.
+
+Private driver byte SHA-256 for this transfer checkpoint:
+`99615ad1ca858d118cd437e75c81de773b3f313245180e771dc7f30027805a1b`.
+The private payload/retirement manifests accompany
+`gpfa-r03-workstation-20261124-PRIVATE.zip`; they are outside the public repository.

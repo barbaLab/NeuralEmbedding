@@ -105,14 +105,15 @@ For the supplied `NE_prepost_gpfa.mat`, use:
 
 ```matlab
 setupNeuralEmbedding; % enables the ignored custom/ study files
-cfg = r03Config();
-cfg.animals = "A16";         % first availability-based implementation pilot
-cfg.foldMode = 'random';    % saved trial order is not verified as chronological
-cfg.useParallel = true;
-run = run_R03_embedding_validation('C:/path/to/new_validation_run',cfg);
+edit custom/run_R03_NE_workflow_latest.m
+% Edit repository/data/output paths and the declared measurement settings.
+% Run sections in order; review validation before enabling geometry/metrics.
 ```
 
-This loads `NE_` and imports original counts and stored identities through
+The old `run_R03_embedding_validation` wrapper was archived outside the checkout.
+See [current workstation entry points](docs/how-to/r03-workstation.md), including
+the separate software/GPFA validation launcher. The main workflow loads `NE_`
+and imports original counts and stored identities through
 `extract.fromNE`; missing IDs remain labelled row placeholders. The historical
 pilot object was documented as 44 sessions from 11 animals, with 96–172 units per
 animal and 1-ms samples from −2 to 1.999 s. Counts are cropped and summed into the

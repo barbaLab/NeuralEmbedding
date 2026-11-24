@@ -119,11 +119,13 @@ at comparable accepted quality, including monitor overhead; the tiny previous
 fixture did not establish a speed advantage over classical GPFA. Small real-data
 subsets and one GPU do not establish cohort-scale memory stability.
 
-The private ignored R03 driver has an old hard-coded mGPLVM rejection because
-convergence was always unassessed. This change does not edit or commit private
-`custom/` scripts. Before using that driver, migrate its special-case rejection
-to `embedding.fitAcceptance` while retaining trial/animal leakage and other
-scientific checks. An accepted fit alone does not validate biological inference,
+The private ignored R03 driver was subsequently migrated, at the owner's explicit
+request, to `embedding.fitAcceptance` in both final-fit recording and the section
+5 metric audit. It now admits mGPLVM only under the same acceptance policy as
+other backends, retaining fit errors and the existing scientific safeguards.
+Private code remains outside Git and is included explicitly in the workstation
+transfer. See [the R03 guide](../how-to/r03-workstation.md) for migration and the
+archived launcher inventory. An accepted fit alone does not validate biological inference,
 animal replication, latent scaling/alignment, sampling robustness or multiplicity.
 
 ## Validation status

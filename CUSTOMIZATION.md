@@ -8,9 +8,9 @@ tracked. Core use does not require a custom directory.
 ```matlab
 addpath('C:/Users/fedba/Documents/MATLAB/NeuralEmbedding');
 paths = setupNeuralEmbedding();
-cfg = r03Config();
-% Set the intended cohort/settings before running a local study entry point.
-% run = run_R03_embedding_validation(newOutputDirectory,cfg);
+% Main NE_ workflow: open custom/run_R03_NE_workflow_latest.m and edit its settings.
+% Audit/task structure: run_R03_neuraldynamics(newOutputDirectory,cfg,input).
+% Epoch-specific PCA: run_R03_PCA_epochs(sessions,newOutputDirectory,cfg).
 ```
 
 `setupNeuralEmbedding` locates itself, adds the library root and adds `custom/`
@@ -22,6 +22,12 @@ Use unique names or your own package under
 custom; avoid shadowing library functions with local files.
 
 ## R03 migration
+
+Current entry points and the 24 November 2026 launcher cleanup are documented
+in [the R03 workstation guide](docs/how-to/r03-workstation.md). The old installed
+validation launcher, `run_R03_embedding_validation.m` and the interactive
+`run_R03_PCA_timing_masks.m` wrapper were archived outside this checkout. Keep
+the callable adapters/runners below: they serve distinct workflows.
 
 New projects can call `validateNE(NE,execution.config(...),outDir)` directly.
 `extract.fromNE` is the generic object adapter. R03's `r03FromNE` now adds only
@@ -38,7 +44,7 @@ external dependency hashing and keyed splits.
 | `embedding.r03FromNE(...)` | `custom/r03FromNE.m`, called as `r03FromNE(...)` |
 | `embedding.r03FromTank(...)` | `custom/r03FromTank.m`, called as `r03FromTank(...)` |
 | Root `buildNEobject_R03LesionStudy_revised.m` | Same function name in `custom/` |
-| Root `run_R03_embedding_validation.m` | Same function name in `custom/` |
+| `run_R03_embedding_validation.m` | Retired wrapper; use the main NE_ workflow or explicit builder API |
 | `examples/r03_metrics_config.m` | Same function name in `custom/` |
 | R03-specific tests in `tests/testEmbedding.m` | `custom/tests/testR03Study.m` |
 
