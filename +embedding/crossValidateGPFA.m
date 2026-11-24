@@ -26,7 +26,8 @@ function out = crossValidateGPFA(D, method, dims, opts)
 %   fit or evaluation stays in out.summary and out.byDimension; a dimension
 %   with any failed fold is never selected. out.selectedDimension is the
 %   candidate with the highest mean primary value among fully successful ones
-%   (ties: smaller dimension), or NaN. Convergence is reported, not required.
+%   (ties: smaller dimension), or NaN. Every fit must pass fitAcceptance and
+%   every fold must have a finite score before a dimension can be selected.
 %
 %   See also embedding.scoreTrials, embedding.predictUnits, embedding.folds.
     narginchk(3, 4);
@@ -105,9 +106,9 @@ function out = crossValidateGPFA(D, method, dims, opts)
     for ii = 1:numel(records)
         r = records{ii};
         rows{ii} = table(method, string(opts.mode), r.dimension, r.fold, r.fitStatus, r.inferenceStatus, ...
-            r.fitConverged, r.primaryName, r.primary, r.mse, r.r2Constant, r.fitSeconds, ...
+            r.fitConverged, r.fitAccepted, r.primaryName, r.primary, r.mse, r.r2Constant, r.fitSeconds, ...
             r.evaluateSeconds, string(r.error), 'VariableNames', {'method', 'mode', 'dimension', 'fold', ...
-            'fitStatus', 'inferenceStatus', 'fitConverged', 'primaryName', 'primary', 'mse', ...
+            'fitStatus', 'inferenceStatus', 'fitConverged', 'fitAccepted', 'primaryName', 'primary', 'mse', ...
             'r2Constant', 'fitSeconds', 'evaluateSeconds', 'error'});
     end
     summary = vertcat(rows{:});
@@ -116,13 +117,8 @@ function out = crossValidateGPFA(D, method, dims, opts)
     selected = NaN;
     rule = "none: latentInference is not a scored mode";
     if scored
-        rule = "highest mean primary value among dimensions with no failed fold; ties choose the smaller dimension";
-        eligible = byDimension.nFailed == 0 & isfinite(byDimension.meanPrimary);
-        if any(eligible)
-            pool = byDimension(eligible, :);
-            [~, best] = max(pool.meanPrimary);
-            selected = pool.dimension(best);
-        end
+        rule = "highest mean primary value with every fit accepted and every fold finite; ties choose the smaller dimension";
+        selected = embedding.internal.selectGPFADimension(byDimension, opts.folds);
         byDimension.selected = byDimension.dimension == selected;
     else
         byDimension.selected = false(height(byDimension), 1);
@@ -141,11 +137,13 @@ function T = dimensionSummary(summary, dims, nFolds)
     meanPrimary = nan(nDims, 1);
     sdPrimary = nan(nDims, 1);
     nConverged = zeros(nDims, 1);
+    nAccepted = zeros(nDims, 1);
     for kk = 1:nDims
         rows = summary(summary.dimension == dims(kk), :);
-        ok = rows.fitStatus == "ok" & rows.inferenceStatus == "ok";
+        ok = rows.fitStatus == "ok" & rows.inferenceStatus == "ok" & rows.fitAccepted;
         nFailed(kk) = nnz(~ok);
         nConverged(kk) = nnz(rows.fitConverged);
+        nAccepted(kk) = nnz(rows.fitAccepted);
         finite = ok & isfinite(rows.primary);
         nScored(kk) = nnz(finite);
         if any(finite)
@@ -153,8 +151,8 @@ function T = dimensionSummary(summary, dims, nFolds)
             sdPrimary(kk) = std(rows.primary(finite));
         end
     end
-    T = table(dims(:), repmat(nFolds, nDims, 1), nFailed, nScored, nConverged, meanPrimary, sdPrimary, ...
-        'VariableNames', {'dimension', 'nFolds', 'nFailed', 'nScored', 'nFitConverged', ...
+    T = table(dims(:), repmat(nFolds, nDims, 1), nFailed, nScored, nConverged, nAccepted, meanPrimary, sdPrimary, ...
+        'VariableNames', {'dimension', 'nFolds', 'nFailed', 'nScored', 'nFitConverged', 'nFitAccepted', ...
         'meanPrimary', 'sdPrimary'});
 end
 

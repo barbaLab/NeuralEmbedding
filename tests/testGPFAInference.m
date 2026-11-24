@@ -29,7 +29,8 @@ function testHeldoutInferenceFreezesModelAndNeverRefits(t)
     out = embedding.infer(m, t.TestData.test, [], t.TestData.p.unitIds);
     profile('off');
     names = string({profile('info').FunctionTable.FunctionName});
-    t.verifyFalse(any(contains(names, "em_mdlag_freq")), 'Inference re-entered parameter fitting.');
+    t.verifyFalse(any(contains(names, ["em_mdlag_freq", "frequencyEM"]), 'all'), ...
+        'Inference re-entered parameter fitting.');
     t.verifyEqual(performance.hash(m), before);
     t.verifyEqual(cellfun(@(x)size(x, 2), out.latent), [40; 40; 40]);
     t.verifyEqual(size(out.latent{1}, 1), 3);
@@ -111,22 +112,36 @@ function testCrossValidationModesKeepFailuresVisible(t)
     scored = embedding.crossValidateGPFA(D, 'GPFA_FREQUENCY', [2 3 99], opts);
     t.verifyEqual(height(scored.byDimension), 3);
     t.verifyEqual(scored.byDimension.nFailed(scored.byDimension.dimension == 99), 3);
-    t.verifyTrue(ismember(scored.selectedDimension, [2 3]));
+    eligible = scored.byDimension.nFailed == 0 & scored.byDimension.nFitAccepted == opts.folds & ...
+        scored.byDimension.nScored == opts.folds;
+    t.verifyEqual(isfinite(scored.selectedDimension), any(eligible));
     t.verifyFalse(scored.byDimension.selected(scored.byDimension.dimension == 99));
-    t.verifyEqual(scored.selectedDimension, scored.byDimension.dimension(scored.byDimension.selected));
+    if any(eligible)
+        t.verifyEqual(scored.selectedDimension, scored.byDimension.dimension(scored.byDimension.selected));
+    end
     for ii = 1:numel(scored.folds)
         r = scored.folds{ii};
         t.verifyEmpty(intersect(r.trainTrialIdx, r.testTrialIdx));
         t.verifyEqual(numel(r.trainTrialIdx)+numel(r.testTrialIdx), 8);
+        if ~r.fitAccepted
+            t.verifyTrue(isnan(r.primary));
+            t.verifyEqual(r.inferenceStatus, "not run");
+        end
     end
-    t.verifyFalse(scored.scoreDefinition.isExactLikelihood);
+    if ~isempty(fieldnames(scored.scoreDefinition))
+        t.verifyFalse(scored.scoreDefinition.isExactLikelihood);
+    end
     opts.mode = 'leaveUnitOut';
     unit = embedding.crossValidateGPFA(D, 'GPFA_FREQUENCY', [2 3], opts);
-    t.verifyTrue(all(isfinite(unit.summary.r2Constant)));
-    t.verifyTrue(unit.folds{1}.isPredictiveScore);
-    % Linear indexing runs dimensions within fold 1 first: same targets for both dimensions.
-    t.verifyEqual(unit.folds{1}.targetUnitIdx, unit.folds{2}.targetUnitIdx);
-    t.verifyEmpty(intersect(unit.folds{1}.targetUnitIdx, unit.folds{1}.observedUnitIdx));
+    completed = unit.summary.fitAccepted & unit.summary.inferenceStatus == "ok";
+    t.verifyTrue(all(isfinite(unit.summary.r2Constant(completed))));
+    t.verifyTrue(all(isnan(unit.summary.r2Constant(~completed))));
+    if unit.folds{1}.fitAccepted && unit.folds{2}.fitAccepted
+        t.verifyTrue(unit.folds{1}.isPredictiveScore);
+        % Linear indexing runs dimensions within fold 1 first: same targets for both dimensions.
+        t.verifyEqual(unit.folds{1}.targetUnitIdx, unit.folds{2}.targetUnitIdx);
+        t.verifyEmpty(intersect(unit.folds{1}.targetUnitIdx, unit.folds{1}.observedUnitIdx));
+    end
 end
 
 function testLatentInferenceModeIsNotAPredictiveScore(t)
@@ -137,6 +152,11 @@ function testLatentInferenceModeIsNotAPredictiveScore(t)
     for ii = 1:numel(result.folds)
         r = result.folds{ii};
         t.verifyFalse(r.isPredictiveScore);
+        if ~r.fitAccepted
+            t.verifyEqual(r.inferenceStatus, "not run");
+            t.verifyEmpty(r.latent);
+            continue;
+        end
         t.verifyTrue(r.isOutOfSampleInference);
         t.verifyEqual(r.inferenceType, "posterior-from-all-test-units");
         t.verifyEqual(numel(r.latent), numel(r.testTrialIdx));

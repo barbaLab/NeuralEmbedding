@@ -77,7 +77,8 @@ function [loss, message] = candidate(job, D, method, dims, fold, opts, prepared,
             end
             model = embedding.internal.fitPrepared(q, method, p, backends);
         end
-        assert(model.fitDiagnostics.converged, 'embedding:Unconverged', 'Fit did not converge.');
+        acceptance = embedding.fitAcceptance(model);
+        assert(acceptance.accepted, 'embedding:Unconverged', '%s', acceptance.reason);
         score = embedding.predictionScore(model, D(fold ~= f), D(fold == f), ...
             performance.predictionOptions(method, backends));
         loss = score.mse;

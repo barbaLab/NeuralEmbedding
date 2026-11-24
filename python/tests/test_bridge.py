@@ -79,7 +79,15 @@ def test_mgplvm_cpu_and_precision():
     p["gpfaBackend"]["precision"] = "float32"
     single = mgplvm_backend.fit(y, lengths, p)
     assert similarity(single["latent"], r["latent"]) > .8
-    assert not r["diagnostics"]["converged"]
+    certificate = r["diagnostics"]["convergence"]
+    assert r["diagnostics"]["converged"] == certificate["accepted"]
+    assert certificate["driver"] == "NE-mgplvm-fit-v1"
+    if certificate["accepted"]:
+        assert certificate["checks"][-1]["stableChecks"] >= certificate["window"]
+    short_options = copy.deepcopy(p)
+    short_options["maxIterations"] = short_options["gpfaBackend"]["burnin"]
+    short = mgplvm_backend.fit(y, lengths, short_options)
+    assert not short["diagnostics"]["converged"], "Burn-in completion cannot establish convergence."
     assert r["diagnostics"]["completed"]
 
 def test_mgplvm_cuda():

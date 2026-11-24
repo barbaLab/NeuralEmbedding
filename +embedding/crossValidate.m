@@ -121,11 +121,10 @@ function r = runFold(job, D, methods, dims, opts, base, outer)
                         end
                         model = embedding.internal.fitPrepared(q, methods(m), p, backends);
                     end
+                    acceptance = embedding.fitAcceptance(model);
+                    assert(acceptance.accepted, 'embedding:Unconverged', '%s', acceptance.reason);
                     s = embedding.predictionScore(model, train(inner ~= g), train(inner == g), ...
                         performance.predictionOptions(methods(m), backends));
-                    if ~model.fitDiagnostics.converged
-                        error('embedding:Unconverged', 'Candidate did not converge within the iteration budget.');
-                    end
                     losses(k, g) = s.mse;
                 catch ex
                     errors{k, g} = ex.message;
@@ -147,11 +146,10 @@ function r = runFold(job, D, methods, dims, opts, base, outer)
         end
         r.model = embedding.fit(train, methods(m), p, backends);
         r.converged = r.model.fitDiagnostics.converged;
+        acceptance = embedding.fitAcceptance(r.model);
+        assert(acceptance.accepted, 'embedding:Unconverged', '%s', acceptance.reason);
         r.score = embedding.predictionScore(r.model, train, test, ...
             performance.predictionOptions(methods(m), backends));
-        if ~r.converged
-            r.error = 'Outer refit did not converge; score is diagnostic only.';
-        end
     catch ex
         r.error = ex.message;
     end

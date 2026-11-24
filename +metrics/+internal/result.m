@@ -25,7 +25,7 @@ function r = result(in, entry, p)
         'diagnostics', struct(), 'warnings', struct('code', {}, 'message', {}), 'references', entry.references, ...
         'metadata', in.metadata, 'ConfigHash', metrics.hash(p), 'FitHash', metrics.hash(scientificModel), ...
         'SourceDataHash', metrics.hash(scientificInput), 'CacheKey', "", 'implementation', entry);
-    if isstruct(in.model) && isfield(in.model, 'fitDiagnostics')
+    if isstruct(in.model) && isfield(in.model, 'fitDiagnostics') && isfield(in.model.fitDiagnostics, 'converged')
         r.fitProvenance.backendConverged = in.model.fitDiagnostics.converged;
     end
     for field = ["AnimalID", "SessionID", "Phase", "ConditionID"]

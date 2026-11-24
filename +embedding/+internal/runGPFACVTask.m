@@ -17,6 +17,7 @@ function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOp
         'trainTrialIdx', trainIdx, 'testTrialIdx', testIdx, 'trainTrialIds', trialIds(trainIdx), ...
         'testTrialIds', trialIds(testIdx), 'seed', p.seed, 'fitOptions', p, ...
         'fitStatus', "failed", 'inferenceStatus', "not run", 'fitConverged', false, ...
+        'fitAccepted', false, 'fitAcceptance', struct(), ...
         'primaryName', "", 'primary', NaN, 'mse', NaN, 'r2Constant', NaN, ...
         'fitSeconds', NaN, 'evaluateSeconds', NaN, 'score', [], 'prediction', [], ...
         'inferenceType', "", 'isOutOfSampleInference', false, 'isPredictiveScore', false, ...
@@ -33,6 +34,14 @@ function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOp
         r.fitSeconds = toc(timer);
         r.fitStatus = "ok";
         r.fitConverged = logical(model.fitDiagnostics.converged);
+        r.fitAcceptance = embedding.fitAcceptance(model);
+        r.fitAccepted = r.fitAcceptance.accepted;
+        if ~r.fitAccepted
+            r.fitStatus = "rejected";
+            r.errorIdentifier = 'embedding:FitRejected';
+            r.error = char(r.fitAcceptance.reason);
+            return;
+        end
         if isfield(model, 'backendInfo') && isfield(model.backendInfo, 'device')
             r.device = string(model.backendInfo.device);
             r.precision = string(model.backendInfo.precision);
@@ -72,6 +81,9 @@ function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOp
                 r.latent = inferred.latent;
                 r.inferenceType = "posterior-from-all-test-units";
                 r.isOutOfSampleInference = true;
+        end
+        if ~strcmp(opts.mode, 'latentInference')
+            assert(isfinite(r.primary), 'embedding:NonfiniteCVScore', 'A fold returned a nonfinite primary score.');
         end
         r.evaluateSeconds = toc(timer);
         r.inferenceStatus = "ok";

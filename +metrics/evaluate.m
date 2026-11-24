@@ -16,6 +16,13 @@ function r = evaluate(in, name, varargin)
         return;
     end
     r = metrics.internal.result(in, entry, p);
+    acceptance = embedding.fitAcceptance(in.model);
+    r.fitProvenance.acceptance = acceptance;
+    if ~acceptance.accepted
+        r.status = "fitRejected";
+        r.warnings(end+1) = struct('code', "fitRejected", 'message', acceptance.reason);
+        return;
+    end
     started = tic;
     if ~ismember(entry.name, ["cvPrediction", "flowPredictability", "taskPhaseDecoding", "taskReliability"])
         assert(strcmp(p.EvaluationScope, 'conditionalOnSuppliedEmbedding'), 'metrics:Options', ...

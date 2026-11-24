@@ -16,7 +16,8 @@ function out = refit(in, trialIndex, unitIndex, p, drawSeed)
     assert(all(arrayfun(@(x)all(x.valid), out.trials)), 'metrics:Unsupported', ...
         'Refit requires complete count observations.');
     model = embedding.fit(out.rawCounts, p.Method, fp);
-    assert(model.fitDiagnostics.converged, 'metrics:Insufficient', 'Resample embedding failed to converge.');
+    acceptance = embedding.fitAcceptance(model);
+    assert(acceptance.accepted, 'metrics:Insufficient', 'Resample fit rejected: %s.', acceptance.reason);
     assert(all(model.unitMask), 'metrics:Insufficient', ...
         'Training filter removed requested matched units; resample cannot retain common features.');
     z = embedding.infer(model, out.rawCounts, [], out.unitIDs);

@@ -24,8 +24,8 @@ function [train, test, model] = represent(in, trainIDs, testIDs, p, causal)
         fp.smoothWidthMs = 0;
     end
     model = embedding.fit(train.rawCounts, p.Method, fp);
-    assert(model.fitDiagnostics.converged, 'metrics:Insufficient', ...
-        'Embedding did not converge in the specified fold.');
+    acceptance = embedding.fitAcceptance(model);
+    assert(acceptance.accepted, 'metrics:Insufficient', 'Fold fit rejected: %s.', acceptance.reason);
     train = apply(train, model, causal);
     test = apply(test, model, causal);
 end
