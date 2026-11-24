@@ -5,6 +5,10 @@ function p = gpfaBackendOptions(p)
 %   ardThreshold=.01 only defines a relevance diagnostic; output rank is fixed.
 %   frequency uses taper='none' (generic upstream demo) or 'hamming'.
 %   useCutTrials=false preserves full BlockInverse training sequences.
+%   Fit acceptance uses fitWindow=3 stable checks; BlockInverse/frequency
+%   reject relative objective decreases > objectiveDecreaseTolerance=1e-6.
+%   bGPFA: fitCheckEvery=25, fitMcSamples=32 per independent fixed MC bank,
+%   fitParameterTolerance=1e-3. Checks use full-weight ELBO after burnin.
 %   Test-time bGPFA inference (separate from training): inferMaxSteps=500,
 %   inferLearningRate=.05, inferBurnin=20, inferMcSamples=5, inferTolerance=1e-4
 %   (relative loss change over 25 steps; 0 disables), scoreMcSamples=32.
@@ -15,7 +19,9 @@ function p = gpfaBackendOptions(p)
         'mcSamples', 5, 'burnin', 100, 'ard', true, 'ardThreshold', .01, ...
         'useCutTrials', false, 'taper', 'none', 'inferMaxSteps', 500, ...
         'inferLearningRate', .05, 'inferBurnin', 20, 'inferMcSamples', 5, ...
-        'inferTolerance', 1e-4, 'scoreMcSamples', 32);
+        'inferTolerance', 1e-4, 'scoreMcSamples', 32, ...
+        'fitWindow', 3, 'objectiveDecreaseTolerance', 1e-6, ...
+        'fitCheckEvery', 25, 'fitMcSamples', 32, 'fitParameterTolerance', 1e-3);
     assert(isstruct(p) && isscalar(p), 'embedding:BackendOptions', ...
         'gpfaBackend must be a scalar struct.');
     assert(isempty(setdiff(fieldnames(p), fieldnames(d))), ...
@@ -40,6 +46,11 @@ function p = gpfaBackendOptions(p)
     end
     validateattributes(p.inferLearningRate, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
     validateattributes(p.inferTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
+    for f = ["fitWindow", "fitCheckEvery", "fitMcSamples"]
+        validateattributes(p.(f), {'numeric'}, {'scalar', 'real', 'finite', 'integer', 'positive'});
+    end
+    validateattributes(p.objectiveDecreaseTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
+    validateattributes(p.fitParameterTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
     for f = ["ard", "useCutTrials"]
         validateattributes(p.(f), {'logical'}, {'scalar'});
     end

@@ -87,15 +87,8 @@ def fit(values, lengths, options):
                 model = mgp.models.Lvgplvm(n_units, n_bins, dimension, n_trials, latent,
                                           mgp.lpriors.Null(manif), likelihood, Y=Y,
                                           learn_scale=False, ard=cfg["ard"], rel_scale=1).to(device=device, dtype=dtype)
-                def check_loss(_model, _step, loss):
-                    if not np.isfinite(loss):
-                        raise RuntimeError("Nonfinite bGPFA objective; inspect precision, data and learning rate.")
-                    return False
-                history = mgp.optimisers.svgp.fit(
-                    data, model, max_steps=int(options["maxIterations"]),
-                    burnin=int(cfg["burnin"]), n_mc=int(cfg["mcSamples"]),
-                    lrate=cfg["learningRate"], print_every=50 if options["verbose"] else np.nan,
-                    stop=check_loss)
+                from .mgplvm_fit import fit_variational
+                history, certificate = fit_variational(torch, mgp, data, model, options)
                 with torch.no_grad():
                     z = model.lat_dist.lat_mu.transpose(-1, -2)
                     scales = model.obs.dim_scale.flatten()
@@ -117,9 +110,10 @@ def fit(values, lengths, options):
                       "timescaleMs": tau, "score": np.nan, "generative": generative}
             result["diagnostics"] = {
                 "backend": "mgplvm", "commit": PINS["mgplvm"], "completed": True,
-                "converged": False, "status": "fixed_budget_completed_convergence_not_assessed",
+                "converged": bool(certificate["accepted"]), "status": certificate["reason"],
+                "convergence": certificate,
                 "iterations": len(history), "objective": [float(x) for x in history],
-                "objectiveDefinition": "upstream normalized negative ELBO with KL burn-in",
+                "objectiveDefinition": "normalized negative ELBO with finite KL burn-in; full-weight checks recorded separately",
                 "ardScales": relevance.tolist(), "dimensionOrder": ordering.tolist(),
                 "effectiveLatentDim": int(np.sum(relevance >= cfg["ardThreshold"]*relevance.max())),
                 "effectiveDimensionRule": "prior scale >= ardThreshold * maximum scale; diagnostic only",

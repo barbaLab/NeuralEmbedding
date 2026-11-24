@@ -21,6 +21,10 @@ def _package(model, trials):
 def fit(values, lengths, options):
     require_dependency('blockinv')
     from blockinvgpfa import BlockInvGPFA
+    from .blockinv_em import fit_em
+    class ControlledBlockInverse(BlockInvGPFA):
+        def _em(self, observations):
+            return fit_em(self, observations, options)
     dimension = int(options["dimension"])
     trials = trials_from_matrix(values, lengths, dimension)
     if np.linalg.matrix_rank(np.cov(values)) < values.shape[0]:
@@ -28,19 +32,20 @@ def fit(values, lengths, options):
     start = time.perf_counter()
     with seeded(int(options["seed"])), warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        model = BlockInvGPFA(z_dim=dimension, bin_size=options["binWidthMs"]/1000,
+        model = ControlledBlockInverse(z_dim=dimension, bin_size=options["binWidthMs"]/1000,
                             em_tol=options["tolerance"], em_max_iters=int(options["maxIterations"]),
                             min_var_frac=options["minVarFraction"], freq_ll=1,
                             verbose=int(options["verbose"]))
         model.fit(trials, use_cut_trials=options["gpfaBackend"]["useCutTrials"])
         result = _package(model, trials)
     ll = np.asarray(model.fit_info_["log_likelihoods"])
-    monotone = bool(np.all(np.diff(ll) >= -1e-6 * max(1, np.max(np.abs(ll)))))
-    converged = len(ll) < options["maxIterations"] and monotone
+    certificate = model.fit_info_["convergence"]
+    monotone = bool(model.fit_info_["monotoneLikelihood"])
+    converged = bool(certificate["accepted"])
     result["diagnostics"] = {
         "backend": "blockinv", "commit": PINS["blockinv"], "completed": True,
-        "converged": bool(converged), "status": "converged" if converged else "iteration_limit_or_nonmonotone",
-        "iterations": len(ll), "logLikelihood": ll.tolist(), "finalLogLikelihood": result["score"],
+        "converged": converged, "status": certificate["reason"], "convergence": certificate,
+        "iterations": len(model.fit_info_["iteration_time"]), "logLikelihood": ll.tolist(), "finalLogLikelihood": result["score"],
         "monotoneLikelihood": monotone, "warnings": [str(w.message) for w in caught],
         "device": "cpu", "precision": "float64", "fitSeconds": time.perf_counter()-start,
         "effectiveLatentDim": dimension, "latentConvention": "orthonormalized posterior mean",
