@@ -14,3 +14,5 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 ### Removed
 
 ### Fixed
+
+- `NeuralEmbedding.computeEventDensity` (and so `plotEventDensity`) works again. It called `metrics.compute.arclength`, which had been archived to `deprecated/`, and failed whenever it was called. The cumulative chord-length computation is now a local function in `@NeuralEmbedding/NeuralEmbedding.m`, ported with unchanged arithmetic; `tests/testEventDensity.m` compares the result with the archived original.

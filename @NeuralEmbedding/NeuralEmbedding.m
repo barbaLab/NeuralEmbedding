@@ -864,8 +864,7 @@ classdef NeuralEmbedding < handle & ...
                     continue
                 end
 
-                data = num2cell(obj.E{tt}, 2);
-                [~, ~, cumarc] = metrics.compute.arclength(data{:});
+                cumarc = cumulativeArclength(obj.E{tt});
 
                 maxArc = max(cumarc);
                 if isempty(maxArc) || ~isfinite(maxArc) || maxArc <= 0
@@ -1749,4 +1748,28 @@ classdef NeuralEmbedding < handle & ...
         end
 
     end
+end
+
+function cumarc = cumulativeArclength(trajectory)
+% cumulativeArclength Cumulative chord length along one latent trajectory.
+%   cumarc = cumulativeArclength(trajectory)
+%
+%   trajectory is a dimensions-by-samples matrix, one trial of obj.E.
+%   cumarc is an (nSamples-1)-by-1 vector: the running sum of Euclidean
+%   distances between consecutive samples. This is the 'linear' method of
+%   John D'Errico's arclength (deprecated/+metrics/+compute/arclength.m),
+%   ported with the same arithmetic and the same input requirements.
+    [nDims, nSamples] = size(trajectory);
+    if nDims < 2
+        error('ARCLENGTH:insufficientarguments', ...
+            'Cumulative arclength needs at least two latent dimensions.');
+    elseif nSamples < 2
+        error('ARCLENGTH:improperpxorpy', ...
+            'Cumulative arclength needs at least two samples per trial.');
+    end
+
+    % Rows are samples and columns are dimensions, as in the original.
+    points = trajectory.';
+    seglen = sqrt(sum(diff(points, [], 1).^2, 2)); %#ok<UDIM> keeps the original reductions
+    cumarc = cumsum(seglen);
 end
