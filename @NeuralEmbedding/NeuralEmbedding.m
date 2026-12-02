@@ -943,6 +943,8 @@ classdef NeuralEmbedding < handle & ...
         cv = validateEmbedding(obj, methodNames, dimensions, varargin)
         entries = validationFor(obj, area, varargin)
         figures = plotValidation(obj, varargin)
+        result = fitQuality(obj, varargin)
+        figures = plotDims(obj, varargin)
     end
 
     %% Compute manifold metrics
