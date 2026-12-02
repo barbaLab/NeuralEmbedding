@@ -6,7 +6,7 @@ function results = run_gpfa_backends(outputDir)
     root = fileparts(fileparts(mfilename('fullpath')));
     oldPath = path;
     cleanup = onCleanup(@()path(oldPath));
-    addpath(fullfile(root, 'tests', 'optional'));
+    addpath(fullfile(root, 'qualification'));
     results = runGPFAIntegration(outputDir);
     results.hardware = struct('computer', computer, 'matlab', version, ...
         'processor', getenv('PROCESSOR_IDENTIFIER'), ...

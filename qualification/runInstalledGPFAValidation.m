@@ -20,7 +20,7 @@ function result = runInstalledGPFAValidation(realSource, options)
             ["default", "cpu", "cu124"])} = "default"
         options.Launcher (1,1) string = ""
     end
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = fileparts(fileparts(mfilename('fullpath')));
     assert(~options.SharedGPU || (options.Concurrency && options.RequireCUDA), ...
         'validation:Options', 'SharedGPU requires Concurrency=true and RequireCUDA=true.');
     if options.Concurrency

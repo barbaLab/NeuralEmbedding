@@ -116,7 +116,7 @@ termination is attempted. Do not resume while previous GPU work is still running
 ## Workstation validation (not yet run)
 
 For a single-script install and full validation, edit `repoRoot` and `dataFile`
-at the top of `examples/run_workstation_gpfa_validation.m`, then run the whole
+at the top of `qualification/run_workstation_gpfa_validation.m`, then run the whole
 script in a fresh MATLAB session with no existing worker pool. It installs the
 CUDA Torch/validation requirements in a release-specific environment, records
 setup/preflight/initial checks, starts two process workers and requires the full
@@ -130,7 +130,7 @@ process pool (an existing larger/thread pool is rejected):
 
 ```matlab
 setupNeuralEmbedding;
-addpath('tests/optional');
+addpath('qualification');
 results = runtests({'tests/testGPFAConcurrency.m', 'tests/testGPFAInference.m', ...
     'tests/testJobScheduler.m', 'tests/testInstallation.m', 'tests/testValidationSetup.m'});
 assert(all([results.Passed]));

@@ -190,7 +190,7 @@ presence only; no binary is loaded or claimed callable by ordinary frequency fit
 ```matlab
 r = runtests({'tests/testGPFABackends.m', 'tests/testGPFAInference.m'}); % no Python dependency
 assert(~any([r.Failed]));
-addpath('tests/optional');
+addpath('qualification');
 report = runGPFAIntegration(tempname); % always use a new output directory
 ```
 
@@ -212,7 +212,7 @@ suite with dependencies installed before claiming backend validation.
 For a complete corrective validation, from the repository root:
 
 ```matlab
-addpath('tests/optional');
+addpath('qualification');
 runGPFACorrectiveValidation(tempname, pythonExe, realSourceFile);
 ```
 

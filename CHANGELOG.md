@@ -11,6 +11,8 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 
 ### Changed
 
+- Qualification runners moved to a new top-level `qualification/` folder: `tests/optional/{finalizeGPFAEvidence, gpfaValidationSource, runGPFAConcurrencyValidation, runGPFACorrectiveValidation, runGPFAFitQualification, runGPFAIntegration, runGPFARealSmoke, runInstalledGPFAValidation}.m` and `examples/run_workstation_gpfa_validation.m`. Use `addpath('qualification')` instead of `addpath('tests/optional')`. `benchmarks/run_gpfa_backends.m` calls them from there, and source manifests now include the folder.
+
 ### Removed
 
 - `deprecated/+embedding/+UMAP/umapAndEpp.zip` (12.9 MB) is no longer tracked and is ignored; its SHA-256 is recorded in `deprecated/README.md`. History is not rewritten.

@@ -10,7 +10,7 @@ function report = runGPFAFitQualification(outputDir, realSource, options)
         options.Budgets (1,:) double {mustBeFinite, mustBeInteger, mustBePositive} = [500 1500]
         options.GPUDevice (1,1) double {mustBeFinite, mustBeInteger, mustBeNonnegative} = 0
     end
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = fileparts(fileparts(mfilename('fullpath')));
     oldPath = path;
     pathCleanup = onCleanup(@()path(oldPath)); %#ok<NASGU>
     addpath(fullfile(root, 'tests', 'fixtures'));

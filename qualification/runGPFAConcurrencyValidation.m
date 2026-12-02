@@ -15,7 +15,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         options.RequireAccepted (1,1) logical = false
         options.AvailableRAMBytes (1,1) double {mustBePositive} = 16*1024^3
     end
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = fileparts(fileparts(mfilename('fullpath')));
     execution.gpfaOptions(struct('GPUDevices', options.GPUDevices));
     setupNeuralEmbedding;
     addpath(fullfile(root, 'tests', 'fixtures'));
