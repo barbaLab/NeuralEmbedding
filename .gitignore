@@ -19,3 +19,18 @@
 /docs/validation/gpfa-backends/runs/
 /docs/validation/gpfa-backends/README.md
 /@NeuralEmbedding.zip
+
+# Editor, interpreter and OS temporary files.
+*.m~
+*.autosave
+*.mlx.bak
+*.py[cod]
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.swp
