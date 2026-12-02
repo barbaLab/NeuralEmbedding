@@ -13,6 +13,8 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 
 ### Removed
 
+- 16 unreferenced upstream GPFA entry points moved from `+embedding/+GPFA` to `deprecated/gpfa-upstream/`, keeping their layout: `core_gpfa.gpfaEngine`, `cosmoother_gpfa_viaOrth`, `cosmoother_gpfa_viaOrth_fast`, `causalInference`, `causalInferencePrecomp`; `core_twostage.twoStageEngine`, `cosmoother_fa`, `cosmoother_pca`, `fastfa_estep`; `util.getTrajNewTrials`, `postprocess`, `cutTrials`, `getSeq`, `segmentByTrial`, `smoother`, `parseFilename`. They could not run inside the package (unqualified calls, removed `princomp`). Replacement: `embedding.fit`.
+
 ### Fixed
 
 - `NeuralEmbedding.computeEventDensity` (and so `plotEventDensity`) works again. It called `metrics.compute.arclength`, which had been archived to `deprecated/`, and failed whenever it was called. The cumulative chord-length computation is now a local function in `@NeuralEmbedding/NeuralEmbedding.m`, ported with unchanged arithmetic; `tests/testEventDensity.m` compares the result with the archived original.

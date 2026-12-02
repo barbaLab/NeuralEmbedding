@@ -19,6 +19,7 @@ fingerprint. Files already deleted before this cleanup were not restored.
 | Legacy `Arclength`, `Alignment`, `DPrime` and their pars/compute helpers | `trajectoryLength` / `subspaceAlignment` where scientifically appropriate; no versioned DPrime replacement |
 | CCA/MCCA functions and parameter packages | Await an explicit paired-set fitting/validation contract; see `MULTISET_STATUS.md` |
 | UMAP bundle | Unsupported optional backend |
+| Upstream GPFA entry points (`gpfaEngine`, `twoStageEngine`, cosmoothers, causal inference and their `util` helpers), in [gpfa-upstream/](gpfa-upstream/README.md) | `embedding.fit` through `embedding.internal.fitPrepared`; the archived files could not run (unqualified package calls, removed `princomp`) |
 | Old dependency installer | Forwards to root `installNeuralEmbedding`; lightweight setup performs no downloads |
 
 The archived `object_api` files preserve the previous dispatch and parameter
