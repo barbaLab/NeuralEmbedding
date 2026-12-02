@@ -14,7 +14,7 @@ Source help is the authoritative signature/default reference. Use MATLAB `help e
 | Validate a session collection | [validateNE](../../validateNE.m), [execution.config](../../+execution/config.m) | Scalar/array input; value-only workers, explicit selection, complete records and resume |
 | Attach cohort validation | [attachRun](../../attachRun.m) | Explicit collection preflight, source count/time identity and CV history only |
 | Bin spikes | [embedding.binSpikes](../../+embedding/binSpikes.m) | Count cells and time; physical seconds plus bin width in milliseconds |
-| Fit | [embedding.fit](../../+embedding/fit.m), thin [PCA](../../+embedding/PCA.m)/[FA](../../+embedding/FA.m)/[GPFA](../../+embedding/GPFA.m) wrappers | Complete schema-2 model; optional inference on training data |
+| Fit | [embedding.fit](../../+embedding/fit.m) | Complete schema-2 model; optional inference on training data |
 | Infer | [infer](../../+embedding/infer.m), [inferCausal](../../+embedding/inferCausal.m) | Latent and prediction records; full-trial or prefix boundary |
 | Predict hidden units | [predictHeldout](../../+embedding/predictHeldout.m), [predictionScore](../../+embedding/predictionScore.m), [predictiveLogDensity](../../+embedding/predictiveLogDensity.m) | Target masking, baseline errors and optional FA/GPFA density |
 | Tune/evaluate | [selectDimension](../../+embedding/selectDimension.m), [crossValidate](../../+embedding/crossValidate.m) | Tuning record versus nested outer-fold performance |

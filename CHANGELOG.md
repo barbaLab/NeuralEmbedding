@@ -6,6 +6,7 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 
 ### Added
 
+- `tests/testDocumentationLinks.m`: every relative link and `#anchor` in tracked Markdown (outside vendored `external/`) must resolve to a tracked file, folder or heading.
 - Fit-quality diagnostics, quality-gated refit and CV gating (`embedding.fitQuality`, `fitQualityPolicy`, `fitWithQuality`, `cvGate`, `qualityGate`, `loadingAgreement`); quality plots in `+reporting`; `NeuralEmbedding.plotDims`. See ADR-0006.
 - Optional timescale floor for frequency GPFA (`gpfaBackend.minTimescaleMs`).
 

@@ -19,7 +19,7 @@ Focused source/function-block reads, supplemented by source searches and execute
 - [+embedding/crossValidate.m](../../../+embedding/crossValidate.m)
 - [+embedding/selectDimension.m](../../../+embedding/selectDimension.m)
 - [+embedding/conditionalCompositeDensity.m](../../../+embedding/conditionalCompositeDensity.m)
-- [+embedding/PCA.m](../../../+embedding/PCA.m)
+- `+embedding/PCA.m` (removed on 2026-12-02; see `CHANGELOG.md`)
 - [+embedding/+internal/prepareFold.m](../../../+embedding/+internal/prepareFold.m)
 - [+embedding/+internal/fitPrepared.m](../../../+embedding/+internal/fitPrepared.m)
 - [+embedding/+GPFA/+core_gpfa/make_K_big.m](../../../+embedding/+GPFA/+core_gpfa/make_K_big.m)
