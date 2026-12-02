@@ -33,6 +33,25 @@ audit = installNeuralEmbedding(Mode="check"); % No downloads or Python reconfigu
 locally downloaded dependencies. It performs no installation. `SavePath=true`
 on the installer explicitly persists the path; the default does not.
 
+## Optional MathWorks products
+
+Signal Processing Toolbox is optional. The installer does not check it, and the
+default PCA, FA and short-trial GPFA paths do not use it. Two paths do:
+
+- `levinson`, in the Trench algorithm of the vendored
+  `embedding.GPFA.util.invToeplitz.invToeplitz`. Classical GPFA inverts each
+  trial's kernel matrix with this function when learning GP timescales
+  (`grad_betgam`), and when building the kernel inverse unless
+  `ToeplitzBackend='qualifiedMex'` is selected. Its first choice, the Toeplitz
+  MEX file, does not resolve from inside the package, so the function falls back
+  to `inv` for trials shorter than 150 bins and to the Trench algorithm, and so
+  `levinson`, for trials of 150 bins or more. Without the toolbox, a classical
+  GPFA fit with trials of 150 or more bins fails with "levinson requires Signal
+  Processing Toolbox".
+- `hamming`, for the non-default frequency-GPFA taper `gpfaBackend.taper =
+  'hamming'`. Without the toolbox this option raises `embedding:Dependency`; the
+  default `taper = 'none'` does not need it.
+
 ## Python selection and installation
 
 The installer intersects the [MathWorks Python compatibility table](https://www.mathworks.com/support/requirements/python-compatibility.html)

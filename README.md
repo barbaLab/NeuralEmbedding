@@ -14,8 +14,11 @@ Optional trajectory methods: `GPFA_BLOCKINV` (Python classical GPFA),
 (native approximate Bayesian GPFA). They use the normal
 `embedding.fit` / `NE.findEmbedding` API. See [setup and examples](docs/how-to/gpfa-backends.md),
 [method differences and inference limits](docs/methods/gpfa-backends.md), and
-[validation workflow](docs/validation/gpfa-backends.md). Existing nested CV remains
-restricted to its validated PCA/FA/classical GPFA contract.
+[validation workflow](docs/validation/gpfa-backends.md). Nested CV with leave-one-neuron-out
+dimension selection (`embedding.crossValidate`) covers PCA, FA and classical GPFA.
+`embedding.crossValidateGPFA` evaluates every GPFA-family method (GPFA, GPFA_BLOCKINV,
+GPFA_MGPLVM, GPFA_FREQUENCY) on held-out trials, by held-out trial score, by
+leave-unit-out prediction, or as latent inference.
 
 One `NeuralEmbedding` object represents one recording session. Validate a scalar
 or a session array through the same headless worker pipeline:
