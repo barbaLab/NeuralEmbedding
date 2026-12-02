@@ -17,6 +17,10 @@ function [model, result] = fitAlternativeGPFA(prepared, method, p)
         assert(p.gpfaBackend.ard, 'embedding:BackendOptions', ...
             'The ard toggle applies only to bGPFA; frequency ARD is always enabled.');
     end
+    if ~strcmp(method, 'GPFA_FREQUENCY')
+        assert(p.gpfaBackend.minTimescaleMs == 0, 'embedding:BackendOptions', ...
+            'minTimescaleMs applies only to frequency GPFA.');
+    end
     assert(p.nStarts == 1, 'embedding:BackendOptions', ...
         'Optional GPFA backends currently support nStarts=1; run explicit independent fits.');
     if ~strcmp(method, 'GPFA_MGPLVM')
@@ -36,9 +40,9 @@ function [model, result] = fitAlternativeGPFA(prepared, method, p)
     rng(p.seed, 'twister');
     switch method
         case 'GPFA_BLOCKINV'
-            raw = embedding.internal.gpfaPython(prepared.Y, p, 'blockinv', 'fit');
+            raw = embedding.internal.gpfaPython(prepared.Y, pythonOptions(p), 'blockinv', 'fit');
         case 'GPFA_MGPLVM'
-            raw = embedding.internal.gpfaPython(prepared.Y, p, 'mgplvm', 'fit');
+            raw = embedding.internal.gpfaPython(prepared.Y, pythonOptions(p), 'mgplvm', 'fit');
         case 'GPFA_FREQUENCY'
             raw = embedding.internal.frequencyGPFA(prepared.Y, p);
     end
@@ -95,3 +99,9 @@ function [model, result] = fitAlternativeGPFA(prepared, method, p)
     end
 end
 
+function q = pythonOptions(p)
+% pythonOptions Python bridges receive the option set they were written for.
+%   minTimescaleMs is a MATLAB-side frequency option and is always 0 here.
+    q = p;
+    q.gpfaBackend = rmfield(q.gpfaBackend, 'minTimescaleMs');
+end

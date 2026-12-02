@@ -262,7 +262,9 @@ saveXcov = false;
 saveCcov = false;
 fitWindow = 3;
 objectiveDecreaseTolerance = 1e-6;
+minTauBins = 0;  % NE: lower timescale bound in bins; 0 keeps upstream behaviour.
 assignopts(who, varargin);
+validateattributes(minTauBins, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
 assert(freqLB == 1, 'embedding:Convergence', 'NE convergence requires every full lower bound.');
 validateattributes(fitWindow, {'numeric'}, {'scalar', 'integer', 'positive'});
 validateattributes(objectiveDecreaseTolerance, {'numeric'}, {'scalar', 'finite', 'nonnegative'});
@@ -349,6 +351,21 @@ switch currentParams.covType
         constraints.minGamma = 1/(maxTauFrac*min([seq.T]))^2;
     case {'exp', 'expcos'}
         constraints.minGamma = 1/(maxTauFrac*min([seq.T]));
+end
+% NE timescale floor: an upper bound on gamma with the same conventions.
+% Timescales in bins are 1/sqrt(gamma) (rbf, sg) and 1/gamma (exp, expcos).
+constraints.maxGamma = Inf;
+if minTauBins > 0
+    switch currentParams.covType
+        case {'rbf', 'sg'}
+            constraints.maxGamma = 1/minTauBins^2;
+        case {'exp', 'expcos'}
+            constraints.maxGamma = 1/minTauBins;
+    end
+    assert(constraints.maxGamma > constraints.minGamma, 'embedding:BackendOptions', ...
+        'minTimescaleMs must be shorter than the maximum timescale allowed by maxTauFrac.');
+    % Start from a feasible point so the first projection cannot lower the bound.
+    currentParams.gamma = min(currentParams.gamma, constraints.maxGamma);
 end
 
 if isempty(trackedParams)
@@ -451,7 +468,9 @@ for i = startIter:maxIters
                                    'learnTimescales', learnTimescales);
     switch currentParams.covType
         case {'rbf', 'exp'}
-            currentParams.gamma = res.gamma; 
+            % Projection onto the NE floor; a projected step that lowers the
+            % full bound is caught by the objective-decrease acceptance check.
+            currentParams.gamma = min(res.gamma, constraints.maxGamma);
             if numGroups > 1
                 currentParams.D = res.D;
             end
@@ -462,7 +481,7 @@ for i = startIter:maxIters
                 gp_params.gams = [gp_params.gams {currentParams.gamma}];
             end
         case {'sg', 'expcos'}
-            currentParams.gamma = res.gamma; 
+            currentParams.gamma = min(res.gamma, constraints.maxGamma);
             currentParams.nu = res.nu;
             if numGroups > 1
                 currentParams.D = res.D;
