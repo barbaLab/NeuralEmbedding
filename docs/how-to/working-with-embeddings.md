@@ -51,3 +51,24 @@ Observation-space `taskReliability` uses audited views and a shared split regist
 ## Restore a functional fit in an object
 
 To avoid refitting solely for visualizations, use `NeuralEmbedding.fromSessionFit` with the complete original session and the full-data model. See [validation workflow](validation-workflow.md) for the supported area/identity requirements, history retrieval and `gramm` figures. The attachment can verify matching IDs and bin times but cannot prove an absent raw-data checksum.
+
+## Plot latent dimensions
+
+`plot3` shows the first three dimensions. `plotDims` draws every pair of chosen
+dimensions as a lower-triangular grid of 2-D panels, up to the fitted rank and
+independent of `NumPC`:
+
+```matlab
+ne.aMask = "RFA";
+figs = ne.plotDims('Dims', 1:4, 'MaxTrials', 40, 'ColorBy', "time", 'Event', "GraspStarted");
+figs = ne.plotDims('ColorBy', "condition");   % gramm facets if gramm is on the path
+```
+
+Trials closest to the median trajectory over the chosen dimensions are drawn
+(selection order when trial time grids differ); means need a shared time grid.
+The figure shows the stored embedding only. Separately fitted sessions have
+their own latent coordinates, so compare sessions through one frozen model, not
+side by side. Added 2026-12-01; not yet executed.
+
+Before interpreting any trajectory, check the fit: `ne.fitQuality('Plot', true)`
+or the [fit-quality how-to](fit-quality.md).

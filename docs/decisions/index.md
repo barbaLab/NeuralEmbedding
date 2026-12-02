@@ -22,3 +22,5 @@ Do not retroactively call all existing technical choices “accepted ADRs.” Cr
 [ADR-0002: independent fitting, inference and metric epochs](ADR-0002-epoch-models.md) records the 29 October extension and scientific limitations.
 
 [ADR-0003: frozen model attachment and validation reporting](ADR-0003-model-attachment-and-validation-state.md) records the API boundary implemented on 2026-10-29. Synthetic software checks pass in MATLAB R2024b ([verification](../validation/workflow-2026-10-29/README.md)); scientific validation on real data is outstanding.
+
+[ADR-0006: fit quality separate from numerical acceptance; CV gating of analysed fits](ADR-0006-fit-quality-and-cv-gating.md) is **proposed** (2026-12-01). Implementation authored, not executed; see the [method page](../methods/fit-quality.md).

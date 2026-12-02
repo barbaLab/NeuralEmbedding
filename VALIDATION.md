@@ -177,6 +177,18 @@ runtests(fullfile('custom','tests','testR03Study.m'))
 R03 runs save resolved configuration, the code manifest and top-level local
 MATLAB scripts under their new output directory's `custom_source/` folder.
 
+## Fit quality and CV gating (added 2026-12-01, not executed)
+
+Authored without MATLAB access. Status: **implemented, not run**. Required
+before use: `runtests('tests/testFitQuality.m')` and the full suite; synthetic
+calibration of `default-v1` thresholds (sensitivity and false-positive rate per
+backend and bin width); a workstation check that `gpfaBackend.minTimescaleMs`
+fits are accepted at a useful rate. Default `crossValidateGPFA` selection now
+requires quality-passing folds; `quality.policy = "none"` restores earlier
+behaviour. GPFA CV checkpoint plans change. See
+[docs/methods/fit-quality.md](docs/methods/fit-quality.md) and
+[ADR-0006](docs/decisions/ADR-0006-fit-quality-and-cv-gating.md).
+
 ## Framework and archive
 
 Use `datareader.read` for count trials with validated metadata and `datareader.trials` for count-only normalization. `embedding.options` and `embedding.cvOptions` replace reflective parameter loading. See [ARCHITECTURE.md](ARCHITECTURE.md). Unsupported helpers, the old reader dispatch and multiset paths are in [deprecated/](deprecated/README.md), outside the runtime path.

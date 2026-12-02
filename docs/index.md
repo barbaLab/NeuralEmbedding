@@ -19,6 +19,8 @@ interfaces have not been executed in this delivery environment.
 | Write or review MATLAB code | [Coding and comment style](project/MATLAB_STYLE_SPEC.md) |
 | Install and run a first analysis | [First embedding](tutorials/first-embedding.md) |
 | Select data, fit, infer and compute metrics | [Working with embeddings](how-to/working-with-embeddings.md) |
+| Check fit quality, refit and gate fits on CV | [Fit quality method](methods/fit-quality.md), [how-to](how-to/fit-quality.md), [ADR-0006](decisions/ADR-0006-fit-quality-and-cv-gating.md) (added 2026-12-01, not yet executed) |
+| Plot latent dimensions pairwise | `NE.plotDims` in [working with embeddings](how-to/working-with-embeddings.md#plot-latent-dimensions) |
 | Restore a full fit and draw validation reports | [Frozen-fit and gramm workflow](how-to/validation-workflow.md), [report method](methods/validation-reports.md) |
 | Save and restore objects/models | [Saving and loading](how-to/saving-and-loading.md) |
 | Find interfaces, formats or options | [API map](reference/api-overview.md), [data contracts](reference/data-formats.md), [configuration](reference/configuration.md) |

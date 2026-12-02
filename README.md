@@ -55,3 +55,20 @@ validation, optional-backend status and limitations.
 CCA/MCCA are archived outside the supported count-model API. See [MULTISET_STATUS.md](MULTISET_STATUS.md) for the deliberate boundary and the required multiset validation work.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the unified readers, explicit option factories and retained diagnostics. `examples/embedding_workflow.m` demonstrates the supported workflow. See [deprecated/README.md](deprecated/README.md) for API replacements.
+
+## Fit quality and CV gating
+
+`embedding.fitAcceptance` certifies optimizer convergence only. A separate,
+versioned fit-quality layer (`embedding.fitQuality`, `embedding.fitQualityPolicy`)
+flags identification pathologies such as sub-bin GP timescales, white-noise
+latents, single-unit loadings and private variances at the floor.
+`embedding.fitWithQuality` refits on a fixed, prespecified schedule;
+`embedding.crossValidateGPFA` judges every fold and by default selects only ranks
+whose folds all pass; `embedding.cvGate` decides whether a full-data fit may be
+analysed given its own CV; `metrics.evaluate` refuses models whose stored quality
+is flagged or whose CV gate failed. Plots: `reporting.plotFitQuality`,
+`reporting.plotCVQuality`, `reporting.plotQualityCohort`, and
+`NE.plotDims` for pairwise latent dimensions. Added 2026-12-01 and **not yet
+executed**; thresholds are provisional. See the [method](docs/methods/fit-quality.md),
+[how-to](docs/how-to/fit-quality.md) and [ADR-0006](docs/decisions/ADR-0006-fit-quality-and-cv-gating.md).
+`quality.policy = "none"` reproduces earlier CV behaviour.
