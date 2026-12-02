@@ -70,8 +70,8 @@ save('frequency-fit.mat', 'freqModel');
 % embedding.infer(freqModel, newCounts) uses frozen fitted parameters.
 ```
 
-Thin wrappers `embedding.GPFA_BLOCKINV`, `GPFA_MGPLVM` and `GPFA_FREQUENCY`
-also follow the existing `[E,model,result]` convention.
+Fit every backend through `embedding.fit`; the latent trajectories are
+`result.latent`.
 See `examples/gpfa_backends.m` for a runnable synthetic example.
 
 Explicit CUDA:

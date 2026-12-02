@@ -4,7 +4,7 @@
 
 Source help is the authoritative signature/default reference. Use MATLAB `help embedding.fit`, `help metrics.evaluate`, and the links below; this map deliberately avoids duplicating every parameter list.
 
-`[model,result] = embedding.fit(...)` returns the model first; the thin `embedding.PCA/FA/GPFA` wrappers instead return `[E,model,result]`. Preserve that distinction when adapting old calling code.
+`[model,result] = embedding.fit(D,method,p)` is the single fitting entry point for every method; the latent trajectories are `result.latent`. The former `embedding.PCA/FA/GPFA` wrappers, which returned `[E,model,result]`, were removed: replace `[E,model,result] = embedding.GPFA(D,p)` with `[model,result] = embedding.fit(D,'GPFA',p); E = result.latent;`.
 
 | Task | Entry points | Return / important constraint |
 |---|---|---|

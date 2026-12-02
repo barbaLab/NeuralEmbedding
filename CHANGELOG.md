@@ -15,6 +15,7 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 
 ### Removed
 
+- Convenience wrappers `embedding.PCA`, `embedding.FA`, `embedding.GPFA`, `embedding.GPFA_BLOCKINV`, `embedding.GPFA_FREQUENCY` and `embedding.GPFA_MGPLVM`. `embedding.fit` is the single entry point: replace `[E,model,result] = embedding.X(D,p)` with `[model,result] = embedding.fit(D,'X',p); E = result.latent;`.
 - `deprecated/+embedding/+UMAP/umapAndEpp.zip` (12.9 MB) is no longer tracked and is ignored; its SHA-256 is recorded in `deprecated/README.md`. History is not rewritten.
 - 16 unreferenced upstream GPFA entry points moved from `+embedding/+GPFA` to `deprecated/gpfa-upstream/`, keeping their layout: `core_gpfa.gpfaEngine`, `cosmoother_gpfa_viaOrth`, `cosmoother_gpfa_viaOrth_fast`, `causalInference`, `causalInferencePrecomp`; `core_twostage.twoStageEngine`, `cosmoother_fa`, `cosmoother_pca`, `fastfa_estep`; `util.getTrajNewTrials`, `postprocess`, `cutTrials`, `getSeq`, `segmentByTrial`, `smoother`, `parseFilename`. They could not run inside the package (unqualified calls, removed `princomp`). Replacement: `embedding.fit`.
 
