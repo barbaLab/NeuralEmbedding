@@ -17,14 +17,14 @@ paths = setupNeuralEmbedding();
 only when it exists. It works from any current directory, performs no downloads,
 does not call savepath, and does not recursively add test/template directories.
 Call it once per MATLAB session (or from your own startup file). Use
-`installNeuralEmbedding` for dependency installation; see [installation](INSTALLATION.md).
+`installNeuralEmbedding` for dependency installation; see [installation](../../INSTALLATION.md).
 Use unique names or your own package under
 custom; avoid shadowing library functions with local files.
 
 ## R03 migration
 
 Current entry points and the 24 November 2026 launcher cleanup are documented
-in [the R03 workstation guide](docs/how-to/r03-workstation.md). The old installed
+in [the R03 workstation guide](r03-workstation.md). The old installed
 validation launcher, `run_R03_embedding_validation.m` and the interactive
 `run_R03_PCA_timing_masks.m` wrapper were archived outside this checkout. Keep
 the callable adapters/runners below: they serve distinct workflows.
@@ -35,7 +35,7 @@ study phase/row checks; the revised builder delegates selection and execution to
 the generic validator. `run.config` is the resolved generic configuration and
 `run.studyConfig` retains R03 settings. Existing R03 entry-point signatures remain.
 Keep result directories outside the source checkout. See the
-[pipeline contract](docs/reference/ne-pipeline.md) for projection backends,
+[pipeline contract](../reference/ne-pipeline.md) for projection backends,
 external dependency hashing and keyed splits.
 
 | Previous location/call | Local replacement |
@@ -71,4 +71,4 @@ changes are committed. They do not rewrite earlier Git history. Do not force-add
 custom files if the intention is to keep them private. No change was committed
 automatically.
 
-Local study code has been migrated to `datareader.trials` and `diagnostics.options`. For new objects, replace constructor `pars` with canonical `fitOptions` (millisecond units); see [ARCHITECTURE.md](ARCHITECTURE.md).
+Local study code has been migrated to `datareader.trials` and `diagnostics.options`. For new objects, replace constructor `pars` with canonical `fitOptions` (millisecond units); see the [architecture overview](../architecture/overview.md#supported-analysis-framework).

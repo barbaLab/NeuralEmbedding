@@ -42,7 +42,7 @@ The current registry contains **15 names: 12 implemented and 3 disabled**. `task
 
 ## Existing detailed documentation
 
-The [metric contracts](metrics/README.md), [task-structure contract](task_structure.md), [multiset boundary](../MULTISET_STATUS.md), [customization guide](../CUSTOMIZATION.md), and [count-model contract](../VALIDATION.md) remain useful. The [implementation map](history/neuraldynamics_implementation_map.md) is a historical development snapshot: its early `r03_full` proposal is not a supported profile. The current task-structure contract explicitly excludes it.
+The [metric contracts](metrics/README.md), [task-structure contract](task_structure.md), [multiset boundary](methods/multiset-status.md), [customization guide](how-to/customization.md), and [count-model contract](methods/count-models.md) remain useful. The [implementation map](history/neuraldynamics_implementation_map.md) is a historical development snapshot: its early `r03_full` proposal is not a supported profile. The current task-structure contract explicitly excludes it.
 
 This is portable Markdown for GitHub; it is not a GitHub Wiki or a deployed documentation site. Level C adoption is gradual and incomplete. [Policy and ownership](project/documentation-maintenance.md) explain how the repository and Obsidian workspace stay consistent.
 

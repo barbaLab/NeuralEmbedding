@@ -41,7 +41,7 @@ Counts: **12 implemented**. Check `metrics.registry()` rather than an older hard
 
 ## Disabled and archived capabilities
 
-`neighborhoodPreservation`, `biasCorrectedPR`, and `dynamicalSimilarity` are registered but return `notImplemented`. Their [contracts](../metrics/README.md) describe reference-backend, parity or sampling-assumption gates; no substitute proxy is computed. CCA/MCCA and legacy Arclength/Alignment/DPrime are archived in [deprecated](../../deprecated/README.md), with [multiset limitations](../../MULTISET_STATUS.md).
+`neighborhoodPreservation`, `biasCorrectedPR`, and `dynamicalSimilarity` are registered but return `notImplemented`. Their [contracts](../metrics/README.md) describe reference-backend, parity or sampling-assumption gates; no substitute proxy is computed. CCA/MCCA and legacy Arclength/Alignment/DPrime are archived in [deprecated](../../deprecated/README.md), with [multiset limitations](multiset-status.md).
 
 The current dispatcher/input/result system is already unified for these metrics. A broader framework spanning arbitrary embeddings, all study inference, or a new multiset contract is **proposed**, not an existing capability. Extensions must preserve explicit capabilities and method meaning; see [component extension guide](../architecture/components.md).
 

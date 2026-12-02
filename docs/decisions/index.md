@@ -13,7 +13,7 @@ pending the [new MATLAB checks](../validation/ne-pipeline-2026-11-05/README.md).
 |---|---|---|
 | [ADR-0001: documentation ownership](ADR-0001-documentation-ownership.md) | Accepted for this documentation system by the explicit user task, 2026-10-27 | Gradual Level C adoption, repository/Obsidian split and evidence labels |
 | [Metric implementation decisions](../metrics/DECISIONS.md) | Existing recorded implementation rationale; preserved without inventing an ADR approval date/owner | Coordinates, weighting, missingness, causal prefixes, sampling and disabled backends |
-| [CCA/MCCA status](../../MULTISET_STATUS.md) | Existing deliberate scope boundary | Archived multiset implementations and validation requirements |
+| [CCA/MCCA status](../methods/multiset-status.md) | Existing deliberate scope boundary | Archived multiset implementations and validation requirements |
 | Commit `595c3f2` | Git-recorded change and rationale, 2026-10-13 | Canonical reader/options/class integration, archived APIs and private study configuration |
 | [NeuralDynamics implementation map](../history/neuraldynamics_implementation_map.md) | Historical investigation/proposal | Consult [current contract](../task_structure.md) for implemented profiles and final scope |
 

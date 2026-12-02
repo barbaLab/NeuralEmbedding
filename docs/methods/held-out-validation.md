@@ -29,3 +29,18 @@ This cross-validation does not estimate prediction across animals. For an animal
 Use target-corruption tests, explicit split membership assertions, train-only preprocessing checks and known-null datasets. Examine unconverged candidates, unit-filter changes, baseline denominator instability, rank, trial/unit counts and influential animals. Fix windows/binning/smoothing prospectively or tune them within training only. Masked PCA least squares and high-dimensional GPFA need explicit numerical robustness review.
 
 The audit executes the PCA example and selected registry/edge-case tests. It does not repeat the full GPFA density, parallel-equivalence or backend suite. Exact scope: [verification record](../history/documentation-status.md). Neither execution success nor nominal CV naming establishes valid acquisition provenance.
+
+## Held-out validation
+
+```matlab
+cv = embedding.crossValidate(D,["PCA","FA","GPFA"],[1 2 3 4 6], ...
+    struct('outerFolds',3,'innerFolds',3,'foldMode','blocked', ...
+    'groupIds',trialGroups,'fitOptions',p,'useParallel',true));
+disp(cv.summary)
+```
+
+Outer folds hold out whole trial groups. Inner folds select dimension through leave-one-neuron-out prediction on separate validation trials. Target-neuron loadings use training observations; withheld test values never enter the inference predicting them. PCA uses least-squares inference from observed loading rows; FA/GPFA use conditional posterior inference. Unfittable or unconverged candidates are ineligible. Exact ties choose the smallest rank. Candidate errors, folds and fitted outer models are saved.
+
+Every method predicts the **same unsmoothed transformed-count target**. MSE and predictive R² are reported against a training-only constant response and, for equal-length aligned trials, a training-only event-locked mean. Negative R² is valid. Tuning averages fold MSE equally; scores also retain squared error and observation counts. Overlapping windows must share a group ID. Blocked folds follow input order, so supply trials chronologically. These scores measure within-session neural prediction, not behavioural prediction across animals.
+
+`embedding.selectDimension` tunes a final full-data descriptive fit. Its tuning loss is not an unbiased performance estimate; use outer-fold scores. Bin width and PCA smoothing are fixed per run. Prespecify them or add a correctly nested search before comparing predictive performance; choosing them on outer-fold results reuses the test data.

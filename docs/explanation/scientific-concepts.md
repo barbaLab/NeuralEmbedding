@@ -29,3 +29,35 @@ Observation-space task templates are useful comparators for latent measurements.
 Software verification checks implementation contracts. Synthetic scientific controls test measurement meaning under specified generators. Real-data provenance, sampling and robustness establish whether the intended estimand is defensible in an application. Association, out-of-sample prediction and causation are distinct inferential roles. A P value for one metric and a nonsignificant comparator do not demonstrate superior explanatory value; use direct, justified comparisons and animal-level uncertainty where appropriate.
 
 The [scientific validation matrix](../validation/scientific-validation.md) records what remains required, including negative and discordant results.
+
+## Participation ratio and parallel analysis
+
+```matlab
+X = cellfun(@sqrt,D,'UniformOutput',false);
+[pr, info] = diagnostics.ParticipationRatio(X);
+sharedPR = diagnostics.ParticipationRatio(model.loadings*model.loadings', ...
+    struct('input','covariance'));
+pa = diagnostics.options('parallelAnalysis');
+pa.nShuffle = 500;
+pa.null = 'circularShift';
+pa.useParallel = true;
+out = diagnostics.ParallelAnalysis(X,pa);
+```
+
+Diagnostics accept cells of neurons × bins, or a numeric **neurons × bins** matrix; transpose historical observations × neurons input explicitly. PR uses `trace(C)^2 / sum(C.^2,'all')` with scale protection, no eigenvalue floor, and an undefined result for zero variance. Invalid covariance matrices are rejected. Observed-population PR, model-shared PR and PR of truncated trajectories are different estimands. Standardization changes the target from covariance to correlation structure. PR remains a finite-sample descriptive estimator; no automatic correction treats autocorrelated bins as independent samples.
+
+Parallel analysis keeps trial boundaries. Its nulls answer different questions:
+
+- `circularShift`: shifts each neuron independently within each trial, preserving its waveform under a periodic-boundary assumption while disrupting relative timing. Nonstationarity and wrap boundaries can matter.
+- `trialShuffle`: reassigns whole trials independently per neuron within condition and trial length. Supply `pa.conditions`. It preserves event-locked response distributions and tests excess trial correspondence; task-locked low-dimensional means remain in the null.
+- `independentBins`: permutes each neuron's bins within each trial. This reference destroys temporal structure and is not sufficient as a temporal null.
+
+Rank is the number of **leading consecutive** eigenvalues above their rank-specific null percentile, 95th by default. It is not a universal intrinsic dimension or animal-level significance test. Observed/null spectra and deterministic replicate substreams permit serial/parallel reproduction. Parallel execution is across CV jobs or surrogate replicates, with no nested pools. Small jobs may be faster serially.
+
+## Before biological interpretation
+
+After numerical tests, validate one real matched-unit animal across phases, then freeze cohort choices. Examine convergence/timescales, noise floors, latent stability, residual structure, sampling curves, rate/gain and noise controls, task composition and preprocessing. For complementary transfer, use `embedding.infer(preModel,postCounts,[],unitIds)` with original preprocessing and a separately held-out pre-session reference. Transfer and independent refits answer different questions.
+
+Behavioural claims require animal-level effects, uncertainty, influence checks and animal-wise prediction where feasible. A significant neural change and nonsignificant local-activity change do not establish greater explanatory value for dynamics.
+
+References: [GPFA](https://users.ece.cmu.edu/~byronyu/papers/YuJNP2009.pdf), [Neural Latents Benchmark](https://arxiv.org/abs/2109.04463), [few-shot validation](https://pmc.ncbi.nlm.nih.gov/articles/PMC12779162/), [structured surrogates](https://www.nature.com/articles/nn.4617), [finite-sample dimensionality bias](https://arxiv.org/abs/2509.26560).

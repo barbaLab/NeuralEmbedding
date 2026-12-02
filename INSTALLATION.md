@@ -136,3 +136,25 @@ official CPython 3.12.10 installation passed both MATLAB bridge checks; repeat
 installation, gramm drawing, and small fits with both Python GPFA backends also
 passed. The interactive MathWorks installation dialogs and macOS/Linux runtime
 installation paths were not exercised in this verification.
+
+## Setup and tests
+
+Use `installNeuralEmbedding` for dependency installation on MATLAB R2024a–R2026b;
+see [installation and compatible Python versions](#python-selection-and-installation).
+
+MATLAB R2024b is the development environment. Statistics and Machine Learning Toolbox supplies percentile calculations. Parallel Computing Toolbox is optional for analysis and required by the serial/parallel equivalence test. The vendored Yu et al. GPFA implementation supplies exact inference and EM, with repaired integration, likelihood checks and covariance accumulation.
+
+Hashing requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0
+or later, which runs without Java. On R2026b or later, run
+`mpminstall("datahash")`. On R2024b, install `DataHash.mltbx` from the DataHash
+release or add its standalone `DataHash.m` to the MATLAB path. Its MEX accelerator
+is optional. `setupNeuralEmbedding` does not download dependencies. File hashes
+remain SHA-256 of raw bytes; data hashes retain MATLAB serialization and remain
+release-specific. The package also records processor counts without Java.
+
+```matlab
+root = 'C:\Users\fedba\Documents\MATLAB\NeuralEmbedding';
+addpath(root);                 % do not recursively add package directories
+addpath(fullfile(root,'tests'));
+results = run_all(fullfile(tempdir,'NeuralEmbedding_tests'));
+```

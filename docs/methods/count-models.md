@@ -39,3 +39,31 @@ PCA cumulative variance uses the full empirical training spectrum. FA/GPFA cumul
 The PCA tutorial and selected object/reader tests were freshly executed; [testEmbedding](../../tests/testEmbedding.m), [testGPFAFactorization](../../tests/testGPFAFactorization.m) and [testMetricValidation](../../tests/testMetricValidation.m) contain further numerical checks but were not rerun in this audit. See [audit evidence](../history/documentation-status.md).
 
 Validation should recover known latent structure when identifiable, fail safely on insufficient rank/constant input, preserve masked-target separation, and quantify behavior under independent noise, rate-only changes, jitter, temporal nulls and unequal sampling. Successful recovery in one simulation does not establish an injury mechanism. Compare held-out baselines and alternative preprocessing, and treat animals as replicates for biological questions. Complexity is [documented separately](../performance/complexity.md).
+
+## Fitting and inference
+
+`D` is a column cell array of trials. Each trial contains **neurons × time bins of nonnegative integer spike counts**. Row identity and order must agree across trials. Unequal trial lengths are supported. Numeric neurons × bins or neurons × bins × trials arrays are also accepted. Do not pass rates, smoothed data, z-scores or already square-root-transformed observations.
+
+```matlab
+p = embedding.options();
+p.binWidthMs = 20;
+p.dimension = 3;
+p.unitIds = matchedUnitIds;
+p.nStarts = 2;
+[model, fit] = embedding.fit(Dtrain,'GPFA',p);
+assert(model.fitDiagnostics.converged);
+test = embedding.infer(model,Dtest,[],matchedUnitIds);
+save('gpfa_fit.mat','model','fit','test','-v7.3');
+```
+
+Supported methods are PCA, FA and GPFA. Defaults use square-root counts without per-neuron standardization. Training alone determines centring, optional scale and unit filtering. Constant units and explicitly configured low-rate units are excluded with a recorded mask; no synthetic spikes are inserted. Changing a test batch does not change preprocessing.
+
+`smoothWidthMs` is Gaussian standard deviation in milliseconds, applied within each trial for PCA only. FA and GPFA reject nonzero presmoothing. GPFA learns temporal covariance using whole trials without hidden segmentation. Quantitative trajectories have no post-hoc latent z-scoring or smoothing.
+
+Models retain input/retained unit IDs, preprocessing, full parameters, native and orthogonal loadings, coordinate transform, spectra, seed, iteration histories, restart diagnostics, noise-floor indicators, GPFA timescales and MATLAB version. Converged starts are preferred by likelihood. If all valid starts reach their iteration limit, the returned model is explicitly unconverged and must not supply downstream metrics. Numerical failures are errors, never zero trajectories.
+
+`nativeLatent` and `latent` obey `C*x = Corth*xOrth`. FA/GPFA return per-bin posterior covariance in orthogonal coordinates. `prediction` is in transformed observation units with centring/scaling undone: square-root counts by default, **not firing rate**. GPFA posterior smoothing uses observations on both sides of a time point and is not a causal forecast.
+
+PCA `cumulativeVariance` describes its full training covariance spectrum. FA/GPFA describe cumulative model-implied shared covariance divided by total model-implied covariance, generally ending below one. These quantities are not interchangeable. GPFA posterior-mean covariance is not the model's shared covariance.
+
+The `NeuralEmbedding` class delegates PCA/FA/GPFA to this API and serializes models and cached trajectories without recomputation on load. `Model` exposes the records. `P` supplies raw binned counts; `S` remains a separate display/legacy path. Prefer the functional API for quantitative work. Set `BinWidth` and `PreKern` in milliseconds; constructor `fitOptions` uses `embedding.options` names and milliseconds. If its bin width is omitted, the input sample width is preserved. `Reproject=true` fits a contiguous `tMask` interval and infers the full trial; `TrialTime` then covers the full inferred interval. A GPFA loading transpose is not a GPFA inference operator. CCA, old metric helpers and diagnostics outside the documented path have not been validated by this revision.
