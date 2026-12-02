@@ -2,7 +2,7 @@
 
 [Documentation home](../index.md) · [ADR-0001](../decisions/ADR-0001-documentation-ownership.md)
 
-This project adopts **SSD-SPEC-001 v1.0, Level C, gradually**, as requested in the 2026-10-27 documentation task. The [supplied specification](SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md) is retained verbatim for provenance; its original “proposed repository standard” status is preserved. This guide records the scoped adoption. Completed documentation does not imply that all Level C software/release requirements are met.
+This project adopts **SSD-SPEC-001 v1.0, Level C, gradually**, as requested in the 2026-10-27 documentation task. The [supplied specification](../specs/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md) is retained verbatim for provenance; its original “proposed repository standard” status is preserved. This guide records the scoped adoption. Completed documentation does not imply that all Level C software/release requirements are met.
 
 The user guidance separates tutorials, task recipes, reference and explanation following [Diátaxis](https://diataxis.fr/). Scientific contracts, validation and decisions have their own linked sections. Release metadata, identification, accessible licensing and provenance are follow-up work informed by [FAIR4RS](https://www.nature.com/articles/s41597-022-01710-x); no FAIR compliance certification is claimed.
 
@@ -47,7 +47,7 @@ This pass leaves unrelated root contribution/CI policies intact. Integration of 
 
 For a result-bearing scientific run, require: unique run ID/status (`exploratory`, `validated`, `locked`, `superseded` or `failed`), scientific question/method version, exact code snapshot, input/dataset IDs and generated hashes, resolved configuration/hash, seeds, environment, hardware, split membership if relevant, timestamps, output checksums, diagnostics/validation report and reconstruction command. Use null plus a reason for inapplicable fields; never hand-enter guessed hashes or procedural facts.
 
-For a documentation-only verification run, source hash/HEAD/dirty-state manifest, runner, environment, exact assertions/test selection and machine-readable results are required; no biological claim ID is needed. The [audit record](documentation-status.md) implements that scope. Existing library manifests are useful but are not yet guaranteed to satisfy every publication field; an analysis archive must close the gaps explicitly.
+For a documentation-only verification run, source hash/HEAD/dirty-state manifest, runner, environment, exact assertions/test selection and machine-readable results are required; no biological claim ID is needed. The [audit record](../history/documentation-status.md) implements that scope. Existing library manifests are useful but are not yet guaranteed to satisfy every publication field; an analysis archive must close the gaps explicitly.
 
 A locked publication package preserves code, inputs or authorized access instructions, custom dependencies, preprocessing/exclusions, models, diagnostics, output tables, figure source data and a clean reconstruction path. Check a fresh environment independently where feasible and document floating-point tolerances. Review scientific validity separately before locking.
 

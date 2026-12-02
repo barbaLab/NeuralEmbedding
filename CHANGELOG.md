@@ -12,6 +12,7 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 
 ### Changed
 
+- Documentation moved out of `docs/project/` (content unchanged apart from link fixes). To `docs/specs/`: `MATLAB_STYLE_SPEC.md`, `SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md`, `NEURAL_EMBEDDING_WORKFLOW_INTEGRATION.md` renamed `NE-SPEC-003.md`, `NE_PIPELINE.md` renamed `NE-SPEC-004.md`. To `docs/history/`: `GPFA_BACKENDS_WORK_LOG.md`, `WORKFLOW_PATCH_VERIFICATION_STATUS.md`, `documentation-status.md` and `docs/neuraldynamics_implementation_map.md`. `docs/project/` keeps `roadmap.md` and `documentation-maintenance.md`.
 - Qualification runners moved to a new top-level `qualification/` folder: `tests/optional/{finalizeGPFAEvidence, gpfaValidationSource, runGPFAConcurrencyValidation, runGPFACorrectiveValidation, runGPFAFitQualification, runGPFAIntegration, runGPFARealSmoke, runInstalledGPFAValidation}.m` and `examples/run_workstation_gpfa_validation.m`. Use `addpath('qualification')` instead of `addpath('tests/optional')`. `benchmarks/run_gpfa_backends.m` calls them from there, and source manifests now include the folder.
 
 ### Removed

@@ -36,6 +36,6 @@ PCA cumulative variance uses the full empirical training spectrum. FA/GPFA cumul
 
 ## Verification and scientific limitations
 
-The PCA tutorial and selected object/reader tests were freshly executed; [testEmbedding](../../tests/testEmbedding.m), [testGPFAFactorization](../../tests/testGPFAFactorization.m) and [testMetricValidation](../../tests/testMetricValidation.m) contain further numerical checks but were not rerun in this audit. See [audit evidence](../project/documentation-status.md).
+The PCA tutorial and selected object/reader tests were freshly executed; [testEmbedding](../../tests/testEmbedding.m), [testGPFAFactorization](../../tests/testGPFAFactorization.m) and [testMetricValidation](../../tests/testMetricValidation.m) contain further numerical checks but were not rerun in this audit. See [audit evidence](../history/documentation-status.md).
 
 Validation should recover known latent structure when identifiable, fail safely on insufficient rank/constant input, preserve masked-target separation, and quantify behavior under independent noise, rate-only changes, jitter, temporal nulls and unequal sampling. Successful recovery in one simulation does not establish an injury mechanism. Compare held-out baselines and alternative preprocessing, and treat animals as replicates for biological questions. Complexity is [documented separately](../performance/complexity.md).

@@ -1,6 +1,6 @@
 # Inspection scope
 
-[Audit report](../../project/documentation-status.md)
+[Audit report](../../history/documentation-status.md)
 
 Focused source/function-block reads, supplemented by source searches and executed checks. This is an architecture/documentation audit, not a line-by-line review of every file. The hash inventory is broader than the inspected set and does not imply code review.
 
@@ -67,4 +67,4 @@ Read existing root README/ARCHITECTURE/VALIDATION/CUSTOMIZATION/MULTISET_STATUS,
 
 ## Fresh execution
 
-The existing embedding_workflow and three selected suites are listed in [test strategy](../../validation/test-strategy.md). Additional assertions cover PCA functional/object persistence, post-load projection/metric and export. No source fixes, study fits, benchmark comparisons or new scientific findings were produced.
+The existing embedding_workflow and three selected suites are listed in [test strategy](../test-strategy.md). Additional assertions cover PCA functional/object persistence, post-load projection/metric and export. No source fixes, study fits, benchmark comparisons or new scientific findings were produced.

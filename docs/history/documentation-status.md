@@ -1,6 +1,6 @@
 # Documentation audit: 2026-10-27
 
-[Documentation home](../index.md) · [Backlog](roadmap.md)
+[Documentation home](../index.md) · [Backlog](../project/roadmap.md)
 
 ## Audited authority
 
@@ -35,7 +35,7 @@ The [component inventory](../architecture/components.md) and [method inventory](
 
 Not freshly verified: the full MATLAB suite, real R03 fitting/biological inference, full FA/GPFA convergence and optimization/backend parity, parallel performance, optional GPU/MEX/gramm paths, all visualization/event APIs, every object array shape, other MATLAB/OS versions, remote CI status and clean external installation. Historical private results were not imported or published.
 
-Important findings: archived CCA/MCCA; three disabled registry backends; descriptive versus fully CV metric scopes; full-trial smoothing versus prefix inference; unconverged outer fits retaining diagnostic scores; unresolved R03 trial/group/synchrony provenance; retained object metric history after preprocessing; absent consolidated release/license/citation/environment metadata. These are distinguished as documentation, validation, data or implementation work in the [prioritized backlog](roadmap.md).
+Important findings: archived CCA/MCCA; three disabled registry backends; descriptive versus fully CV metric scopes; full-trial smoothing versus prefix inference; unconverged outer fits retaining diagnostic scores; unresolved R03 trial/group/synchrony provenance; retained object metric history after preprocessing; absent consolidated release/license/citation/environment metadata. These are distinguished as documentation, validation, data or implementation work in the [prioritized backlog](../project/roadmap.md).
 
 ## Documentation verification and adoption
 

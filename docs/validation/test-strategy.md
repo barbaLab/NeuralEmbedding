@@ -1,6 +1,6 @@
 # Verification strategy and current coverage
 
-[Audit evidence](../project/documentation-status.md) · [Scientific validation](scientific-validation.md)
+[Audit evidence](../history/documentation-status.md) · [Scientific validation](scientific-validation.md)
 
 ## Checks executed in this audit
 
@@ -24,4 +24,4 @@ The local CI configuration targets R2024b Windows and installs Statistics and Ma
 
 Use analytic/property tests for formulas and coordinate behavior; integration tests for reader→fit→metric→export; corruption/identity tests for checkpoints; hidden-target/future-corruption tests for information boundaries; synthetic controls for scientific interpretation. Changes affecting numerical output need relevant convergence/failure/robustness review and downstream revalidation. Performance claims need matched numerical parity and benchmark artifacts.
 
-Current documentation verification checks relative files/anchors, navigation, fenced examples and Mermaid parsing/rendering where available. The actual outcome and limitations are in the [audit record](../project/documentation-status.md). Visual display helpers, optional GPU/MEX/gramm environments and cross-version MAT compatibility require their own targeted checks; passing unrelated tests is insufficient.
+Current documentation verification checks relative files/anchors, navigation, fenced examples and Mermaid parsing/rendering where available. The actual outcome and limitations are in the [audit record](../history/documentation-status.md). Visual display helpers, optional GPU/MEX/gramm environments and cross-version MAT compatibility require their own targeted checks; passing unrelated tests is insufficient.

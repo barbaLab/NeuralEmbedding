@@ -1,6 +1,6 @@
 # Workflow integration verification — 29 October 2026
 
-The [validation workflow](../../how-to/validation-workflow.md) attaches a saved full-data fit to a `NeuralEmbedding` object, stores nested-CV history and reports it with gramm ([ADR-0003](../../decisions/ADR-0003-model-attachment-and-validation-state.md), [method](../../methods/validation-reports.md), [specification NE-SPEC-003](../../project/NEURAL_EMBEDDING_WORKFLOW_INTEGRATION.md)). The 22 files of the supplied patch were installed byte-identical to `PATCH_MANIFEST.csv`; this record covers the first MATLAB execution of that code.
+The [validation workflow](../../how-to/validation-workflow.md) attaches a saved full-data fit to a `NeuralEmbedding` object, stores nested-CV history and reports it with gramm ([ADR-0003](../../decisions/ADR-0003-model-attachment-and-validation-state.md), [method](../../methods/validation-reports.md), [specification NE-SPEC-003](../../specs/NE-SPEC-003.md)). The 22 files of the supplied patch were installed byte-identical to `PATCH_MANIFEST.csv`; this record covers the first MATLAB execution of that code.
 
 Environment: MATLAB R2024b on Windows, gramm from the user's MATLAB Add-Ons folder (revision not recorded), batch mode. Stochastic fixtures use fixed seeds; results are synthetic software checks, not a scientific result.
 

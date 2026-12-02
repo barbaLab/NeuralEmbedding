@@ -1,6 +1,6 @@
 # ADR-0001: one technical authority, linked scientific notebook
 
-Status: **accepted for the documentation system**. Date: 2026-10-27. Decision authority: explicit project-owner task to establish this system. Ongoing maintainer: to assign. Related: [maintenance](../project/documentation-maintenance.md), [documentation status](../project/documentation-status.md), SSD-SPEC-001 v1.0.
+Status: **accepted for the documentation system**. Date: 2026-10-27. Decision authority: explicit project-owner task to establish this system. Ongoing maintainer: to assign. Related: [maintenance](../project/documentation-maintenance.md), [documentation status](../history/documentation-status.md), SSD-SPEC-001 v1.0.
 
 ## Context and alternatives
 

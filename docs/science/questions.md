@@ -16,7 +16,7 @@ These stable IDs organize future work. They are **proposed** questions, formulat
 
 | Record | Question | Implementation/evidence | Status and claim boundary |
 |---|---|---|---|
-| VERIFY-20261027 | SQ-001–003 | [Audit record and machine-readable evidence](../project/documentation-status.md) | Synthetic software verification only; not animal-level inference |
+| VERIFY-20261027 | SQ-001–003 | [Audit record and machine-readable evidence](../history/documentation-status.md) | Synthetic software verification only; not animal-level inference |
 | Historical metric characterization | SQ-002 | [Existing implementation report](../metrics/IMPLEMENTATION.md), [historical record](../metrics/validation/verification_record.json) | Prior snapshot evidence; numerical/construct controls, not current biological validation |
 | R03 application hypothesis | SQ-004–005 | Study charter/locked analysis records remain outside this repository | Proposed association/prediction questions; no causal mechanism claim authorized by this software |
 

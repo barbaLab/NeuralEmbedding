@@ -7,7 +7,7 @@ the newer pipeline implementation.
 
 **Status:** Implemented under the maintainer's workflow-patch request; synthetic software checks pass in MATLAB R2024b ([verification record](../validation/workflow-2026-10-29/README.md)). Scientific validation, GPFA parity on real data and cross-release restore remain open.
 **Date:** 2026-10-29
-**Related specification:** `../project/NEURAL_EMBEDDING_WORKFLOW_INTEGRATION.md`
+**Related specification:** `../specs/NE-SPEC-003.md`
 
 ## Context and decision
 
@@ -86,6 +86,6 @@ PCA/FA/GPFA attachment parity, save/load, negative cases, gramm offscreen
 plots and exports. If a failed check modifies existing fitted models or changes
 pre-existing numerical results, reject the release until corrected.
 
-References: `../project/MATLAB_STYLE_SPEC.md`,
-`../project/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md`,
+References: `../specs/MATLAB_STYLE_SPEC.md`,
+`../specs/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md`,
 `../methods/held-out-validation.md`.

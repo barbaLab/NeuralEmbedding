@@ -3,7 +3,7 @@
 For the current session-array entry point, use
 [validateNE and extract.fromNE](docs/how-to/validation-workflow.md).
 R03 adapters retain their signatures and delegate to that generic coordinator.
-Its [new implementation](docs/project/NE_PIPELINE.md) is awaiting MATLAB runtime
+Its [new implementation](docs/specs/NE-SPEC-004.md) is awaiting MATLAB runtime
 verification; historical results in this document keep their original scope.
 
 Regenerate old fits and downstream metrics. A saved loading matrix cannot be upgraded into a GPFA model. The new R03 entry point returns explicit model records and validation outputs, rather than legacy `NeuralEmbedding` handles.

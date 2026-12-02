@@ -56,7 +56,7 @@ upstream publications or new R03 endpoint validation.
 Report failed recovery budgets, convergence failures and upstream flags.
 See [validation workflow](../validation/gpfa-backends.md),
 [method contract](../methods/gpfa-backends.md) and
-[work log](../project/GPFA_BACKENDS_WORK_LOG.md).
+[work log](../history/GPFA_BACKENDS_WORK_LOG.md).
 
 Supersedes no earlier numerical method. Reversal removes optional dispatch and
 adapters without changing classical PCA/FA/GPFA behavior.

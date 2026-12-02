@@ -28,4 +28,4 @@ This cross-validation does not estimate prediction across animals. For an animal
 
 Use target-corruption tests, explicit split membership assertions, train-only preprocessing checks and known-null datasets. Examine unconverged candidates, unit-filter changes, baseline denominator instability, rank, trial/unit counts and influential animals. Fix windows/binning/smoothing prospectively or tune them within training only. Masked PCA least squares and high-dimensional GPFA need explicit numerical robustness review.
 
-The audit executes the PCA example and selected registry/edge-case tests. It does not repeat the full GPFA density, parallel-equivalence or backend suite. Exact scope: [verification record](../project/documentation-status.md). Neither execution success nor nominal CV naming establishes valid acquisition provenance.
+The audit executes the PCA example and selected registry/edge-case tests. It does not repeat the full GPFA density, parallel-equivalence or backend suite. Exact scope: [verification record](../history/documentation-status.md). Neither execution success nor nominal CV naming establishes valid acquisition provenance.

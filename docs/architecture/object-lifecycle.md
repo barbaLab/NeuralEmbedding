@@ -36,6 +36,6 @@ Masks select areas, conditions and time; adaptation recomputes frozen-model infe
 
 ## Save and restoration
 
-The class `saveobj` returns the object; `loadobj` performs no refitting or preprocessing. Complete models, data and caches are serialized by MATLAB. The audit verifies a cell collection of fitted objects and functional model records round-trip under the installed R2024b environment, plus post-load projection and metric calculation. See the [verification record](../project/documentation-status.md).
+The class `saveobj` returns the object; `loadobj` performs no refitting or preprocessing. Complete models, data and caches are serialized by MATLAB. The audit verifies a cell collection of fitted objects and functional model records round-trip under the installed R2024b environment, plus post-load projection and metric calculation. See the [verification record](../history/documentation-status.md).
 
 This does not guarantee cross-release compatibility, every collection shape, visualization behavior, or restoration without the class/package code on the MATLAB path. A model schema mismatch requires explicit migration/refitting. Legacy loading-only models lack the parameters required by current inference. Archive the code snapshot, MATLAB/toolbox versions, raw/analysis data identity and configuration with any long-lived MAT object.
