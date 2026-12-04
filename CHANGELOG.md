@@ -37,6 +37,7 @@ Policy 6 (bit parity with the R0 regression baseline) was waived for R1 and R2 b
 ### Removed
 
 - `embedding.crossValidateGPFA`, `embedding.selectDimension` and `embedding.cvOptions`: replaced by `embedding.crossValidate` (`design = "flat"` for selection on all trials) and `embedding.options(p, "cv")`. Internal `selectGPFADimension` and `runGPFACVTask` were folded into `cvSelect` and `cvTask`.
+- `embedding.predictHeldout`, `embedding.predictionScore`, `embedding.internal.scoreHeldoutFA`, `embedding.internal.predictHeldoutGPFA` and `performance.predictionOptions`: replaced by `embedding.predictUnits(model, D, "each")` (`Backend = 'optimized'` keeps classical GPFA mean-only conditioning).
 - From the former `VALIDATION.md`: the "Revised R03 entry point" and "Local study files" sections, which were specific to R03. Current R03 entry points are in `docs/how-to/r03-workstation.md`, and `custom/` ownership is in `docs/how-to/customization.md`.
 - Convenience wrappers `embedding.PCA`, `embedding.FA`, `embedding.GPFA`, `embedding.GPFA_BLOCKINV`, `embedding.GPFA_FREQUENCY` and `embedding.GPFA_MGPLVM`. `embedding.fit` is the single entry point: replace `[E,model,result] = embedding.X(D,p)` with `[model,result] = embedding.fit(D,'X',p); E = result.latent;`.
 - `deprecated/+embedding/+UMAP/umapAndEpp.zip` (12.9 MB) is no longer tracked and is ignored; its SHA-256 is recorded in `deprecated/README.md`. History is not rewritten.

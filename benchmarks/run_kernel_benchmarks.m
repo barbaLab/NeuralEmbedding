@@ -1,12 +1,13 @@
 function report = run_kernel_benchmarks(outputDirectory)
 % RUN_KERNEL_BENCHMARKS Repeated numerical parity/timing on declared test sizes.
 %   report = run_kernel_benchmarks(newDirectory) measures reference/optimized
-%   FA/GPFA predictions, exact local-flow selection and distance prototypes.
+%   classical GPFA leave-one-unit-out predictions, exact local-flow selection
+%   and distance prototypes.
 %   Each configuration has a warmup and three timing repetitions. Models,
 %   fixture hashes, parameters and environment are retained for reproduction.
 %   Synthetic timing results do not imply an R03 cohort speedup.
 %
-%   See also performance.compareResults, run_scaling, embedding.predictHeldout.
+%   See also performance.compareResults, run_scaling, embedding.predictUnits.
     assert(~isfolder(outputDirectory), 'performance:LockedOutput', 'Choose a new output directory.');
     mkdir(outputDirectory);
     stream = RandStream('Threefry', 'Seed', 1603);
@@ -22,27 +23,25 @@ function report = run_kernel_benchmarks(outputDirectory)
         end
         model = embedding.fit(D, 'FA', struct('dimension', 2, 'standardize', true, 'tolerance', 1e-3));
         fixtures{j} = struct('counts', {D}, 'model', model, 'hash', performance.hash(D));
-        for method = ["FA", "GPFA"]
+        for method = "GPFA"
             m = model;
             m.method = char(method);
-            backend = 'faPrecision';
-            if method == "GPFA"
-                m.params.covType = 'rbf';
-                m.params.gamma = [.02 .07];
-                m.params.eps = [.001 .001];
-                m.params.notes = struct('RforceDiagonal', true);
-                backend = 'gpfaMeanOnly';
-            end
-            a = embedding.predictHeldout(m, D);
-            b = embedding.predictHeldout(m, D, struct('Backend', backend));
+            m.params.covType = 'rbf';
+            m.params.gamma = [.02 .07];
+            m.params.eps = [.001 .001];
+            m.params.notes = struct('RforceDiagonal', true);
+            optimized = struct('Backend', 'optimized', 'LogDensity', false);
+            reference = struct('LogDensity', false);
+            a = embedding.predictUnits(m, D, "each", reference);
+            b = embedding.predictUnits(m, D, "each", optimized);
             parity = performance.compareResults(b.trials, a.trials, struct('AbsTol', 1e-7, 'RelTol', 1e-6));
             assert(parity.passed, 'performance:Parity', 'Prediction parity failed.');
             for rep = 1:3
                 began = tic;
-                embedding.predictHeldout(m, D);
+                embedding.predictUnits(m, D, "each", reference);
                 old = toc(began);
                 began = tic;
-                embedding.predictHeldout(m, D, struct('Backend', backend));
+                embedding.predictUnits(m, D, "each", optimized);
                 candidate = toc(began);
                 rows{end+1} = table("prediction_"+method, N, T, rep, old, candidate, old/candidate, ...
                     'VariableNames', {'Kernel', 'N', 'T', 'Repetition', 'ReferenceSeconds', 'CandidateSeconds', 'Speedup'});  %#ok<AGROW>
