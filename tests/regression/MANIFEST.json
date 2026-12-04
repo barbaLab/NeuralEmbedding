@@ -1,0 +1,81 @@
+{
+  "generatingCommit": "5b1a9a2f3c68fe7068fd92376b466a7d1d79b2e1",
+  "matlabVersion": "26.2.0.3433840 (R2026b) Update 1",
+  "computer": "win64",
+  "cases": [
+    {
+      "name": "countModels_PCA",
+      "file": "baseline/countModels_PCA.mat",
+      "seeds": {
+        "fixture": 1429,
+        "fit": 17
+      }
+    },
+    {
+      "name": "countModels_FA",
+      "file": "baseline/countModels_FA.mat",
+      "seeds": {
+        "fixture": 1429,
+        "fit": 17
+      }
+    },
+    {
+      "name": "countModels_GPFA",
+      "file": "baseline/countModels_GPFA.mat",
+      "seeds": {
+        "fixture": 1429,
+        "fit": 17
+      }
+    },
+    {
+      "name": "gpfaFrequency",
+      "file": "baseline/gpfaFrequency.mat",
+      "seeds": {
+        "fixture": 1429,
+        "fit": 17
+      }
+    },
+    {
+      "name": "crossValidate",
+      "file": "baseline/crossValidate.mat",
+      "seeds": {
+        "fixture": 1429,
+        "cv": 5
+      }
+    },
+    {
+      "name": "crossValidateGPFA_trialScore",
+      "file": "baseline/crossValidateGPFA_trialScore.mat",
+      "seeds": {
+        "fixture": 1429,
+        "cv": 3
+      }
+    },
+    {
+      "name": "crossValidateGPFA_leaveUnitOut",
+      "file": "baseline/crossValidateGPFA_leaveUnitOut.mat",
+      "seeds": {
+        "fixture": 1429,
+        "cv": 3
+      }
+    },
+    {
+      "name": "metricsRegistry",
+      "file": "baseline/metricsRegistry.mat",
+      "seeds": {
+        "embedding": 104,
+        "ensemble": 1001,
+        "dispatcher": 42
+      }
+    },
+    {
+      "name": "validateNE",
+      "file": "baseline/validateNE.mat",
+      "seeds": {
+        "fixture": 2.0261105E+7,
+        "cv": 31
+      }
+    }
+  ],
+  "comparison": "bit-identical (isequaln) after removing the fields listed in regressionCases>volatileFields"
+}
