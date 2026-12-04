@@ -1,13 +1,18 @@
 function s = scoreTrials(model, D, observedUnits, options)
-% SCORETRIALS Held-out trial score under a frozen fitted GPFA model.
+% SCORETRIALS Held-out trial score under a frozen fitted model.
 %   s = embedding.scoreTrials(model, testTrials) scores unseen whole trials
 %   without refitting. observedUnits (optional original-row logical mask)
 %   restricts the likelihood to those units; options is the embedding.infer
 %   options struct (GPFA_* models; Inference overrides bGPFA settings).
 %
-%   The score identifies its own semantics and must be compared only within
-%   one backend. Prepared-observation space means the model's transformed,
-%   training-centred and training-scaled counts.
+%   The score identifies its own semantics; isExactLikelihood and
+%   isVariationalBound decide whether two methods' scores are comparable.
+%   Prepared-observation space means the model's transformed,
+%   training-centred and training-scaled counts, which must be unsmoothed.
+%     PCA                  exact log likelihood of the observed rows under the
+%                          probabilistic PCA of the fitted subspace (PPCA,
+%                          Tipping & Bishop 1999; model.ppca).
+%     FA                   exact log likelihood of the observed rows.
 %     GPFA, GPFA_BLOCKINV  exact marginal log likelihood of the observed rows.
 %     GPFA_FREQUENCY       exact classical-GPFA marginal log likelihood at the
 %                          posterior-mean parameters (plug-in; not the frequency
@@ -29,20 +34,30 @@ function s = scoreTrials(model, D, observedUnits, options)
         options = struct();
     end
     method = string(model.method);
-    assert(ismember(method, ["GPFA", "GPFA_BLOCKINV", "GPFA_FREQUENCY", "GPFA_MGPLVM"]), ...
-        'embedding:UnsupportedScore', 'Held-out scoring is defined for the GPFA family only.');
+    assert(model.options.smoothWidthMs == 0, 'embedding:UnsupportedScore', ...
+        'A held-out likelihood needs unsmoothed observations (smoothWidthMs = 0).');
     D = datareader.trials(D);
     if startsWith(method, 'GPFA_')
         options.ForceInference = true;
         out = embedding.infer(model, D, observedUnits, [], options);
     else
-        assert(isstruct(options) && isempty(fieldnames(options)), 'embedding:InferOptions', ...
-            'Inference options apply only to the GPFA_* backends.');
-        out = embedding.infer(model, D, observedUnits);
+        % embedding.infer validates the options of every backend.
+        out = embedding.infer(model, D, observedUnits, [], options);
     end
     obs = observedUnits(:);
     obs = obs(model.unitMask);
     switch method
+        case {"PCA", "FA"}
+            value = staticLogLikelihood(model, embedding.transform(D, model), obs);
+            exact = true;
+            bound = false;
+            if method == "PCA"
+                name = "heldout_ppca_log_likelihood";
+                definition = "PPCA likelihood of the PCA subspace: exact log N(y; d, W*W'+s2*I) of the observed rows.";
+            else
+                name = "heldout_marginal_log_likelihood";
+                definition = "Exact log N(y; d, C*C'+R) of the observed rows under the fitted FA.";
+            end
         case "GPFA"
             value = out.observedLogLikelihood;
             name = "heldout_marginal_log_likelihood";
@@ -80,4 +95,17 @@ function s = scoreTrials(model, D, observedUnits, options)
         'perBin', value/nBins, 'perObservation', value/nScalars, ...
         'nTrials', numel(D), 'nBins', nBins, 'nObservedUnits', nnz(obs), ...
         'observationSpace', "prepared counts (transformed, training-centred and scaled)");
+end
+
+function value = staticLogLikelihood(model, Y, obs)
+% staticLogLikelihood Sum over trials and bins of log N(y_O; d_O, C_O*C_O'+R_OO).
+    C = model.params.C(obs, :);
+    S = C*C'+model.params.R(obs, obs);
+    L = chol((S+S')/2, 'lower');
+    logDet = 2*sum(log(diag(L)));
+    value = 0;
+    for k = 1:numel(Y)
+        z = L\(Y{k}(obs, :)-model.params.d(obs));
+        value = value-0.5*(numel(z)*log(2*pi)+size(z, 2)*logDet+sum(z.^2, 'all'));
+    end
 end

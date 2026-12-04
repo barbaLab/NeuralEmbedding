@@ -21,7 +21,9 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
     assert(prepared.numericalRank >= p.dimension, 'embedding:Rank', ...
         'Training data have insufficient numerical rank.');
     if startsWith(method, 'GPFA_')
-        assert(isequal(numericalOptions, performance.backends()), 'embedding:BackendOptions', ...
+        reference = performance.backends();
+        assert(strcmp(numericalOptions.GPFASolver, reference.GPFASolver) && ...
+            strcmp(numericalOptions.ToeplitzBackend, reference.ToeplitzBackend), 'embedding:BackendOptions', ...
             'Classical numerical solver overrides do not apply to optional GPFA methods.');
         [model, result] = embedding.internal.fitAlternativeGPFA(prepared, method, p);
         return
@@ -44,6 +46,7 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
         model.cumulativeVariance = cumsum(ev) / sum(ev);
         model.varianceDefinition = 'PCA covariance spectrum of training observations (after specified smoothing)';
         model.fitDiagnostics = struct('converged', true, 'logLikelihood', [], 'restart', 1);
+        [model.params, model.ppca] = ppcaParameters(u, ev, size(y, 2), p, model.observationMean);
 
         % Fit independent starts and prefer convergence before comparing likelihood.
     else
@@ -173,4 +176,28 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
         result = embedding.infer(model, prepared.rawTrials);
     end
 
+end
+
+function [params, ppca] = ppcaParameters(U, spectrum, nBins, p, mu)
+% ppcaParameters Probabilistic PCA (Tipping & Bishop 1999) of the PCA subspace.
+%   The noise variance is the mean of the discarded maximum-likelihood
+%   covariance eigenvalues, floored at minVarFraction of the mean observation
+%   variance as FA floors each private variance. W = U_q (L_q - s2 I)^(1/2)
+%   keeps the PCA subspace; PCA latents and loadings are unchanged.
+    nUnits = size(U, 1);
+    q = p.dimension;
+    lambda = zeros(nUnits, 1);
+    lambda(1:numel(spectrum)) = spectrum*(nBins-1)/nBins;  % spectrum uses 1/(n-1)
+    noiseFloor = p.minVarFraction*mean(lambda);
+    unfloored = NaN;
+    if q < nUnits
+        unfloored = mean(lambda(q+1:end));
+    end
+    s2 = max(unfloored, noiseFloor);  % max ignores NaN when nothing is discarded
+    W = U(:, 1:q).*sqrt(max(lambda(1:q)-s2, 0))';
+    params = struct('C', W, 'd', mu, 'R', s2*eye(nUnits));
+    ppca = struct('noiseVariance', s2, 'unflooredNoiseVariance', unfloored, ...
+        'noiseFloor', noiseFloor, 'floored', ~(unfloored >= noiseFloor), ...
+        'covarianceNormalization', "maximum likelihood (1/n)", ...
+        'definition', "PPCA likelihood of the PCA subspace (Tipping & Bishop 1999)");
 end

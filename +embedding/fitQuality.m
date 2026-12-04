@@ -58,7 +58,9 @@ function quality = fitQuality(model, D, policy, opts)
         quality.reasons = "fit_not_accepted:" + string(acceptance.reason);
         return;
     end
-    if ~isfield(model, 'params') || ~isfield(model.params, 'C') || ...
+    % PPCA's isotropic noise is a summary of the discarded spectrum, not a
+    % per-unit noise model, so the FA/GPFA checks do not apply to PCA.
+    if quality.method == "PCA" || ~isfield(model, 'params') || ~isfield(model.params, 'C') || ...
             ~isfield(model.params, 'R') || isempty(model.params.R)
         quality.reasons = "method_without_noise_model";
         return;
