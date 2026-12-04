@@ -12,6 +12,11 @@ function p = gpfaBackendOptions(p)
 %   Test-time bGPFA inference (separate from training): inferMaxSteps=500,
 %   inferLearningRate=.05, inferBurnin=20, inferMcSamples=5, inferTolerance=1e-4
 %   (relative loss change over 25 steps; 0 disables), scoreMcSamples=32.
+%   minTimescaleMs=0 (frequency GPFA only): lower bound on every GP
+%   timescale, applied as a projection after each timescale update. 0 keeps
+%   the unconstrained upstream behaviour. Used by embedding.fitWithQuality;
+%   a floored fit is a constrained model and its acceptance still requires
+%   a non-decreasing objective.
     if nargin == 0
         p = struct();
     end
@@ -21,7 +26,8 @@ function p = gpfaBackendOptions(p)
         'inferLearningRate', .05, 'inferBurnin', 20, 'inferMcSamples', 5, ...
         'inferTolerance', 1e-4, 'scoreMcSamples', 32, ...
         'fitWindow', 3, 'objectiveDecreaseTolerance', 1e-6, ...
-        'fitCheckEvery', 25, 'fitMcSamples', 32, 'fitParameterTolerance', 1e-3);
+        'fitCheckEvery', 25, 'fitMcSamples', 32, 'fitParameterTolerance', 1e-3, ...
+        'minTimescaleMs', 0);
     assert(isstruct(p) && isscalar(p), 'embedding:BackendOptions', ...
         'gpfaBackend must be a scalar struct.');
     assert(isempty(setdiff(fieldnames(p), fieldnames(d))), ...
@@ -51,6 +57,7 @@ function p = gpfaBackendOptions(p)
     end
     validateattributes(p.objectiveDecreaseTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
     validateattributes(p.fitParameterTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
+    validateattributes(p.minTimescaleMs, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
     for f = ["ard", "useCutTrials"]
         validateattributes(p.(f), {'logical'}, {'scalar'});
     end

@@ -14,7 +14,7 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
         options.GPUDevices (1,:) double = 0
         options.QualificationBudgets (1,:) double {mustBeInteger, mustBePositive} = [500 1500]
     end
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = fileparts(fileparts(mfilename('fullpath')));
     assert(~isempty(options.QualificationBudgets) && issorted(options.QualificationBudgets) && ...
         numel(unique(options.QualificationBudgets)) == numel(options.QualificationBudgets), ...
         'validation:Budget', 'QualificationBudgets must be nonempty, increasing and distinct.');

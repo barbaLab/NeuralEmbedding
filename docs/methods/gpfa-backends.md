@@ -204,5 +204,5 @@ claim follows from execution or a small benchmark.
 [Installation and usage](../how-to/gpfa-backends.md) ·
 [Decision](../decisions/ADR-0005-gpfa-backends.md) ·
 [Validation workflow](../validation/gpfa-backends.md) ·
-[Resume log](../project/GPFA_BACKENDS_WORK_LOG.md)
+[Resume log](../history/GPFA_BACKENDS_WORK_LOG.md)
 

@@ -23,6 +23,14 @@ function r = evaluate(in, name, varargin)
         r.warnings(end+1) = struct('code', "fitRejected", 'message', acceptance.reason);
         return;
     end
+    % Stored fit-quality and CV-gate records are enforced where they exist;
+    % models without them keep the earlier behaviour (see embedding.qualityGate).
+    qualityGate = embedding.qualityGate(in.model);
+    if ~qualityGate.usable
+        r.status = qualityGate.status;
+        r.warnings(end+1) = struct('code', qualityGate.status, 'message', string(qualityGate.reasons));
+        return;
+    end
     started = tic;
     if ~ismember(entry.name, ["cvPrediction", "flowPredictability", "taskPhaseDecoding", "taskReliability"])
         assert(strcmp(p.EvaluationScope, 'conditionalOnSuppliedEmbedding'), 'metrics:Options', ...

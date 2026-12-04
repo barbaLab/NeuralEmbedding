@@ -33,6 +33,25 @@ audit = installNeuralEmbedding(Mode="check"); % No downloads or Python reconfigu
 locally downloaded dependencies. It performs no installation. `SavePath=true`
 on the installer explicitly persists the path; the default does not.
 
+## Optional MathWorks products
+
+Signal Processing Toolbox is optional. The installer does not check it, and the
+default PCA, FA and short-trial GPFA paths do not use it. Two paths do:
+
+- `levinson`, in the Trench algorithm of the vendored
+  `embedding.GPFA.util.invToeplitz.invToeplitz`. Classical GPFA inverts each
+  trial's kernel matrix with this function when learning GP timescales
+  (`grad_betgam`), and when building the kernel inverse unless
+  `ToeplitzBackend='qualifiedMex'` is selected. Its first choice, the Toeplitz
+  MEX file, does not resolve from inside the package, so the function falls back
+  to `inv` for trials shorter than 150 bins and to the Trench algorithm, and so
+  `levinson`, for trials of 150 bins or more. Without the toolbox, a classical
+  GPFA fit with trials of 150 or more bins fails with "levinson requires Signal
+  Processing Toolbox".
+- `hamming`, for the non-default frequency-GPFA taper `gpfaBackend.taper =
+  'hamming'`. Without the toolbox this option raises `embedding:Dependency`; the
+  default `taper = 'none'` does not need it.
+
 ## Python selection and installation
 
 The installer intersects the [MathWorks Python compatibility table](https://www.mathworks.com/support/requirements/python-compatibility.html)
@@ -136,3 +155,25 @@ official CPython 3.12.10 installation passed both MATLAB bridge checks; repeat
 installation, gramm drawing, and small fits with both Python GPFA backends also
 passed. The interactive MathWorks installation dialogs and macOS/Linux runtime
 installation paths were not exercised in this verification.
+
+## Setup and tests
+
+Use `installNeuralEmbedding` for dependency installation on MATLAB R2024a–R2026b;
+see [installation and compatible Python versions](#python-selection-and-installation).
+
+MATLAB R2024b is the development environment. Statistics and Machine Learning Toolbox supplies percentile calculations. Parallel Computing Toolbox is optional for analysis and required by the serial/parallel equivalence test. The vendored Yu et al. GPFA implementation supplies exact inference and EM, with repaired integration, likelihood checks and covariance accumulation.
+
+Hashing requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0
+or later, which runs without Java. On R2026b or later, run
+`mpminstall("datahash")`. On R2024b, install `DataHash.mltbx` from the DataHash
+release or add its standalone `DataHash.m` to the MATLAB path. Its MEX accelerator
+is optional. `setupNeuralEmbedding` does not download dependencies. File hashes
+remain SHA-256 of raw bytes; data hashes retain MATLAB serialization and remain
+release-specific. The package also records processor counts without Java.
+
+```matlab
+root = 'C:\Users\fedba\Documents\MATLAB\NeuralEmbedding';
+addpath(root);                 % do not recursively add package directories
+addpath(fullfile(root,'tests'));
+results = run_all(fullfile(tempdir,'NeuralEmbedding_tests'));
+```

@@ -7,13 +7,13 @@ the private driver and its index are supplied separately in the transfer packet.
 ## Software and GPFA validation
 
 Edit repository/data paths and GPU ordinal in
-`examples/run_workstation_gpfa_validation.m`, then run the whole script in a
+`qualification/run_workstation_gpfa_validation.m`, then run the whole script in a
 fresh MATLAB session. It uses the supported R2024a--R2026b installer policy and
 the corrected-backend qualification, including accepted fits sharing one GPU.
 Installation/qualification failure remains a failure. Use new output directories;
 old validation artifacts and source snapshots remain historical evidence.
 
-The functions under `tests/optional/` are maintained components called by that
+The other functions under `qualification/` are maintained components called by that
 launcher. They are not duplicate legacy scripts and were retained.
 
 ## Study workflow
@@ -61,7 +61,7 @@ requires a separately reviewed workstation study run with real inputs.
 
 | Archived script | Replacement |
 |---|---|
-| `custom/run_final_validation_installed.m` | `examples/run_workstation_gpfa_validation.m` |
+| `custom/run_final_validation_installed.m` | `qualification/run_workstation_gpfa_validation.m` |
 | `custom/run_R03_embedding_validation.m` | Main private workflow, or explicit builder API where its compatibility behavior is intended |
 | `custom/run_R03_PCA_timing_masks.m` | `run_R03_PCA_epochs(sessions,newOutputDirectory,cfg)` |
 

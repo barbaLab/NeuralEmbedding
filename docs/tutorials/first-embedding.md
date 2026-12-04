@@ -40,4 +40,4 @@ disp(lengthResult.value);
 
 `trajectoryLength` is the median sampled polygonal path length across trials, conditional on this fitted representation. It is not speed, a population-level P value, or evidence of impairment. See its [contract](../metrics/trajectoryLength.md) for scaling and support.
 
-The [audit script](../validation/audit-2026-10-27/verify_workflows.m) executes this workflow and verifies model/object restoration and selected tests. Results and exclusions are recorded in [documentation status](../project/documentation-status.md). Continue with [saving/loading](../how-to/saving-and-loading.md) or [working with embeddings](../how-to/working-with-embeddings.md).
+The [audit script](../validation/audit-2026-10-27/verify_workflows.m) executes this workflow and verifies model/object restoration and selected tests. Results and exclusions are recorded in [documentation status](../history/documentation-status.md). Continue with [saving/loading](../how-to/saving-and-loading.md) or [working with embeddings](../how-to/working-with-embeddings.md).

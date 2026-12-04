@@ -104,7 +104,7 @@ leakage/replay checks; callers must not promote those numbers to accepted analys
 
 ## Workstation acceptance and scientific handoff
 
-Run the updated `examples/run_workstation_gpfa_validation.m` in a fresh MATLAB
+Run the updated `qualification/run_workstation_gpfa_validation.m` in a fresh MATLAB
 session after editing its repository/data paths. It supports R2024a--R2026b.
 The full launcher runs regression checks, retained diagnostic smoke tests,
 bounded synthetic/real-subset fit qualification (fresh fits at budgets `[500 1500]`)

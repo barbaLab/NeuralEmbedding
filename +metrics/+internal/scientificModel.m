@@ -4,7 +4,10 @@ function model = scientificModel(model)
 %   versions remain part of the identity. The original model is retained by
 %   its caller; this value is used only to hash scientifically identical fits.
     if isstruct(model)
-        volatile = intersect(fieldnames(model), {'fitTimeUTC', 'iterationSeconds'});
+        % Quality/CV-gate timestamps and refit timings are provenance, not
+        % part of the fitted model; their verdicts stay in the identity.
+        volatile = intersect(fieldnames(model), {'fitTimeUTC', 'iterationSeconds', ...
+            'createdUTC', 'qualityRefit'});
         if ~isempty(volatile)
             model = rmfield(model, volatile);
         end

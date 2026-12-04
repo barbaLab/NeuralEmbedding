@@ -3,7 +3,7 @@ function results = runGPFAIntegration(outputDir)
 %   Configure pyenv yourself before calling. Core CI does not need Python.
     assert(~isfolder(outputDir), 'validation:Output', 'Use a new validation output directory.');
     mkdir(outputDir);
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = fileparts(fileparts(mfilename('fullpath')));
     oldPath = path;
     cleanup = onCleanup(@()path(oldPath));
     addpath(fullfile(root, 'tests', 'fixtures'));

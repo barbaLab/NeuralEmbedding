@@ -21,7 +21,7 @@ accept 3.13. Unsupported future releases fail before validation starts.
 
 ```matlab
 setupNeuralEmbedding;
-addpath('tests/optional');
+addpath('qualification');
 sourceFile = "path/to/NE_prepost_gpfa.mat"; % Existing source; never overwritten.
 preflight = runInstalledGPFAValidation(sourceFile, Setup=true);
 assert(preflight.ready);
@@ -80,11 +80,11 @@ Configure a compatible Python environment using the
 in a new output directory:
 
 ```matlab
-addpath('tests/optional');
+addpath('qualification');
 report = runGPFAIntegration(tempname);
 ```
 
-The reusable runners under `tests/optional` retain configurations, source
+The reusable runners under `qualification/` retain configurations, source
 manifests, checksums and numerical outputs. `benchmarks/run_gpfa_backends.m`
 provides the matched synthetic workload. Python bridge tests are under
 `python/tests`; the setup bootstrap tests use only Python's standard library.

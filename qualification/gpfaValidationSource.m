@@ -1,7 +1,7 @@
 function record = gpfaValidationSource(outputDir, config)
 % GPFAVALIDATIONSOURCE Bind optional validation to exact code and configuration.
 %   Saves code only; private custom adapters are hashed but excluded from ZIP.
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    root = fileparts(fileparts(mfilename('fullpath')));
     if ~isfolder(outputDir)
         mkdir(outputDir);
     end

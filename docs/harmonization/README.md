@@ -1,7 +1,7 @@
 # Framework harmonization — validated 10 October 2026
 
 The supported path is now reader → fitted model → frozen inference → versioned
-metric. See [ARCHITECTURE.md](../../ARCHITECTURE.md) for the API contracts and
+metric. See [ARCHITECTURE.md](../architecture/overview.md) for the API contracts and
 [deprecated/README.md](../../deprecated/README.md) for the migration map.
 
 ## Implemented

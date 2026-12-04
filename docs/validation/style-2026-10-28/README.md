@@ -1,6 +1,6 @@
 # MATLAB style refactor: 28 October 2026
 
-The refactor applies the [MATLAB style specification](../../project/MATLAB_STYLE_SPEC.md) to active first-party code. Existing local work was committed first on `feature/ne-perf-baseline`, ending at `0bf307451354ce40c9a645eb3a8287c26b7c7a20`. That commit is the source baseline for this record. The style pass changes 151 of 152 active MATLAB files.
+The refactor applies the [MATLAB style specification](../../specs/MATLAB_STYLE_SPEC.md) to active first-party code. Existing local work was committed first on `feature/ne-perf-baseline`, ending at `0bf307451354ce40c9a645eb3a8287c26b7c7a20`. That commit is the source baseline for this record. The style pass changes 151 of 152 active MATLAB files.
 
 ## Changes and scope
 

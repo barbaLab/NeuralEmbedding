@@ -21,7 +21,7 @@ The software has meaningful synthetic verification and controls. It is not globa
 
 The current [task-structure contract](../task_structure.md) records missing acquisition trial IDs/absolute event/nonoverlap provenance in legacy objects and unassigned native-area rows in one animal. Strict validated scoring is blocked where evidence is unknown; explicit provisional diagnostics remain provisional. This audit did not reacquire data, revise those gates, fit behavioural models or promote an earlier smoke run to a scientific result.
 
-The earlier [implementation map](../neuraldynamics_implementation_map.md) contains pre-implementation intentions and is not the final capability list. Current source/task documentation excludes numerical rescue, frozen transfer, residual cross-area prediction, active CCA and full animal-level inference. An unresolved GPFA/masked-prediction robustness issue is a scientific-method work item, not a documentation typo.
+The earlier [implementation map](../history/neuraldynamics_implementation_map.md) contains pre-implementation intentions and is not the final capability list. Current source/task documentation excludes numerical rescue, frozen transfer, residual cross-area prediction, active CCA and full animal-level inference. An unresolved GPFA/masked-prediction robustness issue is a scientific-method work item, not a documentation typo.
 
 ## Release criterion
 

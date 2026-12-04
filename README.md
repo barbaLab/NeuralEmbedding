@@ -7,15 +7,18 @@ See [installation options and Python compatibility](INSTALLATION.md).
 
 Requires [DataHash](https://github.com/stefanopradella/DataHash) 1.9.0 or later
 for Java-free hashing. On MATLAB R2026b or later, run `mpminstall("datahash")`.
-For earlier releases, see [setup instructions](VALIDATION.md#setup-and-tests).
+For earlier releases, see [setup instructions](INSTALLATION.md#setup-and-tests).
 
 Optional trajectory methods: `GPFA_BLOCKINV` (Python classical GPFA),
 `GPFA_MGPLVM` (Python Bayesian GPFA, optional CUDA), and `GPFA_FREQUENCY`
 (native approximate Bayesian GPFA). They use the normal
 `embedding.fit` / `NE.findEmbedding` API. See [setup and examples](docs/how-to/gpfa-backends.md),
 [method differences and inference limits](docs/methods/gpfa-backends.md), and
-[validation workflow](docs/validation/gpfa-backends.md). Existing nested CV remains
-restricted to its validated PCA/FA/classical GPFA contract.
+[validation workflow](docs/validation/gpfa-backends.md). Nested CV with leave-one-neuron-out
+dimension selection (`embedding.crossValidate`) covers PCA, FA and classical GPFA.
+`embedding.crossValidateGPFA` evaluates every GPFA-family method (GPFA, GPFA_BLOCKINV,
+GPFA_MGPLVM, GPFA_FREQUENCY) on held-out trials, by held-out trial score, by
+leave-unit-out prediction, or as latent inference.
 
 One `NeuralEmbedding` object represents one recording session. Validate a scalar
 or a session array through the same headless worker pipeline:
@@ -35,12 +38,12 @@ coordinator/scheduler. See the [session-array workflow](docs/how-to/validation-w
 [API contract](docs/reference/ne-pipeline.md) and
 [current verification limits](docs/validation/ne-pipeline-2026-11-05/README.md).
 
-See [VALIDATION.md](VALIDATION.md) for installation, the revised analysis contract, tests, interpretation and the R03 entry point.
+See [setup and tests](INSTALLATION.md#setup-and-tests), the [count-model contract](docs/methods/count-models.md), [held-out validation](docs/methods/held-out-validation.md) and [interpretation](docs/explanation/scientific-concepts.md). R03 entry points are in the [R03 workstation guide](docs/how-to/r03-workstation.md).
 
 Run `setupNeuralEmbedding` to add the library and the optional ignored `custom/`
 folder. R03 adapters retain their existing entry points and delegate to
 `validateNE`. Legacy fits unsupported by the current model contract require an
-explicit refit. See [CUSTOMIZATION.md](CUSTOMIZATION.md) for adapter ownership.
+explicit refit. See the [customization guide](docs/how-to/customization.md) for adapter ownership.
 
 A saved full-data fit can be restored into an interactive object without refitting, and stored nested-CV records can be reported with [gramm](https://github.com/piermorel/gramm) (installed separately, figures only). See [docs/how-to/validation-workflow.md](docs/how-to/validation-workflow.md) and `examples/validation_report_workflow.m`.
 # Versioned dynamics metrics
@@ -52,6 +55,23 @@ ten metrics; the local `custom/r03_metrics_config.m` template leaves scientific 
 Legacy helpers are archived in `deprecated/` and are excluded from active dispatch. See the implementation report for measured
 validation, optional-backend status and limitations.
 
-CCA/MCCA are archived outside the supported count-model API. See [MULTISET_STATUS.md](MULTISET_STATUS.md) for the deliberate boundary and the required multiset validation work.
+CCA/MCCA are archived outside the supported count-model API. See the [multiset status](docs/methods/multiset-status.md) for the deliberate boundary and the required multiset validation work.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the unified readers, explicit option factories and retained diagnostics. `examples/embedding_workflow.m` demonstrates the supported workflow. See [deprecated/README.md](deprecated/README.md) for API replacements.
+See the [architecture overview](docs/architecture/overview.md#supported-analysis-framework) for the unified readers, explicit option factories and retained diagnostics. `examples/embedding_workflow.m` demonstrates the supported workflow. See [deprecated/README.md](deprecated/README.md) for API replacements.
+
+## Fit quality and CV gating
+
+`embedding.fitAcceptance` certifies optimizer convergence only. A separate,
+versioned fit-quality layer (`embedding.fitQuality`, `embedding.fitQualityPolicy`)
+flags identification pathologies such as sub-bin GP timescales, white-noise
+latents, single-unit loadings and private variances at the floor.
+`embedding.fitWithQuality` refits on a fixed, prespecified schedule;
+`embedding.crossValidateGPFA` judges every fold and by default selects only ranks
+whose folds all pass; `embedding.cvGate` decides whether a full-data fit may be
+analysed given its own CV; `metrics.evaluate` refuses models whose stored quality
+is flagged or whose CV gate failed. Plots: `reporting.plotFitQuality`,
+`reporting.plotCVQuality`, `reporting.plotQualityCohort`, and
+`NE.plotDims` for pairwise latent dimensions. Added 2026-12-01 and **not yet
+executed**; thresholds are provisional. See the [method](docs/methods/fit-quality.md),
+[how-to](docs/how-to/fit-quality.md) and [ADR-0006](docs/decisions/ADR-0006-fit-quality-and-cv-gating.md).
+`quality.policy = "none"` reproduces earlier CV behaviour.

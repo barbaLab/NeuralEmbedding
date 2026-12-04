@@ -1,6 +1,6 @@
 # NeuralEmbedding: unified workflow, model persistence, validation reports and visualization
 
-**Current revision, 2026-11-05:** [NE-SPEC-004](NE_PIPELINE.md) and
+**Current revision, 2026-11-05:** [NE-SPEC-004](NE-SPEC-004.md) and
 [ADR-0004](../decisions/ADR-0004-session-array-validation.md) supersede this initial
 specification's orchestration/public-workflow proposal. Session arrays now enter
 through `validateNE`, with `extract.fromNE`, value-only backend jobs and optional
@@ -23,7 +23,7 @@ This is an actionable change specification for a developer or coding agent. **Im
 
 - [`docs/project/MATLAB_STYLE_SPEC.md`](MATLAB_STYLE_SPEC.md) — authoritative guide for all new or modified MATLAB layout, naming, function help blocks, comments, error handling, examples, tests and scope control. Follow surrounding coherent file style when appropriate. Comments should explain data layout, units, assumptions and decisions rather than narrate syntax. Do **not** use the existing NeuralEmbedding source as evidence of the author's personal style.
 - [`docs/project/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md`](SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md) — architectural decisions, method specifications, test layers, run provenance, release gates and documentation policy. In particular, distinguish **software verification**, **numerical validity**, **held-out predictive validity**, and **scientific construct validity**.
-- [`docs/architecture/object-lifecycle.md`](../architecture/object-lifecycle.md), [`docs/reference/data-formats.md`](../reference/data-formats.md), [`docs/methods/held-out-validation.md`](../methods/held-out-validation.md), [`docs/science/questions.md`](../science/questions.md), and [`docs/project/roadmap.md`](roadmap.md).
+- [`docs/architecture/object-lifecycle.md`](../architecture/object-lifecycle.md), [`docs/reference/data-formats.md`](../reference/data-formats.md), [`docs/methods/held-out-validation.md`](../methods/held-out-validation.md), [`docs/science/questions.md`](../science/questions.md), and [`docs/project/roadmap.md`](../project/roadmap.md).
 - For R03 applications, the separately maintained R03 Scientific and Analysis Charter and its current decision records determine estimands and inferential claims; a working software example is not a manuscript result.
 
 No new hidden defaults, historical-model migrations, biological inclusion rules or automatic internet dependency installs. If a decision alters the observable API, model identity, metric definition or validation population, document it through an ADR and regression tests.

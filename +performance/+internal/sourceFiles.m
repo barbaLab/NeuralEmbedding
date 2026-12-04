@@ -4,7 +4,7 @@ function files = sourceFiles(root)
     entries = dir(root);
     names = string({entries.name});
     packages = names([entries.isdir] & (startsWith(names, "+") | startsWith(names, "@")));
-    folders = [packages, "custom", "tests", "examples", "benchmarks", "templates", ...
+    folders = [packages, "custom", "tests", "examples", "benchmarks", "qualification", "templates", ...
         "python", "external/fast-mdlag"];
     patterns = ["*.m", "*.py", "*.c", "*.h", "*."+mexext];
     files = dir(fullfile(root, '*.m'));

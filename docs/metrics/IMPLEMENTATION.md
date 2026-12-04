@@ -44,7 +44,7 @@ states = embedding.inferCausal(model,counts,unitIDs);
 density = embedding.predictiveLogDensity(model,counts,observedUnitMask);
 ```
 
-The complete inventory is [CHANGED_FILES.md](CHANGED_FILES.md). Core additions
+The complete inventory, `CHANGED_FILES.md`, was never committed. Core additions
 are in `+metrics`, with narrow extensions to `+embedding/crossValidate.m`,
 `predictionScore.m`, the `NeuralEmbedding` methods and the existing test runner.
 The count backend's character-vector method conversion was corrected so 'PCA'

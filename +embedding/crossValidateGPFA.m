@@ -18,6 +18,7 @@ function out = crossValidateGPFA(D, method, dims, opts)
 %   Other fields: folds (5), seed (1), foldMode ('blocked'|'random'), groupIds,
 %   outerFoldId (explicit per-trial fold IDs), trialIds, fitOptions,
 %   targetFraction (.2, leaveUnitOut), inference (bGPFA overrides), keepLatents.
+%   quality (struct): fit-quality gating of every fold, see below.
 %   execution (struct): execution.gpfaOptions, including ExecutionMode='cohort',
 %   PythonExecutable, GPUDevices, MaxFitsPerGPU and CheckpointDirectory.
 %   Parallelize folds OR independent sessions; nested process pools are rejected.
@@ -29,6 +30,17 @@ function out = crossValidateGPFA(D, method, dims, opts)
 %   (ties: smaller dimension), or NaN. Every fit must pass fitAcceptance and
 %   every fold must have a finite score before a dimension can be selected.
 %
+%   Fit quality. opts.quality has fields policy (name or struct for
+%   embedding.fitQualityPolicy, default "default-v1"), gate (default
+%   policy.gateCV) and refit (default policy.refit). Every accepted fold fit
+%   is judged by embedding.fitQuality; with refit.maxAttempts > 1 each fold
+%   runs embedding.fitWithQuality, the same procedure as the full-data fit.
+%   With gate true, a dimension is selectable only if every fold passes
+%   quality (out.byDimension.nQualityPass). Flagged folds are still scored
+%   and reported. policy "none" reproduces the behaviour before quality
+%   checks. Use embedding.cvGate to decide whether a full-data fit of a given
+%   rank may be analysed in light of this CV.
+%
 %   See also embedding.scoreTrials, embedding.predictUnits, embedding.folds.
     narginchk(3, 4);
     if nargin < 4
@@ -36,7 +48,8 @@ function out = crossValidateGPFA(D, method, dims, opts)
     end
     known = struct('mode', 'trialScore', 'folds', 5, 'seed', 1, 'foldMode', 'blocked', ...
         'groupIds', [], 'outerFoldId', [], 'trialIds', strings(0, 1), 'fitOptions', struct(), ...
-        'targetFraction', .2, 'inference', struct(), 'keepLatents', false, 'execution', struct());
+        'targetFraction', .2, 'inference', struct(), 'keepLatents', false, 'execution', struct(), ...
+        'quality', struct());
     assert(isstruct(opts) && isscalar(opts) && isempty(setdiff(fieldnames(opts), fieldnames(known))), ...
         'embedding:CVOptions', 'Unknown crossValidateGPFA option.');
     for f = string(fieldnames(known))'
@@ -50,6 +63,7 @@ function out = crossValidateGPFA(D, method, dims, opts)
     validateattributes(opts.targetFraction, {'numeric'}, {'scalar', '>', 0, '<', 1});
     validateattributes(opts.keepLatents, {'logical'}, {'scalar'});
     opts.foldMode = validatestring(opts.foldMode, {'blocked', 'random'});
+    opts.quality = resolveQuality(opts.quality);
     method = upper(string(method));
     assert(isscalar(method) && ismember(method, ["GPFA", "GPFA_BLOCKINV", "GPFA_MGPLVM", "GPFA_FREQUENCY"]), ...
         'embedding:Method', 'Choose GPFA, GPFA_BLOCKINV, GPFA_MGPLVM or GPFA_FREQUENCY.');
@@ -107,9 +121,10 @@ function out = crossValidateGPFA(D, method, dims, opts)
         r = records{ii};
         rows{ii} = table(method, string(opts.mode), r.dimension, r.fold, r.fitStatus, r.inferenceStatus, ...
             r.fitConverged, r.fitAccepted, r.primaryName, r.primary, r.mse, r.r2Constant, r.fitSeconds, ...
-            r.evaluateSeconds, string(r.error), 'VariableNames', {'method', 'mode', 'dimension', 'fold', ...
+            r.evaluateSeconds, string(r.error), string(r.qualityStatus), string(r.qualityReasons), ...
+            'VariableNames', {'method', 'mode', 'dimension', 'fold', ...
             'fitStatus', 'inferenceStatus', 'fitConverged', 'fitAccepted', 'primaryName', 'primary', 'mse', ...
-            'r2Constant', 'fitSeconds', 'evaluateSeconds', 'error'});
+            'r2Constant', 'fitSeconds', 'evaluateSeconds', 'error', 'qualityStatus', 'qualityReasons'});
     end
     summary = vertcat(rows{:});
     byDimension = dimensionSummary(summary, dims, opts.folds);
@@ -118,7 +133,10 @@ function out = crossValidateGPFA(D, method, dims, opts)
     rule = "none: latentInference is not a scored mode";
     if scored
         rule = "highest mean primary value with every fit accepted and every fold finite; ties choose the smaller dimension";
-        selected = embedding.internal.selectGPFADimension(byDimension, opts.folds);
+        if opts.quality.gate
+            rule = rule + "; every fold must pass fit quality (policy " + opts.quality.policy.name + ")";
+        end
+        selected = embedding.internal.selectGPFADimension(byDimension, opts.folds, opts.quality.gate);
         byDimension.selected = byDimension.dimension == selected;
     else
         byDimension.selected = false(height(byDimension), 1);
@@ -126,7 +144,8 @@ function out = crossValidateGPFA(D, method, dims, opts)
     out = struct('method', method, 'mode', string(opts.mode), 'candidateDimensions', dims, ...
         'outerFoldId', outer, 'folds', {records}, 'summary', summary, 'byDimension', byDimension, ...
         'selectedDimension', selected, 'selectionRule', rule, 'options', opts, ...
-        'scoreDefinition', firstScoreDefinition(records), 'execution', executionRun);
+        'scoreDefinition', firstScoreDefinition(records), 'execution', executionRun, ...
+        'quality', opts.quality);
 end
 
 function T = dimensionSummary(summary, dims, nFolds)
@@ -138,12 +157,16 @@ function T = dimensionSummary(summary, dims, nFolds)
     sdPrimary = nan(nDims, 1);
     nConverged = zeros(nDims, 1);
     nAccepted = zeros(nDims, 1);
+    nQualityPass = zeros(nDims, 1);
+    nQualityFlag = zeros(nDims, 1);
     for kk = 1:nDims
         rows = summary(summary.dimension == dims(kk), :);
         ok = rows.fitStatus == "ok" & rows.inferenceStatus == "ok" & rows.fitAccepted;
         nFailed(kk) = nnz(~ok);
         nConverged(kk) = nnz(rows.fitConverged);
         nAccepted(kk) = nnz(rows.fitAccepted);
+        nQualityPass(kk) = nnz(rows.fitAccepted & rows.qualityStatus == "pass");
+        nQualityFlag(kk) = nnz(rows.fitAccepted & rows.qualityStatus == "flag");
         finite = ok & isfinite(rows.primary);
         nScored(kk) = nnz(finite);
         if any(finite)
@@ -152,8 +175,9 @@ function T = dimensionSummary(summary, dims, nFolds)
         end
     end
     T = table(dims(:), repmat(nFolds, nDims, 1), nFailed, nScored, nConverged, nAccepted, meanPrimary, sdPrimary, ...
+        nQualityPass, nQualityFlag, ...
         'VariableNames', {'dimension', 'nFolds', 'nFailed', 'nScored', 'nFitConverged', 'nFitAccepted', ...
-        'meanPrimary', 'sdPrimary'});
+        'meanPrimary', 'sdPrimary', 'nQualityPass', 'nQualityFlag'});
 end
 
 function definition = firstScoreDefinition(records)
@@ -168,4 +192,31 @@ function definition = firstScoreDefinition(records)
             return
         end
     end
+end
+
+function quality = resolveQuality(spec)
+% resolveQuality Explicit quality settings shared by every fold task.
+    assert(isstruct(spec) && isscalar(spec), 'embedding:CVOptions', 'quality must be a scalar struct.');
+    unknown = setdiff(fieldnames(spec), {'policy', 'gate', 'refit'});
+    assert(isempty(unknown), 'embedding:CVOptions', 'Unknown quality option: %s', strjoin(unknown, ', '));
+    policy = embedding.fitQualityPolicy();
+    if isfield(spec, 'policy') && ~isempty(spec.policy)
+        policy = spec.policy;
+        if ~isstruct(policy) || ~isfield(policy, 'refit')
+            policy = embedding.fitQualityPolicy(policy);
+        end
+    end
+    gate = policy.gateCV;
+    if isfield(spec, 'gate') && ~isempty(spec.gate)
+        gate = logical(spec.gate);
+    end
+    refit = policy.refit;
+    if isfield(spec, 'refit') && ~isempty(spec.refit)
+        refit = embedding.fitQualityPolicy(struct('refit', spec.refit)).refit;
+    end
+    if ~policy.enabled
+        gate = false;
+        refit.maxAttempts = 1;
+    end
+    quality = struct('policy', policy, 'gate', gate, 'refit', refit);
 end

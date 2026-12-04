@@ -2,7 +2,7 @@
 
 [Architecture](overview.md) · [API map](../reference/api-overview.md)
 
-Status below describes code inspection; consult [verification evidence](../project/documentation-status.md) for the exact freshly executed subset. Major computational code is MATLAB (`.m`), with vendored optional native Toeplitz source/binaries and YAML CI configuration. Examples and tests are MATLAB scripts/functions, not a notebook-driven pipeline.
+Status below describes code inspection; consult [verification evidence](../history/documentation-status.md) for the exact freshly executed subset. Major computational code is MATLAB (`.m`), with vendored optional native Toeplitz source/binaries and YAML CI configuration. Examples and tests are MATLAB scripts/functions, not a notebook-driven pipeline.
 
 | Subsystem and source | Responsibility / state ownership | Main interactions and audit status |
 |---|---|---|

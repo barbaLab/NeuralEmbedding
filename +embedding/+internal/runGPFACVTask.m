@@ -22,7 +22,9 @@ function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOp
         'fitSeconds', NaN, 'evaluateSeconds', NaN, 'score', [], 'prediction', [], ...
         'inferenceType', "", 'isOutOfSampleInference', false, 'isPredictiveScore', false, ...
         'observedUnitIdx', [], 'targetUnitIdx', [], 'device', "", 'precision', "", ...
-        'warnings', strings(0, 1), 'latent', [], 'error', '', 'errorIdentifier', '');
+        'warnings', strings(0, 1), 'latent', [], 'error', '', 'errorIdentifier', '', ...
+        'fitQuality', struct(), 'qualityStatus', "notAssessed", 'qualityReasons', "", ...
+        'foldLoadings', struct(), 'qualityRefit', struct());
     if ~isempty(failure)
         r.error = failure.message;
         r.errorIdentifier = failure.identifier;
@@ -30,7 +32,23 @@ function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOp
     end
     try
         timer = tic;
-        model = embedding.fit(D(trainIdx), method, p);
+        quality = qualitySettings(opts);
+        if quality.policy.enabled && quality.refit.maxAttempts > 1
+            % The fold runs the same quality-gated refit schedule as the
+            % full-data fit, so CV validates the procedure actually used.
+            [model, refit] = embedding.fitWithQuality(D(trainIdx), method, p, ...
+                struct('policy', quality.policy, 'maxAttempts', quality.refit.maxAttempts, ...
+                'seedStride', quality.refit.seedStride, ...
+                'allowTimescaleFloor', quality.refit.allowTimescaleFloor, ...
+                'stopAtFirstPass', quality.refit.stopAtFirstPass));
+            r.qualityRefit = rmfield(refit, 'policy');
+            assert(~isempty(model), 'embedding:FitRejected', ...
+                'Every quality-refit attempt was rejected in this fold.');
+            r.seed = model.options.seed;
+            r.fitOptions = model.options;
+        else
+            model = embedding.fit(D(trainIdx), method, p);
+        end
         r.fitSeconds = toc(timer);
         r.fitStatus = "ok";
         r.fitConverged = logical(model.fitDiagnostics.converged);
@@ -41,6 +59,19 @@ function r = runFold(D, method, dimension, dimIdx, fold, outer, trialIds, baseOp
             r.errorIdentifier = 'embedding:FitRejected';
             r.error = char(r.fitAcceptance.reason);
             return;
+        end
+        if quality.policy.enabled
+            if ~isfield(model, 'fitQuality')
+                model.fitQuality = embedding.fitQuality(model, D(trainIdx), quality.policy);
+            end
+            r.fitQuality = rmfield(model.fitQuality, 'examples');
+            r.qualityStatus = model.fitQuality.status;
+            r.qualityReasons = strjoin(string(model.fitQuality.reasons), ";");
+        end
+        if isfield(model, 'params') && isfield(model.params, 'C')
+            % Lightweight loadings for the full-data agreement check (Q9).
+            r.foldLoadings = struct('unitIds', string(model.unitIds(:)), ...
+                'scale', model.scale(:), 'C', model.params.C);
         end
         if isfield(model, 'backendInfo') && isfield(model.backendInfo, 'device')
             r.device = string(model.backendInfo.device);
@@ -115,3 +146,14 @@ function arguments = inferenceArguments(method, opts)
     end
 end
 
+function quality = qualitySettings(opts)
+% qualitySettings Resolved quality options; absent options disable quality.
+%   embedding.crossValidateGPFA resolves opts.quality. Direct callers of this
+%   internal task without the field keep the behaviour before quality checks.
+    quality = struct('policy', embedding.fitQualityPolicy("none"), 'gate', false, ...
+        'refit', struct('maxAttempts', 1, 'seedStride', 1000, 'allowTimescaleFloor', false, ...
+        'stopAtFirstPass', true));
+    if isfield(opts, 'quality') && ~isempty(opts.quality)
+        quality = opts.quality;
+    end
+end
