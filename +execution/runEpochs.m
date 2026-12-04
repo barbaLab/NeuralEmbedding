@@ -93,14 +93,18 @@ function record = analyze(record, view, session, cfg)
         p = cfg.fitOptions;
         p.unitIds = view.unitManifest.compound_unit_id;
         p.binWidthMs = median(diff(view.time))*1000;
-        opt = struct('splitRegistry', registry, 'trialKeys', T.sample_id, ...
-            'fitOptions', p, 'seed', cfg.cv.Seed);
+        opt = struct('splitRegistry', registry, 'trialIds', T.sample_id, ...
+            'fitOptions', p, 'seed', cfg.cv.Seed, ...
+            'quality', struct('gate', false, 'refit', struct('maxAttempts', 1)));
         cv = embedding.crossValidate(fitCounts, cfg.methods, cfg.dimensions, opt);
         record.validation = cv;
         record.trialManifest = T;
         record.eventAnnotations = session.events(T.source_index);
         record.splitReuseIdentity = metrics.hash({T.sample_id, registry.outerFoldId, registry.innerFoldId});
-        for f = 1:numel(cv.folds)
+        outerRecords = find(cv.summary.stage == "outer")';
+        record.heldout = cell(numel(outerRecords), 1);
+        for ii = 1:numel(outerRecords)
+            f = outerRecords(ii);
             q = cv.folds{f};
             if ~isempty(q.model)
                 q.model.fittingContext = struct('epoch', record.fitEpoch, ...
@@ -111,7 +115,7 @@ function record = analyze(record, view, session, cfg)
             end
             h = struct('method', q.method, 'fold', q.fold, 'status', "unavailable", ...
                 'error', string(q.error), 'model', q.model, 'inference', [], 'metrics', {{}});
-            if q.converged && strlength(h.error) == 0
+            if q.fitConverged && strlength(h.error) == 0
                 test = find(cv.outerFoldId == q.fold);
                 try
                     input = cell(numel(test), 1);
@@ -149,7 +153,7 @@ function record = analyze(record, view, session, cfg)
                     h.error = string(ex.identifier)+": "+string(ex.message);
                 end
             end
-            record.heldout{f, 1} = h;
+            record.heldout{ii, 1} = h;
         end
         record.status = "computed";
         if any(cellfun(@(x)x.status ~= "computed", record.heldout))

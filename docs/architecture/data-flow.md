@@ -26,26 +26,28 @@ Sources: [binSpikes](../../+embedding/binSpikes.m), [reader](../../+datareader/r
 sequenceDiagram
     participant U as Caller
     participant C as crossValidate
-    participant F as Training fold fit
-    participant P as predictionScore
+    participant T as cvTask (one fold, any method)
+    participant S as cvScores (predictUnits / scoreTrials)
     U->>C: Counts, methods, ranks, group or registry keys
     C->>C: Freeze outer trial-group membership
-    loop Each outer fold and method
-        loop Inner split and candidate rank
-            C->>F: Inner training counts only
-            F-->>C: Model plus convergence diagnostics
-            C->>P: Model and separate validation counts
-            P-->>C: Masked-neuron loss or failure
-        end
-        C->>C: Select smallest rank on exact loss tie
-        C->>F: Refit all outer training trials
-        C->>P: Predict outer held-out targets
-        P-->>C: Errors, baseline sums, per-trial information
+    loop Wave 1: each outer fold, inner split, method and candidate rank
+        C->>T: Inner training indices only
+        T->>T: Fit, fitAcceptance, fitQuality (optional quality-gated refits)
+        T->>S: Model and separate validation trials
+        S-->>T: Score or failure
+        T-->>C: One record with the shared schema
     end
-    C-->>U: Fold records, models, summary and failures
+    C->>C: cvSelect: best mean score among eligible ranks; ties to the smaller rank
+    loop Wave 2: each outer fold and method
+        C->>T: All outer training trials at the selected rank
+        T->>S: Outer held-out trials
+        S-->>T: Score, baseline sums, per-trial information
+        T-->>C: Outer record
+    end
+    C-->>U: Fold records, summary, byDimension, selection and failures
 ```
 
-Sources: [crossValidate](../../+embedding/crossValidate.m), [registryFolds](../../+embedding/registryFolds.m), [predictionScore](../../+embedding/predictionScore.m). Failed inner candidates have infinite loss; no candidate finite in every split produces a failed fold. An unconverged outer refit can retain a diagnostic score with an error: filter by explicit status, not finite value alone.
+Sources: [crossValidate](../../+embedding/crossValidate.m), [registryFolds](../../+embedding/registryFolds.m), [cvTask](../../+embedding/+internal/cvTask.m), [cvSelect](../../+embedding/+internal/cvSelect.m). A rank is eligible only if every one of its folds was fitted, accepted, scored and, when gated, passed fit quality; an outer fold with no eligible rank is recorded as failed. A rejected fit is never scored: filter by explicit status, not finite value alone. The flat design is the inner loop alone, run on all trials.
 
 ## Cohort execution and persistence
 

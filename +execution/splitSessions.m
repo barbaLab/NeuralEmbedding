@@ -79,7 +79,9 @@ function sessions = splitSessions(sessions, cfg)
         end
         assert(~strcmp(cfg.provenancePolicy, 'verified') || status == "validated", ...
             'execution:Provenance', 'Verified mode requires a validated split registry for every session.');
-        sessions(ii).cv = opt;
+        % embedding.crossValidate names registry keys trialIds.
+        sessions(ii).cv = struct('outerFoldId', opt.outerFoldId, 'splitRegistry', {opt.splitRegistry}, ...
+            'trialIds', opt.trialKeys);
         sessions(ii).provenanceStatus = status;
         sessions(ii).validationCaveat = caveat;
     end

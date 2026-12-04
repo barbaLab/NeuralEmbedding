@@ -106,3 +106,14 @@ Validation stays at integration level: frozen-parameter, leakage and
 positive-control checks on small high-SNR fixtures, not a re-validation of the
 published algorithms.
 
+
+## Amendment, 2026-12-04: one cross-validation engine
+
+`embedding.crossValidateGPFA` was removed. `embedding.crossValidate` now
+cross-validates every method, the GPFA family included, through one fold task
+(`embedding.internal.cvTask`), one score table (`embedding.internal.cvScores`:
+masked prediction and held-out trial score) and one selection rule
+(`embedding.internal.cvSelect`). Latent inference is an evaluation mode, not a
+score. Scores are compared across methods only when their metadata says they
+are on one scale (`compareAcrossMethods`, default off). `predictHeldout` and
+`predictionScore` were replaced by `embedding.predictUnits`.

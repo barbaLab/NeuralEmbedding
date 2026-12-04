@@ -2,14 +2,19 @@ function result = countModels(D, cfg, context)
 % countModels Fit the existing PCA/FA/GPFA validation backend.
 %   result = execution.countModels(counts, cfg, context) is a worker callback.
 %   Counts are units-by-bins cells; context supplies seed, binWidthMs, ordered
-%   unitIds/trialIds/groupIds and per-session cv fields. It returns complete
-%   validation and models structs, without graphics, handles or file writes.
+%   unitIds/trialIds/groupIds and per-session cv fields (splitRegistry,
+%   trialIds, outerFoldId). Validation is one nested embedding.crossValidate
+%   run; every fold records its fit-quality verdict without gating or refits,
+%   and exclusion is left to embedding.cvGate. The final full-data fit of
+%   each method uses the dimension selected by a flat run of the same engine
+%   on all trials. cfg.useParallel runs the CV tasks on a process pool within
+%   the optional cfg.parallelExecution limits (MaxWorkers, MaxInFlight,
+%   AvailableRAMBytes, MaxEstimatedRAMFraction). It returns complete validation and models structs,
+%   without graphics, handles or file writes.
 %   The generic scheduler may select another named callback with this contract.
     methods = upper(string(cfg.methods));
     assert(all(ismember(methods, ["PCA", "FA", "GPFA"])), ...
         'execution:Methods', 'The countModels backend supports PCA, FA and GPFA.');
-    assert(context.seed+10000*numel(methods)+100*cfg.outerFolds+cfg.innerFolds <= 2^32-1, ...
-        'execution:Seed', 'Seed plus count-model fold offsets exceeds the supported stream range.');
     if isfield(cfg, 'engineOptions')
         assert(isempty(fieldnames(cfg.engineOptions)), ...
             'execution:EngineOptions', 'countModels has no extra engineOptions; use fitOptions.');
@@ -23,13 +28,25 @@ function result = countModels(D, cfg, context)
     if strlength(string(mode)) == 0
         mode = 'blocked'; % Explicit assignments/registry supply the actual partitions.
     end
-    opt = struct('outerFolds', cfg.outerFolds, 'innerFolds', cfg.innerFolds, ...
+    opt = struct('design', "nested", 'folds', cfg.outerFolds, 'innerFolds', cfg.innerFolds, ...
         'seed', context.seed, 'foldMode', mode, 'groupIds', context.groupIds, ...
-        'fitOptions', p, 'useParallel', cfg.useParallel);
+        'trialIds', string(context.trialIds(:)), 'fitOptions', p, ...
+        'quality', struct('gate', false, 'refit', struct('maxAttempts', 1)));
+    if cfg.useParallel
+        opt.execution = struct('ExecutionMode', 'cohort');
+        if isfield(cfg, 'parallelExecution')  % the scheduler's worker and RAM limits
+            for f = string(fieldnames(cfg.parallelExecution))'
+                opt.execution.(f) = cfg.parallelExecution.(f);
+            end
+        end
+    end
     if isfield(context, 'cv')
         fields = fieldnames(context.cv);
         for ii = 1:numel(fields)
-            opt.(fields{ii}) = context.cv.(fields{ii});
+            value = context.cv.(fields{ii});
+            if ~(strcmp(fields{ii}, 'trialIds') && isempty(value))  % keep the session's IDs
+                opt.(fields{ii}) = value;
+            end
         end
     end
     if isfield(cfg, 'performance') && ~isempty(fieldnames(cfg.performance))
@@ -81,18 +98,35 @@ function result = countModels(D, cfg, context)
     end
 
     % Full-population fits provide descriptive trajectories, not outer scores.
+    % Their dimension comes from a training-only flat CV on all trials.
+    flat = opt;
+    flat.design = "flat";
+    flat.folds = cfg.innerFolds;
+    flat.outerFoldId = [];
+    selectionCV = [];
+    selectionError = '';
+    try
+        selectionCV = embedding.crossValidate(D, methods, cfg.dimensions, flat);
+    catch ex
+        selectionError = ex.message;
+    end
     for method = methods(:)'
         fitRecord = struct('selection', [], 'model', [], 'inference', [], ...
             'role', "fullData", 'error', '');
         try
-            selection = embedding.selectDimension(D, method, cfg.dimensions, opt);
+            assert(isempty(selectionError), 'embedding:Selection', '%s', selectionError);
+            selection = struct('dimension', selectionCV.selectedDimension(selectionCV.methods == method), ...
+                'rule', selectionCV.selectionRule, 'nFolds', selectionCV.nFolds, ...
+                'byDimension', selectionCV.byDimension(selectionCV.byDimension.method == method, :), ...
+                'foldId', selectionCV.outerFoldId, 'provenanceStatus', selectionCV.provenanceStatus);
             fitRecord.selection = selection;
             assert(isfinite(selection.dimension), ...
                 'embedding:Selection', 'No validated dimension for final fit.');
             fp = p;
             fp.dimension = selection.dimension;
             fp.seed = context.seed;
-            if method ~= "PCA"
+            [~, capabilities] = embedding.methods();
+            if ~capabilities.presmoothing(capabilities.method == method)
                 fp.smoothWidthMs = 0;
             end
             numericalOptions = struct();

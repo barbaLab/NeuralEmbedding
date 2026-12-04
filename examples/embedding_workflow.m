@@ -8,8 +8,8 @@ function result = embedding_workflow()
         'trialIds', "trial"+string((1:12)')));
     p = embedding.options(struct('dimension', 2, 'binWidthMs', data.sampleWidthMs, 'unitIds', data.unitIds));
     [model, latent] = embedding.fit(data.counts, 'PCA', p);
-    cvOptions = embedding.cvOptions(struct('outerFolds', 3, 'innerFolds', 2, ...
-        'groupIds', data.groupIds, 'fitOptions', p));
+    cvOptions = embedding.options(struct('folds', 3, 'innerFolds', 2, ...
+        'groupIds', data.groupIds, 'fitOptions', p), "cv");
     validation = embedding.crossValidate(data.counts, 'PCA', [1 2], cvOptions);
     observations = cellfun(@sqrt, data.counts, 'UniformOutput', false);
     pr = diagnostics.ParticipationRatio(observations);

@@ -53,12 +53,12 @@ function testCrossValidate(t)
     verifyCase(t, "crossValidate");
 end
 
-function testCrossValidateGPFATrialScore(t)
-    verifyCase(t, "crossValidateGPFA_trialScore");
+function testCrossValidateFlatTrialScore(t)
+    verifyCase(t, "crossValidateFlat_trialScore");
 end
 
-function testCrossValidateGPFALeaveUnitOut(t)
-    verifyCase(t, "crossValidateGPFA_leaveUnitOut");
+function testCrossValidateFlatPrediction(t)
+    verifyCase(t, "crossValidateFlat_prediction");
 end
 
 function testMetricsRegistry(t)

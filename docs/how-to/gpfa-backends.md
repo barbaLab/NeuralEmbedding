@@ -144,18 +144,22 @@ inferred = embedding.infer(bayesModel, test, [], [], ...
     struct('Inference', struct('inferMaxSteps', 800, 'inferLearningRate', .03)));
 ```
 
-Select a latent dimension within one backend using the CV driver. Modes are
-`trialScore` (default, held-out trial score), `leaveUnitOut` (predictive R2) and
-`latentInference` (held-out trajectories for downstream analyses, unscored):
+Select a latent dimension within one backend with `embedding.crossValidate`, the
+CV engine shared by every method. Scores are `prediction` (default: masked
+prediction of held-out units from the others, MSE and R2) and `trialScore`
+(held-out trial log likelihood per observation). `evaluation = "latentInference"`
+returns held-out trajectories for downstream analyses, unscored (flat design only):
 
 ```matlab
-cv = embedding.crossValidateGPFA(counts, 'GPFA_FREQUENCY', 1:5, ...
-    struct('folds', 4, 'seed', 3, 'mode', 'trialScore', 'foldMode', 'random'));
+cv = embedding.crossValidate(counts, 'GPFA_FREQUENCY', 1:5, ...
+    struct('design', "flat", 'folds', 4, 'seed', 3, 'score', "trialScore", 'foldMode', 'random'));
 disp(cv.byDimension);          % failures stay visible; failed dimensions are never selected
 fprintf('Selected %d: %s\n', cv.selectedDimension, cv.selectionRule);
 ```
 
-Scores are not comparable across backends, and inferring latents from every
+Scores are compared across backends only when `compareAcrossMethods = true` and
+the score metadata marks them as one scale (an exact likelihood, not a bound or a
+plug-in); frequency GPFA trial scores never are. Inferring latents from every
 test unit is not a predictive validation. `examples/gpfa_inference_cv.m` runs
 this workflow end to end on synthetic counts. Trial-level CV is distinct from
 across-animal prediction, which must hold out complete animals.

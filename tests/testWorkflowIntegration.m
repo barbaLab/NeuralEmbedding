@@ -87,7 +87,7 @@ function testValidationAndReporting(t)
     s = fixture();
     ne = NeuralEmbedding(s, 'fitOptions', struct('dimension', 2));
     ne.aMask = "RFA";
-    p = struct('foldMode', 'random', 'outerFolds', 3, 'innerFolds', 2, ...
+    p = struct('foldMode', 'random', 'folds', 3, 'innerFolds', 2, ...
         'seed', 27, 'fitOptions', struct('transform', 'none'));
     % The CV facade uses the object's configured transform and trained-fold
     % preprocessing; the original fitted display model is not modified.
@@ -127,12 +127,13 @@ function testFrozenFigureTables(t)
     ne = NeuralEmbedding(s);
     ne.aMask = "RFA";
     cv = ne.validateEmbedding("PCA", [1 2], ...
-        struct('foldMode', 'random', 'outerFolds', 3, 'innerFolds', 2, 'seed', 4));
+        struct('foldMode', 'random', 'folds', 3, 'innerFolds', 2, 'seed', 4));
     report = reporting.summarizeEmbeddingValidation(cv, 'Animal', "A16", ...
         'Session', "T5", 'Area', "RFA", 'Phase', "Post");
-    t.verifyEqual(height(report.outerFolds), height(cv.summary));
-    t.verifyEqual(report.outerFolds.mse, cv.summary.mse);
-    t.verifyEqual(report.outerFolds.r2Event, cv.summary.r2Event);
+    evaluated = cv.summary(cv.summary.stage == "outer", :);
+    t.verifyEqual(height(report.outerFolds), height(evaluated));
+    t.verifyEqual(report.outerFolds.mse, evaluated.mse);
+    t.verifyEqual(report.outerFolds.r2Event, evaluated.r2Event);
     if ~(exist('gramm', 'class') == 8 || exist('gramm', 'file') == 2)
         t.verifyError(@()reporting.plotEmbeddingValidation(report), 'reporting:MissingGramm');
         return;

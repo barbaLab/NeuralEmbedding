@@ -89,14 +89,17 @@ function testParallelPlanAndOutputParity(t)
     serial = execution.runJobs(p, s, c, a);
     parallel = execution.runJobs(p, s, c, b, struct('ExecutionMode', 'cohort', 'MaxWorkers', pool.NumWorkers, ...
         'MaxInFlight', min(2, pool.NumWorkers), 'AvailableRAMBytes', 8*1024^3));
-    t.verifyTrue(performance.compareResults(parallel.results, serial.results).passed);
+    report = performance.compareResults(parallel.results, serial.results);
+    t.verifyTrue(report.passed, strjoin(string(report.issues), newline));
     t.verifyEqual(parallel.validation, serial.validation);
     t.verifyEqual(parallel.execution.manifest.nVerified, 4);
     innerPath = tempname; innerCleanup = onCleanup(@()clean(innerPath));  %#ok<NASGU>
     inner = execution.runJobs(p, s, c, innerPath, struct('ExecutionMode', 'inner', 'MaxWorkers', pool.NumWorkers, ...
         'MaxInFlight', min(2, pool.NumWorkers), 'AvailableRAMBytes', 8*1024^3));
-    policy = struct('IgnoreFields', {{'fitTimeUTC', 'iterationSeconds', 'matlabVersion', 'useParallel'}});
-    t.verifyTrue(performance.compareResults(inner.results, serial.results, policy).passed);
+    policy = struct('IgnoreFields', {{'fitTimeUTC', 'createdUTC', 'iterationSeconds', 'matlabVersion', ...
+        'useParallel', 'ExecutionMode', 'AvailableRAMBytes', 'actualMaxInFlight'}});  % execution metadata
+    report = performance.compareResults(inner.results, serial.results, policy);
+    t.verifyTrue(report.passed, strjoin(string(report.issues), newline));
     t.verifyEqual(inner.execution.manifest.actualWorkerCount, pool.NumWorkers);
 end
 function closeOwned(p, owned)

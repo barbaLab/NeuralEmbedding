@@ -107,22 +107,24 @@ function testObjectSharesReaderAndRejectsRetiredMethods(t)
 end
 function testStrictOptionFactories(t)
     t.verifyError(@()embedding.options(struct('standardize', [true false])), 'embedding:Options');
-    t.verifyError(@()embedding.cvOptions(struct('typo', 1)), 'embedding:CVOptions');
+    t.verifyError(@()embedding.options(struct('typo', 1), "cv"), 'embedding:CVOptions');
     t.verifyError(@()datareader.options(struct('binwidth', 20)), 'datareader:Options');
     t.verifyError(@()diagnostics.options('parallelAnalysis', struct('useParallel', "yes")), 'diagnostics:Options');
     t.verifyError(@()diagnostics.options('participationRatio', struct('unknown', 1)), 'diagnostics:Options');
-    p = embedding.cvOptions();
+    p = embedding.options(struct(), "cv");
     t.verifyEqual(p.innerFolds, 3);
     t.verifyEqual(p.fitOptions, embedding.options());
+    t.verifyFalse(isfield(embedding.options(), 'cv'));  % fitted models store fit options only
 end
 function testSelectionDefaultAndNumericParity(t)
     D = fixture();
-    a = embedding.selectDimension(D, 'PCA', [1 2]);
-    b = embedding.selectDimension(cat(3, D{:}), 'PCA', [1 2], embedding.cvOptions());
-    t.verifyEqual(a.mse, b.mse, 'AbsTol', 1e-12);
-    t.verifyTrue(isfinite(a.dimension));
-    t.verifyEqual(a.foldId, b.foldId);
-    t.verifyError(@()embedding.selectDimension(D, 'PCA', [1 2], struct('typo', 1)), 'embedding:CVOptions');
+    flat = struct('design', "flat");
+    a = embedding.crossValidate(D, 'PCA', [1 2], flat);
+    b = embedding.crossValidate(cat(3, D{:}), 'PCA', [1 2], embedding.options(flat, "cv"));
+    t.verifyEqual(a.summary.score, b.summary.score, 'AbsTol', 1e-12);
+    t.verifyTrue(isfinite(a.selectedDimension));
+    t.verifyEqual(a.outerFoldId, b.outerFoldId);
+    t.verifyError(@()embedding.crossValidate(D, 'PCA', [1 2], struct('typo', 1)), 'embedding:CVOptions');
 end
 function testDiagnosticOrientationAndSharedPR(t)
     D = fixture();

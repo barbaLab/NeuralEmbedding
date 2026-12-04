@@ -45,11 +45,12 @@ function testNoRejectedFitCanProduceValidTrajectoryMetric(t)
 end
 
 function testCVRequiresEveryAcceptedAndScoredFold(t)
-    T = table([1;2;3;4], [0;0;0;0], [3;2;3;3], [2;3;3;3], [10;20;5;5], ...
-        'VariableNames', {'dimension','nFailed','nFitAccepted','nScored','meanPrimary'});
-    t.verifyEqual(embedding.internal.selectGPFADimension(T,3), 3);
+    T = table([1;2;3;4], [3;3;3;3], [0;0;0;0], [3;2;3;3], [2;3;3;3], [3;3;3;3], [10;20;5;5], ...
+        'VariableNames', {'dimension','nFolds','nFailed','nFitAccepted','nScored','nQualityEligible','meanScore'});
+    t.verifyEqual(embedding.internal.cvSelect(T, "max", false), 3);
+    t.verifyEqual(embedding.internal.cvSelect(T, "min", false), 3);  % tie at 5: smaller dimension
     T.nFitAccepted(:) = 0;
-    t.verifyTrue(isnan(embedding.internal.selectGPFADimension(T,3)));
+    t.verifyEqual(embedding.internal.cvSelect(T, "max", false), 0);
 end
 
 function testVarianceFloorDoesNotReplaceExpectedResidual(t)

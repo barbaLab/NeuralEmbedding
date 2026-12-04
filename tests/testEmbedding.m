@@ -230,12 +230,14 @@ function testParallelAnalysis(t)
     p.useParallel = true;
     b = diagnostics.ParallelAnalysis(D, p);
     t.verifyEqual(a.null_eig, b.null_eig, 'AbsTol', 1e-12);
-    opts = embedding.cvOptions(struct('innerFolds', 2));
-    serial = embedding.selectDimension(D, 'PCA', [1 2], opts);
-    opts.useParallel = true;
-    parallel = embedding.selectDimension(D, 'PCA', [1 2], opts);
-    t.verifyEqual(serial.mse, parallel.mse, 'AbsTol', 1e-12);
-    t.verifyEqual(serial.dimension, parallel.dimension);
+    opts = struct('design', "flat", 'folds', 2);
+    serial = embedding.crossValidate(D, 'PCA', [1 2], opts);
+    % The task runner admits tasks against host RAM; supply it, as the other
+    % cohort tests do, so the test does not depend on momentary free memory.
+    opts.execution = struct('ExecutionMode', 'cohort', 'AvailableRAMBytes', 8*1024^3);
+    parallel = embedding.crossValidate(D, 'PCA', [1 2], opts);
+    t.verifyEqual(serial.summary.score, parallel.summary.score, 'AbsTol', 1e-12);
+    t.verifyEqual(serial.selectedDimension, parallel.selectedDimension);
     p.useParallel = false;
     p.null = 'trialShuffle';
     b = diagnostics.ParallelAnalysis(D, p);
@@ -246,11 +248,12 @@ function testFoldsAndNestedCV(t)
     groups = repelem(1:6, 2)';
     id = embedding.folds(12, 3, 1, 'blocked', groups);
     t.verifyEqual(id(1:2:end), id(2:2:end));
-    o = struct('outerFolds', 3, 'innerFolds', 2, 'fitOptions', struct('dimension', 1), ...
+    o = struct('folds', 3, 'innerFolds', 2, 'fitOptions', struct('dimension', 1), ...
         'groupIds', groups, 'foldMode', 'blocked');
     r = embedding.crossValidate(D, "PCA", [1 2], o);
     t.verifyTrue(all(isfinite(r.summary.mse)), strjoin(r.summary.error));
     t.verifyTrue(all(ismember(r.summary.dimension, [1 2])));
+    t.verifyEqual(nnz(r.summary.stage == "outer"), 3);
 end
 function testTemporalNullCalibration(t)
 % Calibration fixture, not a universal type-I guarantee for event-locked data.

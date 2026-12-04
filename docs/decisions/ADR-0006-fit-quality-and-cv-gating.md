@@ -29,3 +29,10 @@ Numerical acceptance (`embedding.fitAcceptance`, ADR-0005 and the GPFA convergen
 ## Validation and reversal
 
 Required before acceptance: `tests/testFitQuality.m` and full suite on the workstation; synthetic calibration of default thresholds (sensitivity and false-positive rate per backend and bin width); real-data smoke reporting flags by animal and phase. Reverse or revise if calibration shows unacceptable false positives on well-identified synthetic fits, or if the timescale floor is routinely rejected by the objective-decrease check.
+
+## Update, 2026-12-04
+
+The fold judgement described above now lives in the single CV engine,
+`embedding.crossValidate`, for every method; `embedding.crossValidateGPFA` was
+removed. PCA folds record quality as `notApplicable` (no noise-model checks
+apply) and count as passing for the gate.

@@ -175,14 +175,16 @@ function testOverlapUnionAndTrainingIsolation(t)
     r = embedding.splitRegistry(T, cfg.cv);
     t.verifyEqual(r.groups(1), r.groups(2));
     t.verifyEqual(r.outerFoldId(1), r.outerFoldId(2));
-    opt = struct('splitRegistry', r, 'trialKeys', T.sample_id, 'fitOptions', struct('dimension', 1));
+    opt = struct('splitRegistry', r, 'trialIds', T.sample_id, 'fitOptions', struct('dimension', 1));
     a = embedding.crossValidate(s.counts, 'PCA', 1, opt);
     changed = s.counts;
     ix = a.outerFoldId == 1;
     changed(ix) = cellfun(@(x)x+100, changed(ix), 'UniformOutput', false);
     b = embedding.crossValidate(changed, 'PCA', 1, opt);
-    t.verifyEqual(a.folds{1}.model.mean, b.folds{1}.model.mean);
-    t.verifyEqual(a.folds{1}.model.loadings, b.folds{1}.model.loadings);
+    k = find(a.summary.stage == "outer" & a.summary.fold == 1);
+    t.verifyNotEmpty(a.folds{k}.model);
+    t.verifyEqual(a.folds{k}.model.mean, b.folds{k}.model.mean);
+    t.verifyEqual(a.folds{k}.model.loadings, b.folds{k}.model.loadings);
 end
 
 function testTemporalControls(t)

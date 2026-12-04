@@ -8,7 +8,7 @@
 |---|---|---|
 | Reader metadata | [datareader.options](../../+datareader/options.m) | Physical time/fs, unit/trial/group IDs, area, condition, animal/session |
 | Fitting | [embedding.options](../../+embedding/options.m) | Dimension 3; bin width 20 ms; sqrt transform; no standardization/presmoothing; seed 1; one start; explicit convergence budgets |
-| Nested CV/tuning | [embedding.cvOptions](../../+embedding/cvOptions.m) | Outer 5 / inner 3; blocked folds; group IDs; optional keyed split registry; reference backend defaults |
+| Cross-validation | [embedding.options](../../+embedding/options.m) section `"cv"` | Nested design; folds 5 / inner 3; blocked folds; seed 1; group IDs; optional keyed split registry; score `prediction` with every unit a target; quality policy default-v1 with gating; reference backend defaults |
 | Metrics | [metrics.registry](../../+metrics/registry.m) and [option validation](../../+metrics/+internal/options.m) | Case-sensitive option field names, method-specific scope/normalization, explicit windows/dimensions |
 | Diagnostics | [diagnostics.options](../../+diagnostics/options.m) | Covariance target, surrogate model and count, seed and parallel flag |
 | Numerical backend | [performance.backends](../../+performance/backends.m) | Reference default; explicit optimized prediction, bulk density, prepared folds, Cholesky, qualified MEX |

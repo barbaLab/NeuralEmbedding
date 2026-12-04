@@ -121,7 +121,7 @@ without these fingerprints retain their original, weaker import checks.
 ```matlab
 ne.aMask = "RFA";
 cv = ne.validateEmbedding("PCA", [1 2 3], ...
-    struct('foldMode', 'random', 'outerFolds', 3, 'innerFolds', 2, 'seed', 17));
+    struct('foldMode', 'random', 'folds', 3, 'innerFolds', 2, 'seed', 17));
 ```
 
 The existing method still appends history and preserves its explicit seed. It

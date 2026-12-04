@@ -29,8 +29,9 @@ function testNestedPrediction(t)
     ids = q.diagnostics.splitManifest.Fold == 1;
     changed.rawCounts(ids) = cellfun(@(x)x+40, changed.rawCounts(ids), 'UniformOutput', false);
     b = metrics.evaluate(changed, 'cvPrediction', 'DimensionGrid', [1 2], 'InnerFolds', 2);
-    t.verifyEqual(q.estimates.cv.folds{1}.model.mean, b.estimates.cv.folds{1}.model.mean);
-    t.verifyEqual(q.estimates.cv.folds{1}.selectedDimension, b.estimates.cv.folds{1}.selectedDimension);
+    k = find(q.estimates.cv.summary.stage == "outer" & q.estimates.cv.summary.fold == 1);
+    t.verifyEqual(q.estimates.cv.folds{k}.model.mean, b.estimates.cv.folds{k}.model.mean);
+    t.verifyEqual(q.estimates.cv.folds{k}.dimension, b.estimates.cv.folds{k}.dimension);
 end
 function testFoldOriginalIdentity(t)
     in = fixture();

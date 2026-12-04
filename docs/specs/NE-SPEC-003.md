@@ -64,7 +64,7 @@ Canonical counts + verified IDs / source manifest
 | `@NeuralEmbedding/findEmbedding.m` | Calls `embedding.fit` or `embedding.infer` with `projectOnly=true` for one population; stores `trainingTrialIDs`. | No `attachModel`; project-only requires an existing internal model. |
 | `+embedding/fit.m`, `infer.m` | Schema-2 model, retained-unit identities, learned transforms, diagnostics, `latent` and `prediction`; inference checks `unitIds` when supplied. | Attachment must protect all model/data/coordinate invariants, not merely copied loadings. |
 | `+embedding/crossValidate.m` | Nested within-session whole-trial/group CV; `summary` has method/fold/rank/MSE/R²/unit count/convergence/error; `folds` retain inner scores and errors. | No standard view of fold failures, rank availability or provenance; absence of an error string does not imply all candidate fits succeeded. |
-| `+embedding/selectDimension.m` | Full-data model dimension selection, with rank-by-inner-fold `mse` and `errors`. | Tuning scores must never be called held-out performance. |
+| `+embedding/crossValidate.m` (`design "flat"`) | Full-data model dimension selection, with per-rank mean scores and failures in `byDimension`. | Tuning scores must never be called held-out performance. |
 | `+execution/analyzeSessionArea.m`, `assembleRun.m` | Retain `record.models`, `record.validation`; assemble `run.validation` and write `validation.csv`; execution integrity recorded. | No packaged report builder; `run` need not contain sufficient raw counts to rebuild an object. |
 | `plot3`, `animate3`, `peth`, `plotEventDensity` | Legacy visual entry points exist; `plotEventDensity` already instantiates `gramm`. | Plotting methods lack comprehensive new-regression coverage; known event-index, array-return and shape hazards. |
 | `docs/how-to/saving-and-loading.md` | Verified small PCA/model and class-object round trips under audit environment. | Neither all plots nor cross-release restore is certified. |
@@ -138,7 +138,7 @@ For `model` vs `record` full-data/fold ambiguity, default to **reject** fold mod
 
 ### 3.4 Validation facade (`validateEmbedding`)
 
-- Exactly one selected area per invocation. Derive selected trial counts from `P` and identity/group metadata from `TrialIds`, `GroupIds` or a verified `splitRegistry`; pass existing `embedding.cvOptions` and `embedding.crossValidate` without reimplementing CV.
+- Exactly one selected area per invocation. Derive selected trial counts from `P` and identity/group metadata from `TrialIds`, `GroupIds` or a verified `splitRegistry`; pass existing `embedding.options(..., "cv")` and `embedding.crossValidate` without reimplementing CV.
 - Expose all fit/split options explicitly through the existing options factory; do not use the object's current fitted model or its learned transforms inside CV folds. Independent CV must learn all preprocessing and dimension selection on its own training data.
 - Require an explicit split policy. If only synthetic row IDs or unknown overlap provenance are available, classify the result as **provisional** and emit a clear warning; do not silently claim leakage-safe independent trials. R03 should normally consume an audited split registry.
 - Return the original `crossValidate` struct without lossy reduction; store it alongside its source identity, per-area key, scope, requested method/dimensions, split-registry status/hash, options/config and support counts. Repeated invocations generate distinct records or overwrite only on an explicitly identical content key.
@@ -148,7 +148,7 @@ For `model` vs `record` full-data/fold ambiguity, default to **reject** fold mod
 
 ## 4. `gramm` validation reporting subsystem
 
-Build plots from **frozen result structures and normalized tables**, not by calling `embedding.fit`, `crossValidate`, `selectDimension`, `computeMetrics`, or object reprojection during plotting. `gramm` is an explicitly optional external plotting dependency for the core library, **required** for validation figures; no silent install or copy of external sources. Fail with a clear install/path message when reporting is invoked without it, and record installed dependency provenance (version or source revision if available).
+Build plots from **frozen result structures and normalized tables**, not by calling `embedding.fit`, `crossValidate`, `computeMetrics`, or object reprojection during plotting. `gramm` is an explicitly optional external plotting dependency for the core library, **required** for validation figures; no silent install or copy of external sources. Fail with a clear install/path message when reporting is invoked without it, and record installed dependency provenance (version or source revision if available).
 
 ### 4.1 Normalized reporting data schema
 

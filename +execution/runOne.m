@@ -8,6 +8,9 @@ function status = runOne(job, session, cfg, outDir, opts)
     performance.recordStage('reset', opts.Profile);
     cleanup = onCleanup(@()performance.recordStage('reset', false));  %#ok<NASGU>
     cfg.useParallel = strcmp(opts.ExecutionMode, 'inner');
+    % Inner parallel CV uses the same worker and host-RAM limits as the job.
+    cfg.parallelExecution = struct('MaxWorkers', opts.MaxWorkers, 'MaxInFlight', opts.MaxInFlight, ...
+        'AvailableRAMBytes', opts.AvailableRAMBytes, 'MaxEstimatedRAMFraction', opts.MaxEstimatedRAMFraction);
     started = datetime('now', 'TimeZone', 'UTC');
     clock = tic;
     [record, errorInfo] = execution.analyzeSessionArea(session, job.Area, cfg, job);
@@ -44,8 +47,8 @@ end
 function bad = hasFitFailure(record)
     bad = false;
     if isstruct(record.validation) && isfield(record.validation, 'summary')
-        bad = any(strlength(string(record.validation.summary.error)) > 0 | ...
-            ~record.validation.summary.converged);
+        evaluated = record.validation.summary(record.validation.summary.stage ~= "inner", :);
+        bad = any(strlength(evaluated.error) > 0 | ~evaluated.fitConverged);
     end
     for f = string(fieldnames(record.models))'
         bad = bad || ~isempty(record.models.(f).error);

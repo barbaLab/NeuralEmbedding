@@ -50,9 +50,9 @@ function output = gpfa_inference_cv(method, device)
     prediction = embedding.predictUnits(model, counts(testIdx), [3 8 12]);
 
     % Dimension selection within this backend; failed candidates stay visible.
-    cvOptions = struct('folds', 4, 'seed', 3, 'foldMode', 'random', ...
-        'mode', 'trialScore', 'fitOptions', rmfield(fitOptions, 'dimension'));
-    cv = embedding.crossValidateGPFA(counts, method, 1:5, cvOptions);
+    cvOptions = struct('design', "flat", 'folds', 4, 'seed', 3, 'foldMode', 'random', ...
+        'score', "trialScore", 'fitOptions', rmfield(fitOptions, 'dimension'));
+    cv = embedding.crossValidate(counts, method, 1:5, cvOptions);
 
     output = struct('model', model, 'inferred', inferred, 'score', score, ...
         'prediction', prediction, 'cv', cv, 'counts', {counts}, 'timeSeconds', time);
