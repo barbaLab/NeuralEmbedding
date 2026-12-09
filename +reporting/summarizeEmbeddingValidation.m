@@ -208,11 +208,11 @@ function report = summarizeEmbeddingValidation(input, varargin)
         assert(istable(cv.summary) && iscell(cv.folds) && ...
             height(cv.summary) == numel(cv.folds), 'reporting:CVSchema', ...
             'CV summary and fold records disagree.');
-        required = {'method', 'fold', 'dimension', 'mse', 'r2Constant', 'r2Event', ...
-            'nUnits', 'converged', 'error'};
+        required = {'method', 'stage', 'fold', 'dimension', 'score', 'mse', 'r2Constant', ...
+            'r2Event', 'nUnits', 'fitConverged', 'error'};
         assert(all(ismember(required, cv.summary.Properties.VariableNames)), ...
-            'reporting:CVSchema', 'Outer-fold table lacks required fields.');
-        if isfield(cv, 'provenanceStatus')
+            'reporting:CVSchema', 'The CV summary lacks required columns.');
+        if isfield(cv, 'provenanceStatus') && strlength(string(cv.provenanceStatus)) > 0
             m.provenance = string(cv.provenanceStatus);
         end
         scoreSpace = "transformed-count space; see options.fitOptions";
@@ -227,25 +227,37 @@ function report = summarizeEmbeddingValidation(input, varargin)
             s = cv.summary(ff, :);
             fold = cv.folds{ff};
             assert(string(fold.method) == string(s.method) && fold.fold == s.fold, ...
-                'reporting:CVSchema', 'Outer summary and nested-fold identities disagree.');
-            nTrain = NaN; nTest = NaN; gTrain = NaN; gTest = NaN;
-            if isfield(cv, 'outerFoldId') && ~isempty(cv.outerFoldId)
-                split = cv.outerFoldId(:);
-                nTrain = sum(split ~= s.fold);
-                nTest = sum(split == s.fold);
-                if isfield(cv, 'options') && isfield(cv.options, 'groupIds') && ...
-                        ~isempty(cv.options.groupIds)
-                    group = string(cv.options.groupIds(:));
-                    assert(numel(group) == numel(split), 'reporting:GroupIDs', ...
-                        'CV dependence-group count and trial count disagree.');
-                    gTrain = numel(unique(group(split ~= s.fold)));
-                    gTest = numel(unique(group(split == s.fold)));
+                'reporting:CVSchema', 'Summary rows and fold records disagree.');
+            if s.stage == "inner"
+                % Training-only candidates of one outer fold's dimension selection.
+                cStatus = "finite";
+                if ~isfinite(s.score)
+                    cStatus = "unknown";
+                    if strlength(s.error) > 0
+                        cStatus = "failed";
+                    end
                 end
+                inner{end+1, 1} = table(m.animal, m.session, m.phase, m.area, ... %#ok<AGROW>
+                    m.runID, string(s.method), double(s.outerFold), double(s.dimension), ...
+                    double(s.fold), double(s.score), double(s.mse), isfinite(s.score), ...
+                    string(s.error), cStatus, ...
+                    'VariableNames', {'animal', 'session', 'phase', 'area', ...
+                    'runID', 'method', 'outerFold', 'dimension', ...
+                    'innerFold', 'score', 'mse', 'finite', 'error', 'status'});
+                continue
+            end
+            nTrain = numel(fold.trainTrialIdx);
+            nTest = numel(fold.testTrialIdx);
+            gTrain = NaN; gTest = NaN;
+            if isfield(cv, 'options') && isfield(cv.options, 'groupIds') && ~isempty(cv.options.groupIds)
+                group = string(cv.options.groupIds(:));
+                gTrain = numel(unique(group(fold.trainTrialIdx)));
+                gTest = numel(unique(group(fold.testTrialIdx)));
             end
             status = "valid";
             if strlength(string(s.error)) > 0
                 status = "failed";
-            elseif ~logical(s.converged)
+            elseif ~logical(s.fitConverged)
                 status = "nonconverged";
             elseif ~all(isfinite([s.mse, s.r2Constant, s.r2Event]))
                 status = "partial";
@@ -253,7 +265,7 @@ function report = summarizeEmbeddingValidation(input, varargin)
             row = table(m.animal, m.session, m.phase, m.area, m.runID, ...
                 string(s.method), double(s.fold), double(s.dimension), ...
                 double(s.mse), double(s.r2Constant), double(s.r2Event), ...
-                double(s.nUnits), logical(s.converged), string(s.error), status, ...
+                double(s.nUnits), logical(s.fitConverged), string(s.error), status, ...
                 m.provenance, nTrain, nTest, gTrain, gTest, ...
                 'VariableNames', {'animal', 'session', 'phase', 'area', 'runID', ...
                 'method', 'outerFold', 'dimension', 'mse', 'r2Constant', ...
@@ -263,40 +275,6 @@ function report = summarizeEmbeddingValidation(input, varargin)
             row.scoreSpace = scoreSpace;
             row.scoreDefinition = scoreDefinition;
             outer{end+1, 1} = row; %#ok<AGROW>
-            if isfield(fold, 'innerScores') && ~isempty(fold.innerScores)
-                L = fold.innerScores;
-                assert(isfield(cv, 'candidateDimensions') && ...
-                    size(L, 1) == numel(cv.candidateDimensions), ...
-                    'reporting:InnerSchema', 'Candidate rank count differs from loss matrix rows.');
-                for rankIdx = 1:size(L, 1)
-                    for gg = 1:size(L, 2)
-                        errorText = "";
-                        if isfield(fold, 'innerErrors') && ~isempty(fold.innerErrors)
-                            assert(isequal(size(fold.innerErrors), size(L)), ...
-                                'reporting:InnerSchema', 'Inner errors and losses differ in shape.');
-                            % Candidates that fit leave an empty cell, not a message.
-                            if ~isempty(fold.innerErrors{rankIdx, gg})
-                                errorText = string(fold.innerErrors{rankIdx, gg});
-                            end
-                        end
-                        cStatus = "finite";
-                        if ~isfinite(L(rankIdx, gg))
-                            cStatus = "unknown";
-                            if strlength(errorText) > 0
-                                cStatus = "failed";
-                            end
-                        end
-                        inner{end+1, 1} = table(m.animal, m.session, m.phase, m.area, ... %#ok<AGROW>
-                            m.runID, string(s.method), double(s.fold), ...
-                            double(cv.candidateDimensions(rankIdx)), double(gg), ...
-                            double(L(rankIdx, gg)), isfinite(L(rankIdx, gg)), ...
-                            errorText, cStatus, ...
-                            'VariableNames', {'animal', 'session', 'phase', 'area', ...
-                            'runID', 'method', 'outerFold', 'dimension', ...
-                            'innerFold', 'mse', 'finite', 'error', 'status'});
-                    end
-                end
-            end
         end
     end
 end

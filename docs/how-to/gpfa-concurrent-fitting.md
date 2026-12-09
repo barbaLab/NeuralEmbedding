@@ -7,9 +7,9 @@ The development checkpoint record is `docs/development/gpfa-concurrency-checkpoi
 ## What runs in parallel
 
 `embedding.fitGPFABatch` dispatches independent session/population fits to process
-workers. `embedding.crossValidateGPFA` can dispatch candidate/fold evaluations to
-the same task runner. Both support GPFA, GPFA_BLOCKINV, GPFA_MGPLVM and
-GPFA_FREQUENCY. Only GPFA_MGPLVM uses CUDA. The existing `validateNE` /
+workers. `embedding.crossValidate` dispatches candidate/fold evaluations of every
+method to the same task runner. Both support GPFA, GPFA_BLOCKINV, GPFA_MGPLVM and
+GPFA_FREQUENCY; `crossValidate` also PCA and FA. Only GPFA_MGPLVM uses CUDA. The existing `validateNE` /
 `execution.countModels` path still supports classical PCA/FA/GPFA and retains its
 existing report contract. The new batch output is not that legacy report schema.
 
@@ -78,16 +78,18 @@ changed optimization budget is used.
 ## Parallel held-out folds
 
 ```matlab
-cvOptions = struct('folds', 3, 'seed', 17, 'mode', 'leaveUnitOut', ...
-    'fitOptions', embedding.options(struct('dimension', 3)));
+cvOptions = struct('design', "flat", 'folds', 3, 'seed', 17, 'score', "prediction", ...
+    'targets', .2, 'fitOptions', embedding.options(struct('dimension', 3)));
 cvOptions.execution = opts;
 cvOptions.execution.CheckpointDirectory = "C:/new-output/gpfa-folds";
-cv = embedding.crossValidateGPFA(counts, 'GPFA_MGPLVM', [2 3], cvOptions);
+cv = embedding.crossValidate(counts, 'GPFA_MGPLVM', [2 3], cvOptions);
 ```
 
 The training/test partitions, training-only preprocessing, target selection and
 per-fold seeds retain their original definitions. Completion order does not
-change the output order. Scores remain comparable within a backend only.
+change the output order. A nested design runs two waves (inner selection, then
+outer refits), each checkpointed in its own subfolder. Scores remain comparable
+within a backend only.
 Completion alone does not assert convergence. Corrected bGPFA fits now report
 full-weight ELBO and parameter stability after finite warm-up. All CV fits must
 pass `embedding.fitAcceptance` before scoring; selection requires accepted fits

@@ -8,7 +8,7 @@ metric. See [ARCHITECTURE.md](../architecture/overview.md) for the API contracts
 
 - One reader contract for numeric, cell and canonical struct input, with strict
   count/time validation and preserved unit, trial and dependence-group identity.
-- `embedding.options` and `embedding.cvOptions` replace per-method parameter
+- `embedding.options` and its `"cv"` section replace per-method parameter
   loading. The class constructor takes `fitOptions` rather than arbitrary `pars`.
 - Participation ratio and parallel analysis remain in `+diagnostics`, with one
   options factory and neurons × time input. The versioned dimensionality metric

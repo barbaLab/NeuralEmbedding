@@ -31,7 +31,7 @@ function [model, report] = fitWithQuality(D, method, p, opts)
 %   with no accepted attempt MODEL is empty. REPORT.status is "pass",
 %   "passAfterRefit", "flagged" or "rejected".
 %
-%   Use the same OPTS for CV folds (embedding.crossValidateGPFA option
+%   Use the same OPTS for CV folds (embedding.crossValidate option
 %   quality.refit) and for the full-data fit, so that CV validates the
 %   procedure that produced the analysed model.
 %

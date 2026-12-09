@@ -26,7 +26,7 @@ For new data, first establish raw count units, physical time, unit matching, tri
 
 ## Held-out neural validation
 
-The [example](../../examples/embedding_workflow.m) gives an executed PCA nested-CV call. Adapt its group IDs to acquisition-derived dependence, not arbitrary row numbers. `embedding.selectDimension` tunes a final descriptive model; only the outer folds of `crossValidate` estimate held-out performance. Fix bin width, smoothing and candidate grid prospectively, or nest their selection too. Do not tune them on outer scores.
+The [example](../../examples/embedding_workflow.m) gives an executed PCA nested-CV call. Adapt its group IDs to acquisition-derived dependence, not arbitrary row numbers. Flat cross-validation on all trials (`crossValidate` with `design = "flat"`) tunes a final descriptive model; only the outer folds of the nested design estimate held-out performance. Fix bin width, smoothing and candidate grid prospectively, or nest their selection too. Do not tune them on outer scores.
 
 ## Convert to a metric input
 

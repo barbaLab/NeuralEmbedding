@@ -108,9 +108,14 @@ end
 function testNegativePrediction(t)
     D = repmat({[1:4;1:4]}, 4, 1);
     m = embedding.fit(D, 'PCA', struct('dimension', 1, 'transform', 'none'));
-    s = embedding.predictionScore(m, D, {[1:4;4:-1:1]});
-    t.verifyEqual(s.r2Constant, -3, 'AbsTol', 1e-10);
-    t.verifyEqual(s.sse, sum(s.byTrial.SSE));
+    s = embedding.predictUnits(m, {[1:4;4:-1:1]}, "each");
+    % Each unit is predicted as r times the other (PPCA conditional), so the
+    % held-out SSE is (1+r)^2 times the constant SSE: a negative R2 is kept.
+    S = m.params.C*m.params.C'+m.params.R;
+    r = S(1, 2)/S(1, 1);
+    t.verifyEqual(s.score.r2Constant, 1-(1+r)^2, 'AbsTol', 1e-10);
+    t.verifyLessThan(s.score.r2Constant, -2.9);
+    t.verifyEqual(s.score.sse, sum(s.byTrial.SSE));
     in = fixture();
     in.rawCounts = repmat({ones(2, 21)}, 8, 1);
     in.unitIDs = ["u1";"u2"];

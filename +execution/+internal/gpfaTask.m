@@ -17,7 +17,10 @@ function record = gpfaTask(task, runtime)
     if ~isempty(worker), record.execution.worker = worker.ID; end
     if isfield(task.parameters, 'metadata'), record.metadata = task.parameters.metadata; end
     try
-        info = execution.internal.configureGPFAWorker(runtime, task.method);
+        info = struct('pythonExecutable', "", 'pythonPID', NaN);
+        if ~isempty(worker) || ismember(string(task.method), ["GPFA_BLOCKINV", "GPFA_MGPLVM"])
+            info = execution.internal.configureGPFAWorker(runtime, task.method);
+        end
         record.execution.pythonExecutable = info.pythonExecutable;
         record.execution.pythonPID = info.pythonPID;
         record.execution.operationStartedUTC = string(datetime('now', 'TimeZone', 'UTC', ...
@@ -27,7 +30,7 @@ function record = gpfaTask(task, runtime)
                 [model, inferred] = embedding.fit(task.counts, task.method, task.fitOptions);
                 record.value = struct('model', model, 'inferred', inferred);
             case 'fold'
-                record.value = embedding.internal.runGPFACVTask(task);
+                record.value = embedding.internal.cvTask(task);
                 assert(record.value.fitStatus == "ok" && record.value.inferenceStatus == "ok", ...
                     'execution:GPFAFold', '%s', record.value.error);
             otherwise

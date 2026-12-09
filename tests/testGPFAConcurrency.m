@@ -25,17 +25,19 @@ function testExplicitSharedGPUAndOneSchedulingLayer(t)
 end
 
 function testWorkerFailureRetainsFoldIdentityWithoutFitting(t)
-    options = struct('seed', 13, 'mode', 'trialScore');
-    p = embedding.options(struct('dimension', 2));
+    p = embedding.options(struct('dimension', 2, 'seed', 315));
+    settings = struct('score', "trialScore", 'evaluation', "score", 'targets', "each", ...
+        'inference', struct(), 'keepLatents', false, 'keepModel', false, ...
+        'quality', embedding.options(struct(), "cv").quality, 'performance', performance.backends());
     task = struct('counts', {{zeros(4,8); zeros(4,8); zeros(4,8); zeros(4,8)}}, ...
         'method', "GPFA_FREQUENCY", 'fitOptions', p, ...
-        'parameters', struct('dimensionIndex', 3, 'fold', 2, 'outer', [1;2;1;2], ...
-        'trialIds', ["a";"b";"c";"d"], 'options', options));
+        'parameters', struct('stage', "flat", 'outerFold', 0, 'fold', 2, 'trainIdx', [1;3], ...
+        'testIdx', [2;4], 'trialIds', ["a";"b";"c";"d"], 'settings', settings, 'prepared', []));
     failure = struct('identifier', 'fixture:WorkerFailure', 'message', 'Injected worker failure');
-    r = embedding.internal.runGPFACVTask(task, failure);
+    r = embedding.internal.cvTask(task, failure);
     t.verifyEqual(r.seed, 315);
     t.verifyEqual(r.trainTrialIdx, [1;3]);
     t.verifyEqual(r.testTrialIds, ["b";"d"]);
     t.verifyEqual(r.fitStatus, "failed");
-    t.verifyEqual(r.errorIdentifier, failure.identifier);
+    t.verifyEqual(r.errorIdentifier, string(failure.identifier));
 end

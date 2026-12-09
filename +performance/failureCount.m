@@ -13,7 +13,11 @@ function count = failureCount(value)
             end
             bad = ~isempty(record.error);
             if isstruct(record.validation) && isfield(record.validation, 'summary')
-                bad = bad || any(strlength(string(record.validation.summary.error)) > 0);
+                summary = record.validation.summary;
+                if ismember('stage', summary.Properties.VariableNames)
+                    summary = summary(summary.stage ~= "inner", :);  % outer-fold performance rows
+                end
+                bad = bad || any(strlength(string(summary.error)) > 0);
             end
             for f = string(fieldnames(record.models))'
                 bad = bad || ~isempty(record.models.(f).error);

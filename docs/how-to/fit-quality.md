@@ -42,10 +42,10 @@ The first attempt is identical to `embedding.fit`. Later attempts change the see
 ## 4. Cross-validate with the same procedure
 
 ```matlab
-cvOpts = struct('mode', 'trialScore', 'folds', 3, 'groupIds', groups, ...
+cvOpts = struct('design', "flat", 'score', "trialScore", 'folds', 3, 'groupIds', groups, ...
     'fitOptions', p, 'quality', struct('policy', policy, 'refit', policy.refit));
-cv = embedding.crossValidateGPFA(counts, 'GPFA_FREQUENCY', [1 2 3 4 6 8 10 12], cvOpts);
-cv.byDimension(:, {'dimension', 'nFitAccepted', 'nQualityPass', 'meanPrimary'})
+cv = embedding.crossValidate(counts, 'GPFA_FREQUENCY', [1 2 3 4 6 8 10 12], cvOpts);
+cv.byDimension(:, {'dimension', 'nFitAccepted', 'nQualityPass', 'meanScore'})
 cv.selectedDimension   % NaN if no rank has every fold accepted, scored and passing
 ```
 

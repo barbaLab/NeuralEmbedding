@@ -13,7 +13,7 @@ Status: implemented 2026-12-01, **not yet executed** (authored without MATLAB; r
 | Numerical acceptance | `embedding.fitAcceptance` (unchanged) | Did the optimizer converge with a valid certificate? |
 | Fit quality | `embedding.fitQuality`, `embedding.fitQualityPolicy` | Is this fit identified and free of known pathologies? |
 | Refit | `embedding.fitWithQuality` | If not, does a prespecified refit schedule produce one that is? |
-| CV quality | `embedding.crossValidateGPFA` option `quality` | Does every fold of a rank pass quality, under the same refit procedure? |
+| CV quality | `embedding.crossValidate` option `quality` | Does every fold of a rank pass quality, under the same refit procedure? |
 | CV gate | `embedding.cvGate` | May this full-data fit be analysed, given its own CV? |
 | Enforcement | `embedding.qualityGate` in `metrics.evaluate` | Metrics refuse stored flagged quality or failed CV gates. |
 
@@ -43,7 +43,7 @@ Selection uses accepted, quality-passing attempts only; unconstrained attempts a
 
 ## CV integration
 
-`embedding.crossValidateGPFA(..., struct('quality', struct('policy', "default-v1")))` judges every accepted fold. With `refit.maxAttempts > 1`, each fold runs `fitWithQuality`: CV then validates the procedure that produces the analysed model. Gating is on by default: a rank is selectable only if every fold passes quality (`byDimension.nQualityPass`). Flagged folds are still scored and reported. `policy "none"` reproduces the earlier behaviour exactly.
+`embedding.crossValidate(..., struct('quality', struct('policy', "default-v1")))` judges every accepted fold of every method; PCA folds have no applicable checks (`notApplicable`) and count as passing. With `refit.maxAttempts > 1`, each fold runs `fitWithQuality`: CV then validates the procedure that produces the analysed model. Gating is on by default: a rank is selectable only if every fold passes quality or has no applicable checks (`byDimension.nQualityEligible`). Flagged folds are still scored and reported. `policy "none"` reproduces the earlier behaviour exactly.
 
 `embedding.cvGate(cv, fullModel)` is the gate for fixed-rank analyses. It fails when the rank was not cross-validated, any fold at that rank failed, was rejected, unscored or flagged, the full-data fit has no passing quality record, or the full-data subspace disagrees with any fold model. It flags (usable, reported) when the rank scores below the smallest candidate rank or CV selected another rank. The returned model carries `cvGate`, which `metrics.evaluate` enforces.
 

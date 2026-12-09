@@ -85,6 +85,56 @@ function testMaskedPrediction(t)
         t.verifyEqual(a.prediction, b.prediction, 'AbsTol', 1e-10);
     end
 end
+function testPpcaNoiseAndLikelihood(t)
+    % sigma2 is the mean discarded ML eigenvalue; the density is a direct Gaussian.
+    D = fixture();
+    m = embedding.fit(D(1:9), 'PCA', struct('dimension', 2));
+    Y = embedding.transform(D(1:9), m);
+    y = cat(2, Y{:});
+    lambda = sort(eig(cov(y', 1)), 'descend');
+    t.verifyEqual(m.ppca.unflooredNoiseVariance, mean(lambda(3:end)), 'RelTol', 1e-10);
+    t.verifyEqual(m.ppca.noiseVariance, max(mean(lambda(3:end)), m.ppca.noiseFloor), 'RelTol', 1e-12);
+    t.verifyEqual(m.ppca.noiseFloor, 0.01*mean(lambda), 'RelTol', 1e-10);
+    t.verifyEqual(m.params.C*m.params.C', ...
+        m.loadings*diag(max(lambda(1:2)-m.ppca.noiseVariance, 0))*m.loadings', 'AbsTol', 1e-10);
+    test = embedding.transform(D(10:12), m);
+    x = cat(2, test{:});
+    S = m.params.C*m.params.C'+m.params.R;
+    z = chol(S, 'lower')\(x-m.params.d);
+    direct = -0.5*(numel(x)*log(2*pi)+size(x, 2)*log(det(S))+sum(z.^2, 'all'));
+    s = embedding.scoreTrials(m, D(10:12));
+    t.verifyEqual(s.value, direct, 'RelTol', 1e-10);
+    t.verifyEqual(s.name, "heldout_ppca_log_likelihood");
+    t.verifyTrue(s.isExactLikelihood);
+    t.verifyEqual(embedding.fitQuality(m, D(1:9)).status, "notAssessed");
+    smooth = embedding.fit(D(1:9), 'PCA', struct('dimension', 2, 'smoothWidthMs', 40));
+    t.verifyError(@()embedding.scoreTrials(smooth, D(10:12)), 'embedding:UnsupportedScore');
+end
+function testStaticMaskedPrediction(t)
+    % One Gaussian conditional for PCA and FA; leave-one-out is a mask configuration.
+    D = fixture();
+    for method = ["PCA", "FA"]
+        m = embedding.fit(D(1:9), method, struct('dimension', 2, 'faMaxIterations', 100, 'tolerance', 1e-3));
+        Y = embedding.transform(D(10:12), m);
+        S = m.params.C*m.params.C'+m.params.R;
+        target = 3;
+        others = setdiff(1:7, target);
+        expected = m.params.d(target)+S(target, others)/S(others, others)*(Y{1}(others, :)-m.params.d(others));
+        expected = expected*m.scale(target)+m.mean(target);
+        one = embedding.predictUnits(m, D(10:12), target);
+        t.verifyEqual(one.trials{1}, expected, 'AbsTol', 1e-10);
+        each = embedding.predictUnits(m, D(10:12), "each");
+        t.verifyEqual(each.trials{1}(target, :), expected, 'AbsTol', 1e-10);
+        grouped = embedding.predictUnits(m, D(10:12), num2cell(1:7));
+        t.verifyEqual(grouped.trials, each.trials, 'AbsTol', 1e-12);
+        changed = D(10:12);
+        changed{1}(target, :) = 100;
+        leak = embedding.predictUnits(m, changed, target);
+        t.verifyEqual(leak.trials{1}, one.trials{1}, 'AbsTol', 1e-10);
+        t.verifyTrue(each.predictiveLogDensity.available);
+    end
+    t.verifyError(@()embedding.predictUnits(m, D(10:12), {1, [1 2]}), 'embedding:PredictionUnits');
+end
 function testGpfaRejectsPresmoothing(t)
     t.verifyError(@()embedding.fit(fixture(), 'GPFA', struct('smoothWidthMs', 20)), 'embedding:Presmoothing');
 end
@@ -180,12 +230,14 @@ function testParallelAnalysis(t)
     p.useParallel = true;
     b = diagnostics.ParallelAnalysis(D, p);
     t.verifyEqual(a.null_eig, b.null_eig, 'AbsTol', 1e-12);
-    opts = embedding.cvOptions(struct('innerFolds', 2));
-    serial = embedding.selectDimension(D, 'PCA', [1 2], opts);
-    opts.useParallel = true;
-    parallel = embedding.selectDimension(D, 'PCA', [1 2], opts);
-    t.verifyEqual(serial.mse, parallel.mse, 'AbsTol', 1e-12);
-    t.verifyEqual(serial.dimension, parallel.dimension);
+    opts = struct('design', "flat", 'folds', 2);
+    serial = embedding.crossValidate(D, 'PCA', [1 2], opts);
+    % The task runner admits tasks against host RAM; supply it, as the other
+    % cohort tests do, so the test does not depend on momentary free memory.
+    opts.execution = struct('ExecutionMode', 'cohort', 'AvailableRAMBytes', 8*1024^3);
+    parallel = embedding.crossValidate(D, 'PCA', [1 2], opts);
+    t.verifyEqual(serial.summary.score, parallel.summary.score, 'AbsTol', 1e-12);
+    t.verifyEqual(serial.selectedDimension, parallel.selectedDimension);
     p.useParallel = false;
     p.null = 'trialShuffle';
     b = diagnostics.ParallelAnalysis(D, p);
@@ -196,11 +248,12 @@ function testFoldsAndNestedCV(t)
     groups = repelem(1:6, 2)';
     id = embedding.folds(12, 3, 1, 'blocked', groups);
     t.verifyEqual(id(1:2:end), id(2:2:end));
-    o = struct('outerFolds', 3, 'innerFolds', 2, 'fitOptions', struct('dimension', 1), ...
+    o = struct('folds', 3, 'innerFolds', 2, 'fitOptions', struct('dimension', 1), ...
         'groupIds', groups, 'foldMode', 'blocked');
     r = embedding.crossValidate(D, "PCA", [1 2], o);
     t.verifyTrue(all(isfinite(r.summary.mse)), strjoin(r.summary.error));
     t.verifyTrue(all(ismember(r.summary.dimension, [1 2])));
+    t.verifyEqual(nnz(r.summary.stage == "outer"), 3);
 end
 function testTemporalNullCalibration(t)
 % Calibration fixture, not a universal type-I guarantee for event-locked data.

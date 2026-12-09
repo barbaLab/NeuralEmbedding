@@ -1,8 +1,9 @@
 # ADR-0004: Session arrays and value-only validation workers
 
-Status: **accepted architecture; implementation awaiting MATLAB verification**.
-
-Date: 2026-11-05. Decision authority: project owner's explicit implementation request.
+- Status: Accepted
+- Date: 2026-11-05
+- Authority: project owner's explicit implementation request
+- Supersedes: none (refines ADR-0003, see "Supersession")
 
 Related: [pipeline contract](../reference/ne-pipeline.md), [architecture](../architecture/session-arrays.md), [verification](../validation/ne-pipeline-2026-11-05/README.md).
 

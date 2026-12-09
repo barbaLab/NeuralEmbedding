@@ -20,10 +20,10 @@ function cases = regressionCases()
         makeCase("countModels_GPFA", struct('fixture', 1429, 'fit', 17), @()countModelCase("GPFA"))
         makeCase("gpfaFrequency", struct('fixture', 1429, 'fit', 17), @gpfaFrequencyCase)
         makeCase("crossValidate", struct('fixture', 1429, 'cv', 5), @crossValidateCase)
-        makeCase("crossValidateGPFA_trialScore", struct('fixture', 1429, 'cv', 3), ...
-            @()crossValidateGPFACase('trialScore', "default-v1"))
-        makeCase("crossValidateGPFA_leaveUnitOut", struct('fixture', 1429, 'cv', 3), ...
-            @()crossValidateGPFACase('leaveUnitOut', "none"))
+        makeCase("crossValidateFlat_trialScore", struct('fixture', 1429, 'cv', 3), ...
+            @()crossValidateFlatCase("trialScore", "default-v1"))
+        makeCase("crossValidateFlat_prediction", struct('fixture', 1429, 'cv', 3), ...
+            @()crossValidateFlatCase("prediction", "none"))
         makeCase("metricsRegistry", struct('embedding', 104, 'ensemble', 1001, 'dispatcher', 42), @metricsCase)
         makeCase("validateNE", struct('fixture', 20261105, 'cv', 31), @validateNECase)
         ];
@@ -63,13 +63,10 @@ function out = countModelCase(method)
     out = struct('model', model, 'result', result);
     out.infer = embedding.infer(model, test, [], p.unitIds);
     out.inferCausal = embedding.inferCausal(model, test, p.unitIds);
-    out.predictHeldout = embedding.predictHeldout(model, test);
-    out.predictionScore = embedding.predictionScore(model, train, test);
+    out.predictEach = embedding.predictUnits(model, test, "each");
+    out.predictUnits = embedding.predictUnits(model, test, [3 8 12]);
+    out.scoreTrials = embedding.scoreTrials(model, test);
     out.fitQuality = embedding.fitQuality(model, train);
-    if method == "GPFA"
-        out.predictUnits = embedding.predictUnits(model, test, [3 8 12]);
-        out.scoreTrials = embedding.scoreTrials(model, test);
-    end
 end
 
 function out = gpfaFrequencyCase()
@@ -86,20 +83,20 @@ end
 
 function out = crossValidateCase()
     [D, p] = countFixture();
-    opts = struct('outerFolds', 2, 'innerFolds', 2, 'seed', 5, 'foldMode', 'blocked', ...
-        'fitOptions', rmfield(p, 'unitIds'));
+    opts = struct('folds', 2, 'innerFolds', 2, 'seed', 5, 'foldMode', 'blocked', ...
+        'fitOptions', rmfield(p, 'unitIds'), 'quality', struct('gate', false));
     out = embedding.crossValidate(D, ["PCA", "FA", "GPFA"], [1 2], opts);
 end
 
-function out = crossValidateGPFACase(mode, qualityPolicy)
-% The default quality policy flags every fold of this fixture, so the
-% trialScore case covers the quality gate (no dimension selected) and the
-% leaveUnitOut case, with policy "none", covers dimension selection.
+function out = crossValidateFlatCase(score, qualityPolicy)
+% The default quality policy flags every FA/GPFA fold of this fixture, so the
+% trialScore case covers the quality gate and the refit schedule, and the
+% prediction case, with policy "none", covers dimension selection.
     [D, p] = countFixture();
-    opts = struct('mode', mode, 'folds', 3, 'seed', 3, 'trialIds', "t"+(1:8), ...
-        'fitOptions', struct('transform', p.transform, 'tolerance', p.tolerance, ...
+    opts = struct('design', "flat", 'score', score, 'folds', 3, 'seed', 3, 'trialIds', "t"+(1:8), ...
+        'targets', .2, 'fitOptions', struct('transform', p.transform, 'tolerance', p.tolerance, ...
         'maxIterations', p.maxIterations), 'quality', struct('policy', qualityPolicy));
-    out = embedding.crossValidateGPFA(D, 'GPFA_FREQUENCY', [2 3], opts);
+    out = embedding.crossValidate(D, ["PCA", "GPFA_FREQUENCY"], [2 3], opts);
 end
 
 function out = metricsCase()

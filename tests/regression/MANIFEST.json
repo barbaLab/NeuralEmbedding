@@ -1,5 +1,5 @@
 {
-  "generatingCommit": "5b1a9a2f3c68fe7068fd92376b466a7d1d79b2e1",
+  "generatingCommit": "dccd9d88088621cf8212b48d09c6b63f812e77ac",
   "matlabVersion": "26.2.0.3433840 (R2026b) Update 1",
   "computer": "win64",
   "cases": [
@@ -44,16 +44,16 @@
       }
     },
     {
-      "name": "crossValidateGPFA_trialScore",
-      "file": "baseline/crossValidateGPFA_trialScore.mat",
+      "name": "crossValidateFlat_trialScore",
+      "file": "baseline/crossValidateFlat_trialScore.mat",
       "seeds": {
         "fixture": 1429,
         "cv": 3
       }
     },
     {
-      "name": "crossValidateGPFA_leaveUnitOut",
-      "file": "baseline/crossValidateGPFA_leaveUnitOut.mat",
+      "name": "crossValidateFlat_prediction",
+      "file": "baseline/crossValidateFlat_prediction.mat",
       "seeds": {
         "fixture": 1429,
         "cv": 3

@@ -53,7 +53,7 @@ under `deprecated/` and are not added to the MATLAB path by setup.
 |---|---|---|
 | `datareader` | Validate counts, trial boundaries, time grids and identity | `datareader.options(overrides)` |
 | `extract` | Read raw count populations from session objects without mutation | `extract.fromNE(NE,options)` |
-| `embedding` | Fit complete PCA/FA/GPFA models, infer with frozen parameters, validate held-out prediction | `embedding.options(overrides)`, `embedding.cvOptions(overrides)` |
+| `embedding` | Fit complete PCA/FA/GPFA models, infer with frozen parameters, validate held-out prediction | `embedding.options(overrides)`, `embedding.options(overrides, "cv")` |
 | `diagnostics` | Low-level participation ratio and trial-preserving parallel analysis | `diagnostics.options(name,overrides)` |
 | `metrics` | Versioned scientific estimands, metadata, weighting, resampling and export | Metric-specific options validated by `metrics.evaluate` |
 | `execution` | Explicit selection, pluggable headless backend, existing scheduler and artifacts | `execution.config(overrides)`, `execution.options(overrides)` |
@@ -109,9 +109,11 @@ as well as trial cells. Covariance input is explicitly selected with `input`.
 The per-method `loadParams` hierarchy and reflective class parameter loaders
 are retired. `embedding.options` is the single fit-option authority; defaults,
 unknown-field rejection and validation apply to both functional fitting and the
-class constructor. CV and dimension selection share `embedding.cvOptions`.
-Dimension selection accepts omitted/partial options and numeric trial arrays.
-Its scores remain tuning scores, not unbiased held-out performance.
+class constructor. Cross-validation options are its `"cv"` section,
+`embedding.options(overrides, "cv")`, with their own validator. Flat
+cross-validation (dimension selection on all trials) accepts omitted/partial
+options and numeric trial arrays. Its scores remain tuning scores, not
+unbiased held-out performance.
 
 ```matlab
 setupNeuralEmbedding;
@@ -154,4 +156,4 @@ measured test and example results.
 
 ## Framework and archive
 
-Use `datareader.read` for count trials with validated metadata and `datareader.trials` for count-only normalization. `embedding.options` and `embedding.cvOptions` replace reflective parameter loading. See [Supported analysis framework](#supported-analysis-framework). Unsupported helpers, the old reader dispatch and multiset paths are in [deprecated/](../../deprecated/README.md), outside the runtime path.
+Use `datareader.read` for count trials with validated metadata and `datareader.trials` for count-only normalization. `embedding.options` and its `"cv"` section replace reflective parameter loading. See [Supported analysis framework](#supported-analysis-framework). Unsupported helpers, the old reader dispatch and multiset paths are in [deprecated/](../../deprecated/README.md), outside the runtime path.

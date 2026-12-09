@@ -24,9 +24,10 @@ function prepared = prepareFold(D, method, p, foldMeta)
     end
     p = embedding.options(p);
     D = datareader.trials(D);
-    method = upper(validatestring(method, embedding.methods()));
-    assert(strcmp(method, 'PCA') || p.smoothWidthMs == 0, 'embedding:Presmoothing', ...
-        'FA/GPFA require unsmoothed counts; smoothWidthMs must be zero.');
+    [names, capabilities] = embedding.methods();
+    method = upper(validatestring(method, names));
+    assert(capabilities.presmoothing(capabilities.method == method) || p.smoothWidthMs == 0, ...
+        'embedding:Presmoothing', '%s requires unsmoothed counts; smoothWidthMs must be zero.', method);
     token = performance.recordStage('training fold preparation');  %#ok<NASGU>
     % Separate pooled firing rate from the fraction of trials above threshold.
     n = size(D{1}, 1);

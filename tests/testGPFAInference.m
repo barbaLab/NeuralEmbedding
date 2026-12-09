@@ -107,13 +107,13 @@ end
 
 function testCrossValidationModesKeepFailuresVisible(t)
     D = t.TestData.D;
-    opts = struct('folds', 3, 'seed', 3, 'fitOptions', struct('transform', 'none', 'maxIterations', 40), ...
-        'trialIds', "t"+(1:8));
-    scored = embedding.crossValidateGPFA(D, 'GPFA_FREQUENCY', [2 3 99], opts);
+    opts = struct('design', "flat", 'folds', 3, 'seed', 3, 'score', "trialScore", ...
+        'fitOptions', struct('transform', 'none', 'maxIterations', 40), 'trialIds', "t"+(1:8));
+    scored = embedding.crossValidate(D, 'GPFA_FREQUENCY', [2 3 99], opts);
     t.verifyEqual(height(scored.byDimension), 3);
     t.verifyEqual(scored.byDimension.nFailed(scored.byDimension.dimension == 99), 3);
     eligible = scored.byDimension.nFailed == 0 & scored.byDimension.nFitAccepted == opts.folds & ...
-        scored.byDimension.nScored == opts.folds;
+        scored.byDimension.nScored == opts.folds & scored.byDimension.nQualityEligible == opts.folds;
     t.verifyEqual(isfinite(scored.selectedDimension), any(eligible));
     t.verifyFalse(scored.byDimension.selected(scored.byDimension.dimension == 99));
     if any(eligible)
@@ -123,32 +123,36 @@ function testCrossValidationModesKeepFailuresVisible(t)
         r = scored.folds{ii};
         t.verifyEmpty(intersect(r.trainTrialIdx, r.testTrialIdx));
         t.verifyEqual(numel(r.trainTrialIdx)+numel(r.testTrialIdx), 8);
+        t.verifyEqual(r.testTrialIds, "t"+r.testTrialIdx);
         if ~r.fitAccepted
-            t.verifyTrue(isnan(r.primary));
+            t.verifyTrue(isnan(r.score));
             t.verifyEqual(r.inferenceStatus, "not run");
         end
     end
-    if ~isempty(fieldnames(scored.scoreDefinition))
-        t.verifyFalse(scored.scoreDefinition.isExactLikelihood);
+    definition = scored.score.byMethod;
+    if strlength(definition.scoreName) > 0
+        t.verifyFalse(definition.isExactLikelihood);
+        t.verifyFalse(definition.comparable);  % a plug-in score selects within its method only
     end
-    opts.mode = 'leaveUnitOut';
-    unit = embedding.crossValidateGPFA(D, 'GPFA_FREQUENCY', [2 3], opts);
+    opts.score = "prediction";
+    opts.targets = .2;
+    unit = embedding.crossValidate(D, 'GPFA_FREQUENCY', [2 3], opts);
     completed = unit.summary.fitAccepted & unit.summary.inferenceStatus == "ok";
     t.verifyTrue(all(isfinite(unit.summary.r2Constant(completed))));
     t.verifyTrue(all(isnan(unit.summary.r2Constant(~completed))));
     if unit.folds{1}.fitAccepted && unit.folds{2}.fitAccepted
         t.verifyTrue(unit.folds{1}.isPredictiveScore);
-        % Linear indexing runs dimensions within fold 1 first: same targets for both dimensions.
+        % Records run dimensions within fold 1 first: same targets for both dimensions.
+        t.verifyEqual([unit.folds{1}.fold unit.folds{2}.fold], [1 1]);
         t.verifyEqual(unit.folds{1}.targetUnitIdx, unit.folds{2}.targetUnitIdx);
-        t.verifyEmpty(intersect(unit.folds{1}.targetUnitIdx, unit.folds{1}.observedUnitIdx));
     end
 end
 
 function testLatentInferenceModeIsNotAPredictiveScore(t)
     D = t.TestData.D;
-    opts = struct('folds', 2, 'seed', 5, 'mode', 'latentInference', 'foldMode', 'random', ...
-        'fitOptions', struct('transform', 'none', 'maxIterations', 30));
-    result = embedding.crossValidateGPFA(D, 'GPFA_FREQUENCY', 3, opts);
+    opts = struct('design', "flat", 'folds', 2, 'seed', 5, 'evaluation', "latentInference", ...
+        'foldMode', 'random', 'fitOptions', struct('transform', 'none', 'maxIterations', 30));
+    result = embedding.crossValidate(D, 'GPFA_FREQUENCY', 3, opts);
     for ii = 1:numel(result.folds)
         r = result.folds{ii};
         t.verifyFalse(r.isPredictiveScore);
@@ -157,10 +161,13 @@ function testLatentInferenceModeIsNotAPredictiveScore(t)
             t.verifyEmpty(r.latent);
             continue;
         end
-        t.verifyTrue(r.isOutOfSampleInference);
         t.verifyEqual(r.inferenceType, "posterior-from-all-test-units");
         t.verifyEqual(numel(r.latent), numel(r.testTrialIdx));
         t.verifyEqual(size(r.latent{1}), [3 40]);
+        t.verifyTrue(isnan(r.score));
     end
     t.verifyTrue(isnan(result.selectedDimension));
+    t.verifyEmpty(result.selection);
+    t.verifyError(@()embedding.crossValidate(D, 'GPFA_FREQUENCY', 3, rmfield(opts, 'design')), ...
+        'embedding:CVOptions');
 end

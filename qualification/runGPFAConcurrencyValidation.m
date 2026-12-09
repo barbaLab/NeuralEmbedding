@@ -90,20 +90,21 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         end
         report.checks.changedInputRejected = true;
         % Exercise the new fold dispatch, including held-out contracts and order.
-        foldOptions = struct('folds', 2, 'seed', 13, 'fitOptions', p, 'mode', 'leaveUnitOut');
+        foldOptions = struct('design', "flat", 'folds', 2, 'seed', 13, 'fitOptions', p, ...
+            'score', "prediction", 'targets', .2);
         foldOptions.execution = serialOptions;
-        serialFolds = embedding.crossValidateGPFA(counts, 'GPFA_FREQUENCY', [1 2], foldOptions);
+        serialFolds = embedding.crossValidate(counts, 'GPFA_FREQUENCY', [1 2], foldOptions);
         foldOptions.execution = rmfield(parallelOptions, {'CheckpointDirectory', 'Resume', 'RetryFailed'});
-        parallelFolds = embedding.crossValidateGPFA(counts, 'GPFA_FREQUENCY', [1 2], foldOptions);
+        parallelFolds = embedding.crossValidate(counts, 'GPFA_FREQUENCY', [1 2], foldOptions);
         assert(isequal(serialFolds.outerFoldId, parallelFolds.outerFoldId), 'validation:Folds', 'Partitions changed.');
         serialSeeds = cellfun(@(r)r.seed, serialFolds.folds);
         parallelSeeds = cellfun(@(r)r.seed, parallelFolds.folds);
         assert(isequal(serialSeeds, parallelSeeds), 'validation:Folds', 'Seeds changed.');
         assert(isequal(serialFolds.summary.fitAccepted, parallelFolds.summary.fitAccepted) && ...
-            isequal(isfinite(serialFolds.summary.primary), isfinite(parallelFolds.summary.primary)), ...
+            isequal(isfinite(serialFolds.summary.score), isfinite(parallelFolds.summary.score)), ...
             'validation:Folds', 'Parallel fold acceptance/score availability changed.');
-        finiteScores = isfinite(serialFolds.summary.primary);
-        assert(all(abs(serialFolds.summary.primary(finiteScores)-parallelFolds.summary.primary(finiteScores)) < 1e-7), ...
+        finiteScores = isfinite(serialFolds.summary.score);
+        assert(all(abs(serialFolds.summary.score(finiteScores)-parallelFolds.summary.score(finiteScores)) < 1e-7), ...
             'validation:Folds', 'Parallel held-out scores changed.');
         if options.RequireAccepted
             assert(all(serialFolds.summary.fitAccepted) && all(finiteScores), ...

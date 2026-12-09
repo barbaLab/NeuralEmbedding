@@ -153,6 +153,16 @@ Storage and comparison:
 - `scoreTrials` stays, because held-out likelihood is a separate estimand.
 - **Regression:** predictions identical, with a justified tolerance of at most 1e-12 if the solve path changes.
 
+### R1 + R2 amendment (maintainer decision, 2026-12-04)
+
+- **Order.** R1 and R2 are done together on `refactor/cv-single-entry`, R2's single prediction path first.
+- **Policy 6 waived for R1 and R2.** Bit parity with the R0 baseline is not required: the whole pipeline will be validated again. The R0 baseline is regenerated after R1+R2 in its own commit; R3–R5 keep bit parity against the new baseline. The "Regression" bullets of R1 and R2 above are replaced by the property tests below.
+- **One shared engine, not two routed ones.** `embedding.crossValidate` has no method-specific code. The flat grid (dimensions × folds) is the core; nested CV runs the core in each outer training set, then refits and scores the outer held-out trials (two waves, one task runner, no nested pools); selection on all trials is the core alone. One fold task (fit → fitAcceptance → fitQuality → optional quality-gated refit → score) returns one record schema for every method. One score table (masked prediction, trialScore; direction and requirements per row); latent inference is an evaluation mode. One selection function (best mean among dimensions with every fold accepted, scored and, when gated, quality-eligible; ties to the smaller dimension). One seed schedule for every method.
+- **Options.** `embedding.options(p, "cv")` is a section of the same builder with its own validator; `cvOptions` is removed in R1 (R4 item 3 no longer applies to it). `performance.predictionOptions` is removed in R2 (R4 item 3 no longer applies to it).
+- **PCA.** Probabilistic PCA (Tipping & Bishop 1999) gives PCA a noise model: σ² = mean discarded eigenvalue with a recorded floor; PCA and FA share one static Gaussian path. The trial score is reported as "PPCA likelihood of the PCA subspace" and requires `smoothWidthMs = 0`.
+- **Capabilities, not method names.** Cross-method comparability is decided from score metadata, only with `compareAcrossMethods = true`. Method names appear only in fit, fitQuality and backend code.
+- **Property tests.** Test trials never reach fitting or preprocessing; inner folds stay inside the outer training set; groups never cross folds; same seed, same result; the selection rule handles failures, quality gating and direction; PPCA σ² and likelihood match a direct Gaussian computation; a planted-rank dataset recovers its rank.
+
 ### R3 `refactor/timescales`
 
 - One internal function extracts GP timescales for every backend. `fitQuality` and `epochDiagnostics` both call it, and the duplicated logic is deleted.

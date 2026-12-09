@@ -14,11 +14,12 @@ Optional trajectory methods: `GPFA_BLOCKINV` (Python classical GPFA),
 (native approximate Bayesian GPFA). They use the normal
 `embedding.fit` / `NE.findEmbedding` API. See [setup and examples](docs/how-to/gpfa-backends.md),
 [method differences and inference limits](docs/methods/gpfa-backends.md), and
-[validation workflow](docs/validation/gpfa-backends.md). Nested CV with leave-one-neuron-out
-dimension selection (`embedding.crossValidate`) covers PCA, FA and classical GPFA.
-`embedding.crossValidateGPFA` evaluates every GPFA-family method (GPFA, GPFA_BLOCKINV,
-GPFA_MGPLVM, GPFA_FREQUENCY) on held-out trials, by held-out trial score, by
-leave-unit-out prediction, or as latent inference.
+[validation workflow](docs/validation/gpfa-backends.md). One cross-validation engine,
+`embedding.crossValidate`, serves every method (PCA, FA and the whole GPFA family) with a
+nested or a flat design. Each fold is scored by masked prediction of held-out units from
+the others (`embedding.predictUnits`) or by the held-out trial likelihood
+(`embedding.scoreTrials`; PCA is scored as probabilistic PCA), or returns held-out latents
+without a score.
 
 One `NeuralEmbedding` object represents one recording session. Validate a scalar
 or a session array through the same headless worker pipeline:
@@ -66,8 +67,8 @@ versioned fit-quality layer (`embedding.fitQuality`, `embedding.fitQualityPolicy
 flags identification pathologies such as sub-bin GP timescales, white-noise
 latents, single-unit loadings and private variances at the floor.
 `embedding.fitWithQuality` refits on a fixed, prespecified schedule;
-`embedding.crossValidateGPFA` judges every fold and by default selects only ranks
-whose folds all pass; `embedding.cvGate` decides whether a full-data fit may be
+`embedding.crossValidate` judges every fold of every method and by default selects
+only ranks whose folds all pass; `embedding.cvGate` decides whether a full-data fit may be
 analysed given its own CV; `metrics.evaluate` refuses models whose stored quality
 is flagged or whose CV gate failed. Plots: `reporting.plotFitQuality`,
 `reporting.plotCVQuality`, `reporting.plotQualityCohort`, and

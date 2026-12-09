@@ -1,8 +1,8 @@
 function out = plotCVQuality(cv, varargin)
 % PLOTCVQUALITY Cross-validation scores by rank with per-fold quality status.
-%   OUT = reporting.plotCVQuality(CV) reads CV = embedding.crossValidateGPFA(...)
-%   and draws, without refitting:
-%     a  held-out primary score of every fold by candidate rank. Filled
+%   OUT = reporting.plotCVQuality(CV) reads CV = embedding.crossValidate(...)
+%   with design "flat" and draws one method, without refitting:
+%     a  held-out score of every fold by candidate rank. Filled
 %        markers passed fit quality, open markers were flagged, crosses were
 %        rejected or failed. The line joins rank means; the selected rank is
 %        circled.
@@ -10,25 +10,29 @@ function out = plotCVQuality(cv, varargin)
 %        rejected or failed
 %     c  (with 'Gate') agreement between the full-data fit and each fold
 %        model (Q9), with the policy threshold
-%   Name-value options: 'Gate' (embedding.cvGate output), 'Dimension'
-%   (rank of an analysed full-data fit, drawn as a vertical line), 'Title',
-%   'Visible'. OUT has fields figure, panels and source.
+%   Name-value options: 'Method' (default: the first of CV.methods), 'Gate'
+%   (embedding.cvGate output), 'Dimension' (rank of an analysed full-data
+%   fit, drawn as a vertical line), 'Title', 'Visible'. OUT has fields
+%   figure, panels and source.
 %
-%   See also embedding.crossValidateGPFA, embedding.cvGate,
+%   See also embedding.crossValidate, embedding.cvGate,
 %   reporting.plotFitQuality.
     p = inputParser;
+    p.addParameter('Method', "");
     p.addParameter('Gate', []);
     p.addParameter('Dimension', NaN);
     p.addParameter('Title', "");
     p.addParameter('Visible', "on");
     p.parse(varargin{:});
-    assert(isstruct(cv) && isfield(cv, 'summary') && isfield(cv, 'byDimension'), ...
-        'reporting:CVQuality', 'Pass the output of embedding.crossValidateGPFA.');
-    S = cv.summary;
-    B = cv.byDimension;
-    if ~ismember('qualityStatus', S.Properties.VariableNames)
-        S.qualityStatus = repmat("notAssessed", height(S), 1);
+    assert(isstruct(cv) && all(isfield(cv, {'summary', 'byDimension', 'design', 'methods'})) && ...
+        cv.design == "flat", 'reporting:CVQuality', 'Pass the output of embedding.crossValidate with design "flat".');
+    method = string(p.Results.Method);
+    if strlength(method) == 0
+        method = cv.methods(1);
     end
+    S = cv.summary(cv.summary.method == method, :);
+    B = cv.byDimension(cv.byDimension.method == method, :);
+    selected = cv.selectedDimension(cv.methods == method);
     gate = p.Results.Gate;
     dimension = p.Results.Dimension;
     if isempty(dimension) || ~isfinite(dimension)
@@ -41,7 +45,7 @@ function out = plotCVQuality(cv, varargin)
     layout = tiledlayout(fig, 1, nPanels, 'TileSpacing', 'compact', 'Padding', 'compact');
     heading = string(p.Results.Title);
     if strlength(heading) == 0
-        heading = string(cv.method) + " " + string(cv.mode);
+        heading = method + " " + string(cv.score.name);
     end
     if ~isempty(gate)
         heading = heading + sprintf(" | gate at rank %d: %s", gate.dimension, upper(gate.status));
@@ -54,29 +58,29 @@ function out = plotCVQuality(cv, varargin)
 
     panels(1) = nexttile(layout);
     hold(panels(1), 'on');
-    ok = S.fitAccepted & S.inferenceStatus == "ok" & isfinite(S.primary);
+    ok = S.fitAccepted & S.inferenceStatus == "ok" & isfinite(S.score);
     jitter = .08*(S.fold-mean(unique(S.fold)));
     pass = ok & S.qualityStatus == "pass";
     flagged = ok & S.qualityStatus == "flag";
     other = ok & ~pass & ~flagged;
-    scatter(panels(1), S.dimension(pass)+jitter(pass), S.primary(pass), 36, [.2 .45 .75], 'filled', ...
+    scatter(panels(1), S.dimension(pass)+jitter(pass), S.score(pass), 36, [.2 .45 .75], 'filled', ...
         'DisplayName', 'quality pass');
-    scatter(panels(1), S.dimension(flagged)+jitter(flagged), S.primary(flagged), 36, [.85 .35 .2], ...
+    scatter(panels(1), S.dimension(flagged)+jitter(flagged), S.score(flagged), 36, [.85 .35 .2], ...
         'DisplayName', 'quality flag', 'LineWidth', 1.2);
-    scatter(panels(1), S.dimension(other)+jitter(other), S.primary(other), 36, [.5 .5 .5], ...
+    scatter(panels(1), S.dimension(other)+jitter(other), S.score(other), 36, [.5 .5 .5], ...
         'DisplayName', 'not assessed');
     failedRows = ~ok;
     if any(failedRows)
-        base = min(S.primary(ok), [], 'omitnan');
+        base = min(S.score(ok), [], 'omitnan');
         if isempty(base) || ~isfinite(base), base = 0; end
         scatter(panels(1), S.dimension(failedRows)+jitter(failedRows), repmat(base, nnz(failedRows), 1), ...
             50, 'k', 'x', 'DisplayName', 'rejected or failed (drawn at minimum)');
     end
-    plot(panels(1), B.dimension, B.meanPrimary, '-k', 'DisplayName', 'mean of scored folds');
-    if isfield(cv, 'selectedDimension') && isfinite(cv.selectedDimension)
-        k = B.dimension == cv.selectedDimension;
-        plot(panels(1), B.dimension(k), B.meanPrimary(k), 'ko', 'MarkerSize', 14, 'LineWidth', 1.5, ...
-            'DisplayName', "selected rank " + cv.selectedDimension);
+    plot(panels(1), B.dimension, B.meanScore, '-k', 'DisplayName', 'mean of scored folds');
+    if isfinite(selected)
+        k = B.dimension == selected;
+        plot(panels(1), B.dimension(k), B.meanScore(k), 'ko', 'MarkerSize', 14, 'LineWidth', 1.5, ...
+            'DisplayName', "selected rank " + selected);
     end
     if isfinite(dimension)
         xline(panels(1), dimension, '--', "analysed rank " + dimension, 'Color', [.4 .4 .4], ...
@@ -84,9 +88,9 @@ function out = plotCVQuality(cv, varargin)
     end
     xticks(panels(1), B.dimension);
     xlabel(panels(1), 'Candidate rank');
-    scoreName = "primary score";
+    scoreName = "score";
     if any(ok)
-        scoreName = string(S.primaryName(find(ok, 1)));
+        scoreName = string(S.scoreName(find(ok, 1)));
     end
     ylabel(panels(1), "Held-out " + scoreName);
     legend(panels(1), 'Location', 'best', 'Box', 'off', 'Interpreter', 'none');

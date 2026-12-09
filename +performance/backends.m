@@ -1,8 +1,9 @@
 function p = backends(p)
 % BACKENDS Validate explicit numerical implementation choices.
 %   p = performance.backends(userOptions) fills these reference defaults:
-%     Prediction      - 'reference'; 'optimized' selects FA precision or GPFA
-%                       mean-only prediction, preserving PCA reconstruction.
+%     Prediction      - 'reference'; 'optimized' selects mean-only posterior
+%                       conditioning for classical GPFA one-unit groups in
+%                       embedding.predictUnits (same estimand).
 %     PreparedFolds   - false; true reuses training-only fold preparation.
 %     Density         - 'reference'; 'bulk' reuses full trial likelihoods.
 %     GPFASolver      - 'reference'; 'cholesky' is an exact opt-in prototype.
@@ -18,7 +19,7 @@ function p = backends(p)
 %     opts.performance = struct('Prediction','optimized','PreparedFolds',true);
 %     cv = embedding.crossValidate(counts,["PCA","FA","GPFA"],1:3,opts);
 %
-%   See also embedding.cvOptions, performance.compareResults.
+%   See also embedding.options, performance.compareResults.
     if nargin < 1
         p = struct();
     end

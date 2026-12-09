@@ -199,10 +199,11 @@ end
 %% CV gating
 
 function testSelectionRequiresEveryFoldToPassQuality(t)
-    T = table([1;2;3], [0;0;0], [3;3;3], [3;3;3], [1;2;3], [3;3;2], ...
-        'VariableNames', {'dimension','nFailed','nFitAccepted','nScored','meanPrimary','nQualityPass'});
-    t.verifyEqual(embedding.internal.selectGPFADimension(T, 3), 3);
-    t.verifyEqual(embedding.internal.selectGPFADimension(T, 3, true), 2);
+    T = table([1;2;3], [3;3;3], [0;0;0], [3;3;3], [3;3;3], [1;2;3], [3;3;2], ...
+        'VariableNames', {'dimension','nFolds','nFailed','nFitAccepted','nScored','meanScore','nQualityEligible'});
+    t.verifyEqual(T.dimension(embedding.internal.cvSelect(T, "max", false)), 3);
+    t.verifyEqual(T.dimension(embedding.internal.cvSelect(T, "max", true)), 2);
+    t.verifyEqual(T.dimension(embedding.internal.cvSelect(T, "min", true)), 1);
 end
 
 function testCVGatePassesAndFailsOnFoldEvidence(t)
@@ -217,9 +218,11 @@ function testCVGatePassesAndFailsOnFoldEvidence(t)
     gate = embedding.cvGate(cv, model);
     t.verifyEqual(gate.status, "fail");
     t.verifyTrue(ismember("cv_fold_quality_flagged", gate.reasons));
-    cv.byDimension = removevars(cv.byDimension, 'nQualityPass');
+    cv = fakeCV(model, [3 3]);
+    cv.score.direction = "min";  % now the larger rank scores worse than rank 1
     gate = embedding.cvGate(cv, model);
-    t.verifyTrue(ismember("cv_without_fold_quality_records", gate.reasons));
+    t.verifyTrue(ismember("rank_scores_below_smallest_candidate", gate.reasons));
+    t.verifyEqual(gate.status, "flag");
 end
 
 function testCVGateFailsWhenFullFitDisagreesWithFolds(t)
@@ -235,25 +238,29 @@ end
 function cv = fakeCV(foldModel, qualityPass)
 % Two candidate ranks (1 and 3), three folds each; rank 3 scores higher.
     dims = [1; 3];
-    byDimension = table(dims, [3; 3], [0; 0], [3; 3], [3; 3], [3; 3], [-2; -1], [.1; .1], ...
-        qualityPass(:), 3-qualityPass(:), 'VariableNames', {'dimension', 'nFolds', 'nFailed', ...
-        'nScored', 'nFitConverged', 'nFitAccepted', 'meanPrimary', 'sdPrimary', ...
-        'nQualityPass', 'nQualityFlag'});
+    method = string(foldModel.method);
+    byDimension = table([method; method], [0; 0], dims, [3; 3], [0; 0], [3; 3], [3; 3], [3; 3], ...
+        qualityPass(:), 3-qualityPass(:), qualityPass(:), [-2; -1], [.1; .1], false(2, 1), ...
+        'VariableNames', {'method', 'outerFold', 'dimension', 'nFolds', 'nFailed', ...
+        'nScored', 'nFitConverged', 'nFitAccepted', 'nQualityPass', 'nQualityFlag', ...
+        'nQualityEligible', 'meanScore', 'sdScore', 'selected'});
     [dimension, fold] = ndgrid(dims, 1:3);
-    primary = -2+(dimension(:) == 3);
-    summary = table(dimension(:), fold(:), true(6, 1), repmat("ok", 6, 1), primary, ...
-        'VariableNames', {'dimension', 'fold', 'fitAccepted', 'inferenceStatus', 'primary'});
+    score = -2+(dimension(:) == 3);
+    summary = table(repmat(method, 6, 1), repmat("flat", 6, 1), dimension(:), fold(:), true(6, 1), ...
+        repmat("ok", 6, 1), score, 'VariableNames', ...
+        {'method', 'stage', 'dimension', 'fold', 'fitAccepted', 'inferenceStatus', 'score'});
     folds = cell(6, 1);
     for ii = 1:6
-        folds{ii} = struct('dimension', summary.dimension(ii), 'fold', summary.fold(ii), ...
+        folds{ii} = struct('method', method, 'dimension', summary.dimension(ii), 'fold', summary.fold(ii), ...
             'foldLoadings', struct());
         if summary.dimension(ii) == 3
             folds{ii}.foldLoadings = struct('unitIds', foldModel.unitIds, 'scale', foldModel.scale, ...
                 'C', foldModel.params.C);
         end
     end
-    cv = struct('byDimension', byDimension, 'summary', summary, 'folds', {folds}, ...
-        'selectedDimension', 3, 'quality', struct('policy', embedding.fitQualityPolicy()));
+    cv = struct('design', "flat", 'methods', method, 'byDimension', byDimension, 'summary', summary, ...
+        'folds', {folds}, 'selectedDimension', 3, 'score', struct('direction', "max"), ...
+        'quality', struct('policy', embedding.fitQualityPolicy()));
 end
 
 %% Metric enforcement

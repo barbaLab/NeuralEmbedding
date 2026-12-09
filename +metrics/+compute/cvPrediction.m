@@ -22,20 +22,26 @@ function r = cvPrediction(in, p, r)
     fp = p.FitOptions;
     fp.binWidthMs = dt*1000;
     fp.unitIds = in.unitIDs;
-    if ~strcmpi(p.Method, 'PCA')
-        fp.smoothWidthMs = 0;
+    % Fold fits record their quality verdict; exclusion belongs to embedding.cvGate.
+    opts = struct('design', "nested", 'folds', p.OuterFolds, 'innerFolds', p.InnerFolds, 'seed', p.Seed, ...
+        'foldMode', p.FoldMode, 'groupIds', groups, 'fitOptions', fp, 'outerFoldId', id, ...
+        'performance', performance.backends(p.Performance), ...
+        'quality', struct('gate', false, 'refit', struct('maxAttempts', 1)));
+    if p.UseParallel
+        opts.execution = struct('ExecutionMode', 'cohort');
     end
-    opts = struct('outerFolds', p.OuterFolds, 'innerFolds', p.InnerFolds, 'seed', p.Seed, ...
-        'foldMode', p.FoldMode, 'groupIds', groups, 'fitOptions', fp, 'useParallel', p.UseParallel, 'outerFoldId', id);
-    opts.performance = performance.backends(p.Performance);
     r.diagnostics.splitManifest = manifest;
     r.diagnostics.scoringTimeSeconds = times;
     if strcmp(p.Mode, 'selectionOnly')
-        selection = embedding.selectDimension(counts, p.Method, p.DimensionGrid, opts);
+        flat = opts;
+        flat.design = "flat";
+        flat.folds = p.InnerFolds;
+        flat.outerFoldId = [];
+        selection = embedding.crossValidate(counts, p.Method, p.DimensionGrid, flat);
         r.estimates = struct('selection', selection);
         r.evaluationScope = "selectionOnly";
-        if isfinite(selection.dimension)
-            score = min(mean(selection.mse, 2));
+        if isfinite(selection.selectedDimension)
+            score = selection.byDimension.meanScore(selection.byDimension.selected);
             r = metrics.internal.finish(r, score, 'minimumInnerTuningMSE');
             r.units = "transformedCountSquared";
         end
@@ -43,18 +49,27 @@ function r = cvPrediction(in, p, r)
     end
     assert(strcmp(p.Mode, 'nested'), 'metrics:Options', 'Mode must be nested or selectionOnly.');
     cv = embedding.crossValidate(counts, p.Method, p.DimensionGrid, opts);
-    r.byFold = cv.summary;
+    outerRows = find(cv.summary.stage == "outer");
+    [~, order] = sort(cv.summary.fold(outerRows));
+    outerRows = outerRows(order);
+    r.byFold = cv.summary(outerRows, :);
     r.counts.dimensions = NaN;
     r.counts.candidateDimensions = p.DimensionGrid;
-    r.diagnostics.innerSplitManifests = cell(numel(cv.folds), 1);
-    for f = 1:numel(cv.folds)
-        if isfield(cv.folds{f}, 'innerFoldId')
-            tab = manifest(id ~= f, :);
-            tab.OuterFold = repmat(f, height(tab), 1);
-            tab.Fold = cv.folds{f}.innerFoldId;
-            tab.Seed(:) = p.Seed+f;
-            r.diagnostics.innerSplitManifests{f} = tab;
+    r.diagnostics.innerSplitManifests = cell(p.OuterFolds, 1);
+    for f = 1:p.OuterFolds
+        % Each inner record's test trials carry its inner fold label.
+        tab = manifest(id ~= f, :);
+        train = find(id ~= f);
+        fold = zeros(numel(train), 1);
+        for k = find(cv.summary.stage == "inner" & cv.summary.outerFold == f & ...
+                cv.summary.dimension == p.DimensionGrid(1))'
+            [~, at] = ismember(cv.folds{k}.testTrialIdx, train);
+            fold(at) = cv.folds{k}.fold;
         end
+        tab.OuterFold = repmat(f, height(tab), 1);
+        tab.Fold = fold;
+        tab.Seed(:) = p.Seed+100*f;
+        r.diagnostics.innerSplitManifests{f} = tab;
     end
     % Pool squared errors and denominators, rather than averaging fold-wise R-squared.
     totalSSE = 0;
@@ -68,24 +83,24 @@ function r = cvPrediction(in, p, r)
     foldBase = foldSSE;
     foldN = zeros(size(foldSSE));
     density = foldSSE;
-    for f = 1:numel(cv.folds)
-        q = cv.folds{f};
-        if ~q.converged || strlength(string(q.error)) > 0
+    for f = 1:numel(outerRows)
+        q = cv.folds{outerRows(f)};
+        if ~q.fitConverged || strlength(string(q.error)) > 0
             continue;
         end
-        totalSSE = totalSSE+q.score.sse;
-        totalBaseline = totalBaseline+q.score.constantSSE;
-        totalEvent = totalEvent+q.score.eventSSE;
-        n = n+q.score.n;
+        totalSSE = totalSSE+q.scoreDetail.sse;
+        totalBaseline = totalBaseline+q.scoreDetail.constantSSE;
+        totalEvent = totalEvent+q.scoreDetail.eventSSE;
+        n = n+q.scoreDetail.n;
         successful = successful+sum(id == f);
-        foldSSE(f) = q.score.sse;
-        foldBase(f) = q.score.constantSSE;
-        foldN(f) = q.score.n;
+        foldSSE(f) = q.scoreDetail.sse;
+        foldBase(f) = q.scoreDetail.constantSSE;
+        foldN(f) = q.scoreDetail.n;
         targets{f} = q.model.unitIds;
         ids = metrics.internal.idTable(in, find(id == f));
         ids.Fold = repmat(f, height(ids), 1);
-        r.byTrial = [r.byTrial;[ids q.score.byTrial(:, 2:end)]];
-        unit = q.score.byUnit;
+        r.byTrial = [r.byTrial;[ids q.scoreDetail.byTrial(:, 2:end)]];
+        unit = q.scoreDetail.byUnit;
         unit.Fold = repmat(f, height(unit), 1);
         r.byUnit = [r.byUnit;unit];
         if p.PredictiveDensity && ~strcmpi(p.Method, 'PCA')

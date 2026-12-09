@@ -11,7 +11,7 @@ function report = compareResults(actual, reference, options)
         options = struct();
     end
     d = struct('AbsTol', 1e-9, 'RelTol', 1e-8, 'IgnoreFields', ...
-        {{'fitTimeUTC', 'iterationSeconds', 'matlabVersion'}});
+        {{'fitTimeUTC', 'createdUTC', 'iterationSeconds', 'matlabVersion'}});
     assert(isempty(setdiff(fieldnames(options), fieldnames(d))), 'performance:Options', 'Unknown parity option.');
     for f = string(fieldnames(d))'
         if ~isfield(options, f)
@@ -38,7 +38,7 @@ function issues = compare(a, b, path, p)
         af = setdiff(fieldnames(a), p.IgnoreFields);
         bf = setdiff(fieldnames(b), p.IgnoreFields);
         if ~isequal(af, bf)
-            issues = {sprintf('%s: fields differ', path)};
+            issues = {sprintf('%s: fields differ (%s)', path, strjoin(setxor(af, bf), ', '))};
             return
         end
         for j = 1:numel(a)

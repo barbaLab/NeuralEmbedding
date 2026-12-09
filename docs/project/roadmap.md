@@ -2,19 +2,17 @@
 
 [Vision](../science/vision.md) · [Scientific validation](../validation/scientific-validation.md)
 
-Current integration milestone: [NE-SPEC-004](../specs/NE-SPEC-004.md) and
-[ADR-0004](../decisions/ADR-0004-session-array-validation.md) implement the session-array
-API, value-only workers, extension callback, explicit attachment and concise
-reporting aliases. The next gate is the [supplied MATLAB verification](../validation/ne-pipeline-2026-11-05/README.md),
-including existing suites, process parity and gramm exports. Source checks alone
-do not close lifecycle, scientific-validation or performance gaps below.
+This page lists scientific capability gaps and the evidence each one needs.
+Engineering milestones, tasks and their status are tracked on the maintainer's
+project board, outside the repository ([ADR-0009](../decisions/ADR-0009-documentation-and-decision-log.md));
+decisions are in the [decision index](../decisions/index.md).
 
 This prioritized backlog is **proposed**, not a scheduled commitment or external issue submission. Owner roles are suggestions; named owners remain to be assigned. Priority P0 blocks the affected scientific claim, P1 is the next useful milestone, P2 is conditional future work. Move implementation work to the verified repository's issue tracker when the maintainer chooses to open issues; do not maintain a parallel task-status ledger here.
 
 | ID / priority / kind | Missing capability or evidence and consequence | Sources / scientific need | Required evidence and next action |
 |---|---|---|---|
 | GAP-01 P0, data/validation | Physical trial identity, nonoverlap and synchronized event/bin evidence for legacy R03 input; validated CV/joint conclusions remain gated | [Manifests and task contract](../task_structure.md); SQ-001/003/005 | Acquisition/source mapping, reviewed exclusions and independent group membership; study owner/data steward to resolve before validated scoring |
-| GAP-02 P0, numerical-method investigation | Masked prediction conditioning and GPFA candidate failure can alter score/rank interpretation | [predictionScore](../../+embedding/predictionScore.m), [predictHeldout](../../+embedding/predictHeldout.m), [fitPrepared](../../+embedding/+internal/fitPrepared.m); SQ-001 | Failed-candidate/animal/unit influence audit, conditioning diagnostics, prespecified budgets/regularization alternatives and reference parity; numerical lead reviews before any rescue policy |
+| GAP-02 P0, numerical-method investigation | Masked prediction conditioning and GPFA candidate failure can alter score/rank interpretation | [predictUnits](../../+embedding/predictUnits.m), [fitPrepared](../../+embedding/+internal/fitPrepared.m); SQ-001 | Failed-candidate/animal/unit influence audit, conditioning diagnostics, prespecified budgets/regularization alternatives and reference parity; numerical lead reviews before any rescue policy |
 | GAP-03 P1, reproducibility | Substantial uncommitted/untracked implementation; HEAD alone cannot reproduce the current system | [Snapshot evidence](../history/documentation-status.md), source manifests | Maintainer reviews existing changes, commits a coherent tested state when separately authorized, then freezes a reproducible release; this task does not commit/push |
 | GAP-04 P1, documentation/release | No consolidated environment support matrix, root license/citation metadata or archived citable release identified | [Configuration](../reference/configuration.md); FAIR reuse | Establish authorship/vendor-license requirements, chosen license, supported environment and citation/release metadata; do not invent a license or DOI |
 | GAP-05 P1, documentation automation | New Markdown/diagram/example checks are recorded locally but not yet integrated into CI | [Maintenance](documentation-maintenance.md), [CI](../../.github/workflows) | Add a lightweight docs check after maintainers choose tooling; prove failure on broken links/examples, preserve core/private boundaries |

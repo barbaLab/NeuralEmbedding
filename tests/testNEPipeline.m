@@ -86,8 +86,9 @@ function testSerialParityResumeAndNoMutation(t)
     p = cfg.fitOptions;
     p.unitIds = s.unitIds(units);
     cv = embedding.crossValidate(D, cfg.methods, cfg.dimensions, ...
-        struct('seed', cfg.seed+1, 'outerFolds', 3, 'innerFolds', 2, ...
-        'foldMode', cfg.foldMode, 'groupIds', s.groupIds, 'fitOptions', p));
+        struct('seed', cfg.seed+1, 'folds', 3, 'innerFolds', 2, ...
+        'foldMode', cfg.foldMode, 'groupIds', s.groupIds, 'fitOptions', p, ...
+        'quality', struct('gate', false, 'refit', struct('maxAttempts', 1)))); % as countModels
     t.verifyEqual(run.results{1}.validation.summary, cv.summary);
     t.verifyEqual(run.results{1}.validation.outerFoldId, cv.outerFoldId);
     cfg.execution.Resume = true;
@@ -243,15 +244,16 @@ function testScalarFacadeSharesEngineAndSeed(t)
     [NE, cfg] = fixture();
     ne = NE(1);
     ne.aMask = "A";
-    options = struct('foldMode', 'random', 'seed', 17, 'outerFolds', 3, 'innerFolds', 2);
+    options = struct('foldMode', 'random', 'seed', 17, 'folds', 3, 'innerFolds', 2);
     cv = ne.validateEmbedding("PCA", cfg.dimensions, options);
     counts = ne.P;
     p = embedding.options();
     p.unitIds = ne.UnitIds(ne.Area == "A");
     p.minActiveTrialFraction = ne.acceptanceRatio;
     expected = embedding.crossValidate(counts, "PCA", cfg.dimensions, ...
-        struct('foldMode', 'random', 'seed', 17, 'outerFolds', 3, 'innerFolds', 2, ...
-        'groupIds', ne.GroupIds, 'fitOptions', p));
+        struct('foldMode', 'random', 'seed', 17, 'folds', 3, 'innerFolds', 2, ...
+        'groupIds', ne.GroupIds, 'fitOptions', p, ...
+        'quality', struct('gate', false, 'refit', struct('maxAttempts', 1))));
     t.verifyEqual(cv.summary, expected.summary);
     t.verifyEqual(cv.options.seed, 17);
     t.verifyEmpty(ne.Model{1});

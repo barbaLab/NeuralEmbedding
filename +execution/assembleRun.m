@@ -14,6 +14,7 @@ function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
         results{job.SessionIndex, job.AreaIndex} = record;
         if isstruct(record.validation) && isfield(record.validation, 'summary')
             t = record.validation.summary;
+            t = t(t.stage ~= "inner", :);  % outer-fold performance rows
             t.animal = repmat(string(job.Animal), height(t), 1);
             t.session = repmat(string(job.Session), height(t), 1);
             t.phase = repmat(string(job.Phase), height(t), 1);

@@ -1,6 +1,10 @@
 # ADR-0006: Fit quality separate from numerical acceptance; CV gating of analysed fits
 
-Status: **Proposed** (2026-12-01). Owner: repository owner. Implementation authored, not executed.
+- Status: Proposed (acceptance waits for the threshold calibration in "Validation and reversal")
+- Date: 2026-12-01
+- Owner: repository owner
+- Supersedes: none
+- Superseded by: in part by [ADR-0008](ADR-0008-one-cv-engine-one-prediction-path.md) (where fold judgement runs)
 
 ## Context
 

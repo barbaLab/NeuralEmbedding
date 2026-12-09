@@ -1,6 +1,9 @@
 # ADR-0001: one technical authority, linked scientific notebook
 
-Status: **accepted for the documentation system**. Date: 2026-10-27. Decision authority: explicit project-owner task to establish this system. Ongoing maintainer: to assign. Related: [maintenance](../project/documentation-maintenance.md), [documentation status](../history/documentation-status.md), SSD-SPEC-001 v1.0.
+- Status: Superseded by [ADR-0009](ADR-0009-documentation-and-decision-log.md)
+- Date: 2026-10-27
+
+Decision authority: explicit project-owner task to establish this system. Ongoing maintainer: to assign. Related: [maintenance](../project/documentation-maintenance.md), [documentation status](../history/documentation-status.md), SSD-SPEC-001 v1.0.
 
 ## Context and alternatives
 
@@ -16,4 +19,4 @@ Code and affected docs change together. New evidence must identify its tested co
 
 ## Validation and reversal
 
-Check navigation, examples, source references and evidence labels. Review ownership at the next maintainer handoff. If the storage arrangement changes, create a superseding ADR with migration/link handling; do not silently replace historical rationale. Supersedes: none. Superseded by: none.
+Check navigation, examples, source references and evidence labels. Review ownership at the next maintainer handoff. If the storage arrangement changes, create a superseding ADR with migration/link handling; do not silently replace historical rationale. Supersedes: none.

@@ -1,7 +1,7 @@
 function run = runGPFATasks(tasks, options)
 % RUNGPFATASKS Bounded process scheduling with coordinator-owned checkpoints.
 %   Internal value-task boundary used by embedding.fitGPFABatch and
-%   embedding.crossValidateGPFA. Results retain input order, independent of
+%   embedding.crossValidate, for every method. Results retain input order, independent of
 %   completion order. Admission covers this coordinator, not other programs.
 %   No dependency installation, GPU fallback or numerical retry takes place.
     if nargin < 2, options = struct(); end
@@ -16,9 +16,8 @@ function run = runGPFATasks(tasks, options)
         'execution:GPFATask', 'Task IDs must be distinct and nonempty.');
     for k = 1:numel(tasks)
         tasks(k).method = upper(string(tasks(k).method));
-        assert(isscalar(tasks(k).method) && ismember(tasks(k).method, ...
-            ["GPFA", "GPFA_BLOCKINV", "GPFA_MGPLVM", "GPFA_FREQUENCY"]), ...
-            'execution:GPFATask', 'Unsupported GPFA method.');
+        assert(isscalar(tasks(k).method) && ismember(tasks(k).method, string(embedding.methods())), ...
+            'execution:GPFATask', 'Unsupported method.');
         assert(ismember(string(tasks(k).kind), ["fit", "fold"]), 'execution:GPFATask', 'Unknown task kind.');
         tasks(k).counts = datareader.trials(tasks(k).counts);
         tasks(k).fitOptions = embedding.options(tasks(k).fitOptions);
@@ -32,9 +31,14 @@ function run = runGPFATasks(tasks, options)
     assert(isempty(current) || strcmp(opts.ExecutionMode, 'serial'), 'execution:NestedPool', ...
         'Use one scheduling layer: parallel sessions OR parallel folds.');
     [tasks, runtime, estimates] = execution.internal.gpfaResources(tasks, opts);
-    sourceHash = performance.hash(embedding.sourceManifest());
     identityOptions = rmfield(opts, {'Resume', 'RetryFailed', 'OnError', 'CheckpointDirectory'});
-    planHash = performance.hash({tasks, sourceHash, identityOptions, runtime});
+    sourceHash = "";
+    planHash = "";
+    if strlength(opts.CheckpointDirectory) > 0
+        % Identity hashes guard resumed checkpoints; without one they only cost time.
+        sourceHash = performance.hash(embedding.sourceManifest());
+        planHash = performance.hash({tasks, sourceHash, identityOptions, runtime});
+    end
     records = cell(numel(tasks), 1);
     reused = false(numel(tasks), 1);
     entries = cell(numel(tasks), 1);

@@ -182,19 +182,26 @@ function testExistingNestedAPIUsesRegistry(t)
     [T, R, S] = fixture(16);
     v = datareader.ensembleViews(R, S, T);
     r = embedding.splitRegistry(T);
-    p = struct('splitRegistry', r, 'trialKeys', v{1}.trialKeys, 'fitOptions', struct('smoothWidthMs', 0));
+    p = struct('splitRegistry', r, 'trialIds', v{1}.trialKeys, 'fitOptions', struct('smoothWidthMs', 0));
     a = embedding.crossValidate(v{1}.counts, 'PCA', 1, p);
     t.verifyEqual(a.provenanceStatus, "validated");
     [expected, ~] = embedding.registryFolds(r, v{1}.trialKeys);
     t.verifyEqual(a.outerFoldId, expected);
+    t.verifyEqual(a.summary.error, strings(height(a.summary), 1));
     for f = 1:r.outerFolds
-        t.verifyEmpty(a.folds{f}.error);
         [inner, ~] = embedding.registryFolds(r, v{1}.trialKeys(expected ~= f), f);
-        t.verifyEqual(a.folds{f}.innerFoldId, inner);
+        train = find(expected ~= f);
+        used = zeros(size(train));
+        for k = find(a.summary.stage == "inner" & a.summary.outerFold == f)'
+            [~, at] = ismember(a.folds{k}.testTrialIdx, train);
+            used(at) = a.folds{k}.fold;
+        end
+        t.verifyEqual(used, inner);
     end
-    q = embedding.selectDimension(v{1}.counts, 'PCA', 1, p);
-    t.verifyEqual(q.foldId, r.selectionFoldId);
-    t.verifyEqual(q.dimension, 1);
+    p.design = "flat";
+    q = embedding.crossValidate(v{1}.counts, 'PCA', 1, p);
+    t.verifyEqual(q.outerFoldId, r.selectionFoldId);
+    t.verifyEqual(q.selectedDimension, 1);
     t.verifyEqual(q.provenanceStatus, "validated");
 end
 function testTaskMetricPooledContributions(t)

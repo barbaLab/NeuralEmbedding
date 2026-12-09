@@ -103,8 +103,9 @@ training posterior; pass `ForceInference` to optimize a test posterior anyway.
 | Masked-unit inference / leave-unit-out | Yes (observed rows of C, R, d) | Yes (`neuron_idxs` restricts the objective; target rows are zeroed) | Yes (observed rows of the posterior state) |
 | Held-out trial score | Exact marginal log likelihood (upstream `score`) | Monte-Carlo ELBO | Plug-in exact classical-GPFA log likelihood |
 | Predictive log density of targets | Exact | Not provided (NaN) | Plug-in |
-| Trial-level CV (`embedding.crossValidateGPFA`) | Yes | Yes | Yes |
-| Existing nested CV / causal prefix API | Not enabled | Not enabled | Not enabled |
+| Trial-level CV (`embedding.crossValidate`) | Yes | Yes | Yes |
+| Nested CV (`embedding.crossValidate`, design `"nested"`) | Yes | Yes | Yes |
+| Causal prefix API | Not enabled | Not enabled | Not enabled |
 | Trajectory geometry metrics | Yes | Yes, native coordinate convention recorded | Yes |
 | Shared-covariance metrics | Classical C/R/K0 supported | Unsupported; loading uncertainty omitted | Unsupported; loading uncertainty omitted |
 
@@ -136,29 +137,35 @@ reconstruction of all test units as predictive CV.
 
 ### Trial-level cross-validation
 
-`embedding.crossValidateGPFA(counts, method, dims, opts)` fits each candidate
-dimension on the training trials of a fold (training-only preprocessing) and
-evaluates the held-out trials without refitting. Modes:
+`embedding.crossValidate(counts, method, dims, opts)` is the CV engine of every
+method. With `design = "flat"` it fits each candidate dimension on the training
+trials of a fold (training-only preprocessing) and evaluates the held-out trials
+without refitting; `design = "nested"` (default) repeats this inside each outer
+training set and scores the selected rank on the outer held-out trials. Scores
+(`score`):
 
+- `prediction` (default): target units (`targets`: `"each"` or a seeded fraction)
+  are predicted from the others; MSE, R2 and, where defined, predictive log
+  density.
 - `trialScore`: held-out trial score; select a dimension within one backend.
-- `leaveUnitOut`: seeded target units, inference from the rest, predictive R2,
-  MSE and, where defined, predictive log density.
-- `latentInference`: held-out trajectories from all test units, for downstream
-  trajectory analyses. It is not scored and selects no dimension.
+
+`evaluation = "latentInference"` returns held-out trajectories from all test
+units for downstream trajectory analyses. It is not scored and selects no
+dimension (flat design only).
 
 Folds, targets and seeds are shared across candidate dimensions. Failed fits or
 evaluations stay in `summary` and `byDimension`; a dimension with any failed
 fold is never selected, so a failure cannot bias the choice. The selected
-dimension is the highest mean primary value among fully successful candidates
-(ties: smaller dimension). Convergence is reported (`fitConverged`), not
+dimension is the best mean score, in the score's direction, among fully
+successful candidates (ties: smaller dimension). Convergence is reported (`fitConverged`), not
 required, because bGPFA never reports it. Trial-level embedding CV is a
 different validation level from across-animal prediction of behaviour, where
 complete animals must be held out and any tuning stays inside the training
 animals; this function does not do the latter.
 
-The existing nested CV and causal-prefix APIs remain PCA/FA/classical GPFA.
-A backend that supports new-trial inference is not automatically admitted to
-NE's complete likelihood/CV/causal-inference contract.
+The causal-prefix API remains PCA/FA/classical GPFA. A backend that supports
+new-trial inference is not automatically admitted to NE's complete likelihood or
+causal-inference contract.
 
 `orthLoadings` is the historical schema field used by plotting. For bGPFA it
 contains the effective posterior-mean observation mapping, not orthonormal
