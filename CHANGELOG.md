@@ -8,6 +8,7 @@ Policy 6 (bit parity with the R0 regression baseline) was waived for R1 and R2 b
 
 ### Added
 
+- `docs/specs/NE-SPEC-005.md`: design note for ADR-0010 (record schema, staleness rule, store, run-folder format, class methods, reporting names).
 - PCA models carry probabilistic PCA parameters (Tipping & Bishop 1999): `params.C = U_q(Λ_q − σ²I)^½`, `params.d`, `params.R = σ²I`, with σ² the mean discarded training-covariance eigenvalue, floored at `minVarFraction` of the mean variance; `model.ppca` records σ², the unfloored value, the floor and whether it applied. Loadings, latents and the spectrum are unchanged. PCA and FA share one static Gaussian path for masked prediction and trial scores.
 - `embedding.predictUnits` (previously GPFA family only) predicts any target units (one mask, disjoint groups or `"each"`) of unseen trials from the others, for every method, with per-unit and per-trial sums and an optional training-PSTH baseline.
 - `embedding.scoreTrials` (previously GPFA family only) scores PCA (reported as "PPCA likelihood of the PCA subspace") and FA (exact Gaussian likelihood); it requires `smoothWidthMs = 0`.

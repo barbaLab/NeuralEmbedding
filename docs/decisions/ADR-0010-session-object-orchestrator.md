@@ -41,15 +41,30 @@ run and where its results are kept in the live MATLAB session. The rules:
 Reporting functions (`+reporting`) read records, from an object or from a run
 folder, and never refit.
 
-## Open questions for the design note
+## Design
 
-- Record schema and how records are keyed; what the store looks like after
-  `save`/`load`.
-- The staleness rule: which object setters invalidate which records.
-- How a `validateNE` run folder and the object store share one record format.
-- Which existing class methods become thin calls and which are removed.
-- How the reporting renames planned for the package-surface step are done once,
-  here, instead of twice.
+The design note is [NE-SPEC-005](../specs/NE-SPEC-005.md). Its answers to the
+questions this record left open:
+
+- **Records:** one schema for every stored result (`cv`, `model`, `quality`,
+  `cvGate`, `metric`), built by `execution.record`, with a deterministic id
+  (hash of kind, input fingerprints, options, parents, seed and source revision).
+- **Staleness:** computed when records are read, never written into them. A
+  record is stale when a data fingerprint it lists (counts, times, ids, events,
+  metadata) no longer matches the object, or a parent is stale. Records made
+  under another MATLAB release are "unverifiable". This replaces
+  `invalidateDerivedState` and closes GAP-07 for the class.
+- **Store:** append-only, idempotent by id, saved verbatim; `loadobj` never
+  recomputes.
+- **Run folders:** `validateNE` jobs write the same records; `attachRun` appends
+  them after checking their fingerprints. `attachValidation` and the in-class CV
+  history are removed.
+- **Class methods:** `crossValidate`, `fit`, `quality` and `metrics` replace
+  `validateEmbedding`, `findEmbedding`, `fitQuality` and `computeMetrics`. Metrics
+  take an explicit selection instead of reading display masks. Preprocessing
+  properties are replaced by one `Options` struct.
+- **Reporting:** `reporting.summarize`, `plot` and `export` become the
+  implementations and the long names are deleted, once, in M3-05.
 
 ## Alternatives
 
