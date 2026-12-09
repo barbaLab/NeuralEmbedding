@@ -8,11 +8,14 @@
 |---|---|---|
 | Reader metadata | [datareader.options](../../+datareader/options.m) | Physical time/fs, unit/trial/group IDs, area, condition, animal/session |
 | Fitting | [embedding.options](../../+embedding/options.m) | Dimension 3; bin width 20 ms; sqrt transform; no standardization/presmoothing; seed 1; one start; explicit convergence budgets |
+| GPFA backends | [embedding.options](../../+embedding/options.m) fit option `gpfaBackend` (section `"gpfaBackend"`) | Device auto; float64; bGPFA learning-rate, MC-sample and burn-in budgets; test-time inference budgets; fit-acceptance window; no timescale floor |
 | Cross-validation | [embedding.options](../../+embedding/options.m) section `"cv"` | Nested design; folds 5 / inner 3; blocked folds; seed 1; group IDs; optional keyed split registry; score `prediction` with every unit a target; quality policy default-v1 with gating; reference backend defaults |
 | Metrics | [metrics.registry](../../+metrics/registry.m) and [option validation](../../+metrics/+internal/options.m) | Case-sensitive option field names, method-specific scope/normalization, explicit windows/dimensions |
 | Diagnostics | [diagnostics.options](../../+diagnostics/options.m) | Covariance target, surrogate model and count, seed and parallel flag |
 | Numerical backend | [performance.backends](../../+performance/backends.m) | Reference default; explicit optimized prediction, bulk density, prepared folds, Cholesky, qualified MEX |
 | Execution | [execution.options](../../+execution/options.m) | Serial default; cohort or inner parallelism; worker/in-flight/RAM limits, resume/error policy |
+| Epoch runs | [execution.options](../../+execution/options.m) section `"epoch"` | Populations PM, S1, ALLneurons; PCA; full-trial, movement and pre-reach windows; stratified outcome-group CV; presmoothing must be zero |
+| GPFA-family tasks | [execution.options](../../+execution/options.m) section `"gpfa"` | Serial default; worker/in-flight/RAM limits; GPU ordinals and fits per GPU; checkpoint, resume and error policy |
 | Session validation | [execution.config](../../+execution/config.m) | Explicit fold policy, raw extraction, selection, named backend and provenance gate; [contract](ne-pipeline.md) |
 | Study choices | [Customization policy](../how-to/customization.md), [generic template](../../templates/custom/analysisConfig.m) | Private paths, cohorts, endpoints and dataset adapters; not portable core defaults |
 

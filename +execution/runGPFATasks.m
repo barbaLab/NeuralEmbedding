@@ -5,7 +5,7 @@ function run = runGPFATasks(tasks, options)
 %   completion order. Admission covers this coordinator, not other programs.
 %   No dependency installation, GPU fallback or numerical retry takes place.
     if nargin < 2, options = struct(); end
-    opts = execution.gpfaOptions(options);
+    opts = execution.options(options, "gpfa");
     assert(isstruct(tasks) && ~isempty(tasks) && all(isfield(tasks, ...
         {'id', 'kind', 'method', 'counts', 'fitOptions', 'parameters'})), ...
         'execution:GPFATask', 'Expected nonempty GPFA value tasks.');

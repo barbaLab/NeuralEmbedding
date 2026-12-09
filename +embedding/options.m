@@ -3,6 +3,8 @@ function p = options(p, section)
 %   p = embedding.options(p) validates fit options (below).
 %   p = embedding.options(p, "cv") validates embedding.crossValidate options;
 %   see the CV OPTIONS block. Fitted models store only fit options.
+%   p = embedding.options(p, "gpfaBackend") validates the GPFA solver
+%   struct alone (fit option gpfaBackend); see the GPFA BACKEND OPTIONS block.
 %
 %   DESCRIPTION
 %       Validate and merge user-supplied options with defaults. Throws an
@@ -27,8 +29,8 @@ function p = options(p, section)
 %       gpNoise                — 1e-3
 %       nStarts                — 1
 %       verbose                — false
-%       gpfaBackend            — optional GPFA solver struct; see
-%                                embedding.gpfaBackendOptions
+%       gpfaBackend            — optional GPFA solver struct; see the
+%                                GPFA BACKEND OPTIONS block
 %
 %   INPUTS:
 %       p — (optional) user parameter struct
@@ -37,46 +39,72 @@ function p = options(p, section)
 %       p — validated parameter struct with all defaults filled in
 %
 %   CV OPTIONS (section "cv"):
-%       design               â€” "nested" (default) or "flat"
-%       folds                â€” 5; outer folds (nested) or the folds (flat)
-%       innerFolds           â€” 3; folds of each outer training set (nested)
-%       seed                 â€” 1; flat fold g fits with seed+g, nested inner
+%       design               — "nested" (default) or "flat"
+%       folds                — 5; outer folds (nested) or the folds (flat)
+%       innerFolds           — 3; folds of each outer training set (nested)
+%       seed                 — 1; flat fold g fits with seed+g, nested inner
 %                              fold g of outer fold f with seed+100*f+g and
 %                              the outer refit with seed+100*f; partitions
 %                              use seed (outer/flat) and seed+100*f (inner)
-%       foldMode             â€” 'blocked' or 'random'
-%       groupIds             â€” [] (one group per trial); never split
-%       outerFoldId          â€” [] or explicit per-trial outer/flat fold IDs
-%       splitRegistry        â€” [] or embedding.splitRegistry output
-%       trialIds             â€” trial identities (registry keys, records)
-%       fitOptions           â€” fit options shared by every fold
-%       score                â€” "prediction" (masked prediction MSE, default)
+%       foldMode             — 'blocked' or 'random'
+%       groupIds             — [] (one group per trial); never split
+%       outerFoldId          — [] or explicit per-trial outer/flat fold IDs
+%       splitRegistry        — [] or embedding.splitRegistry output
+%       trialIds             — trial identities (registry keys, records)
+%       fitOptions           — fit options shared by every fold
+%       score                — "prediction" (masked prediction MSE, default)
 %                              or "trialScore" (held-out likelihood)
-%       evaluation           â€” "score" (default) or "latentInference"
-%       targets              â€” "each" (leave-one-neuron-out, default) or a
+%       evaluation           — "score" (default) or "latentInference"
+%       targets              — "each" (leave-one-neuron-out, default) or a
 %                              fraction in (0,1): one seeded target subset
-%       compareAcrossMethods â€” false; true also selects across methods
+%       compareAcrossMethods — false; true also selects across methods
 %                              whose scores are comparable
-%       quality              â€” struct: policy, gate, refit; see
+%       quality              — struct: policy, gate, refit; see
 %                              embedding.fitQualityPolicy
-%       inference            â€” GPFA_* infer*/scoreMcSamples overrides
-%       keepLatents          â€” false; keep held-out latents
-%       keepModels           â€” false; keep fold models (outer refits
+%       inference            — GPFA_* infer*/scoreMcSamples overrides
+%       keepLatents          — false; keep held-out latents
+%       keepModels           — false; keep fold models (outer refits
 %                              of nested CV are always kept)
-%       execution            â€” execution.gpfaOptions (task scheduling)
-%       performance          â€” performance.backends
+%       execution            — execution.options(p, "gpfa") (task scheduling)
+%       performance          — performance.backends
+%
+%   GPFA BACKEND OPTIONS (fit option gpfaBackend, section "gpfaBackend"):
+%       device: auto/cpu/cuda/cuda:N; precision: float64 (default) or float32.
+%       mgplvm uses learningRate=.05, mcSamples=5, burnin=100, ard=true.
+%       ardThreshold=.01 only defines a relevance diagnostic; output rank is fixed.
+%       frequency uses taper='none' (generic upstream demo) or 'hamming'.
+%       useCutTrials=false preserves full BlockInverse training sequences.
+%       Fit acceptance uses fitWindow=3 stable checks; BlockInverse/frequency
+%       reject relative objective decreases > objectiveDecreaseTolerance=1e-6.
+%       bGPFA: fitCheckEvery=25, fitMcSamples=32 per independent fixed MC bank,
+%       fitParameterTolerance=1e-3. Checks use full-weight ELBO after burnin.
+%       Test-time bGPFA inference (separate from training): inferMaxSteps=500,
+%       inferLearningRate=.05, inferBurnin=20, inferMcSamples=5, inferTolerance=1e-4
+%       (relative loss change over 25 steps; 0 disables), scoreMcSamples=32.
+%       minTimescaleMs=0 (frequency GPFA only): lower bound on every GP
+%       timescale, applied as a projection after each timescale update. 0 keeps
+%       the unconstrained upstream behaviour. Used by embedding.fitWithQuality;
+%       a floored fit is a constrained model and its acceptance still requires
+%       a non-decreasing objective.
 %
 %   USAGE:
 %       p = options();
 %       p = options(userPars);
 %       cv = options(struct('design', "flat"), "cv");
+%       backend = options(struct('device', "cpu"), "gpfaBackend");
 
     if nargin == 0
         p = struct();
     end
     if nargin == 2
-        assert(strcmp(section, "cv"), 'embedding:Options', 'Unknown options section.');
-        p = cvSection(p);
+        switch string(section)
+            case "cv"
+                p = cvSection(p);
+            case "gpfaBackend"
+                p = gpfaBackendSection(p);
+            otherwise
+                error('embedding:Options', 'Unknown options section.');
+        end
         return
     end
 
@@ -115,7 +143,7 @@ function p = options(p, section)
         end
     end
 
-    p.gpfaBackend = embedding.gpfaBackendOptions(p.gpfaBackend);
+    p.gpfaBackend = gpfaBackendSection(p.gpfaBackend);
 
     % Validate numeric ranges
     validateattributes(p.dimension, {'numeric'}, {'scalar', 'integer', 'positive'});
@@ -191,8 +219,53 @@ function p = cvSection(p)
     p.trialIds = string(p.trialIds(:));
     p.fitOptions = embedding.options(p.fitOptions);
     p.quality = cvQuality(p.quality);
-    p.execution = execution.gpfaOptions(p.execution);
+    p.execution = execution.options(p.execution, "gpfa");
     p.performance = performance.backends(p.performance);
+end
+
+function p = gpfaBackendSection(p)
+% gpfaBackendSection Validate and complete the GPFA solver struct.
+    d = struct('device', 'auto', 'precision', 'float64', 'learningRate', .05, ...
+        'mcSamples', 5, 'burnin', 100, 'ard', true, 'ardThreshold', .01, ...
+        'useCutTrials', false, 'taper', 'none', 'inferMaxSteps', 500, ...
+        'inferLearningRate', .05, 'inferBurnin', 20, 'inferMcSamples', 5, ...
+        'inferTolerance', 1e-4, 'scoreMcSamples', 32, ...
+        'fitWindow', 3, 'objectiveDecreaseTolerance', 1e-6, ...
+        'fitCheckEvery', 25, 'fitMcSamples', 32, 'fitParameterTolerance', 1e-3, ...
+        'minTimescaleMs', 0);
+    assert(isstruct(p) && isscalar(p), 'embedding:BackendOptions', ...
+        'gpfaBackend must be a scalar struct.');
+    assert(isempty(setdiff(fieldnames(p), fieldnames(d))), ...
+        'embedding:BackendOptions', 'Unknown gpfaBackend option.');
+    for f = string(fieldnames(d))'
+        if ~isfield(p, f)
+            p.(f) = d.(f);
+        end
+    end
+    p.device = char(string(p.device));
+    assert(isscalar(string(p.device)) && ...
+        ~isempty(regexp(p.device, '^(auto|cpu|cuda(:[0-9]+)?)$', 'once')), ...
+        'embedding:BackendOptions', 'Use device auto, cpu, cuda or cuda:N.');
+    p.precision = validatestring(p.precision, {'float64', 'float32'});
+    p.taper = validatestring(p.taper, {'none', 'hamming'});
+    validateattributes(p.learningRate, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
+    validateattributes(p.mcSamples, {'numeric'}, {'scalar', 'integer', 'positive'});
+    validateattributes(p.burnin, {'numeric'}, {'scalar', 'integer', 'positive'});
+    validateattributes(p.ardThreshold, {'numeric'}, {'scalar', '>', 0, '<=', 1});
+    for f = ["inferMaxSteps", "inferBurnin", "inferMcSamples", "scoreMcSamples"]
+        validateattributes(p.(f), {'numeric'}, {'scalar', 'integer', 'positive'});
+    end
+    validateattributes(p.inferLearningRate, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
+    validateattributes(p.inferTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
+    for f = ["fitWindow", "fitCheckEvery", "fitMcSamples"]
+        validateattributes(p.(f), {'numeric'}, {'scalar', 'real', 'finite', 'integer', 'positive'});
+    end
+    validateattributes(p.objectiveDecreaseTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
+    validateattributes(p.fitParameterTolerance, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
+    validateattributes(p.minTimescaleMs, {'numeric'}, {'scalar', 'real', 'finite', 'nonnegative'});
+    for f = ["ard", "useCutTrials"]
+        validateattributes(p.(f), {'logical'}, {'scalar'});
+    end
 end
 
 function quality = cvQuality(spec)

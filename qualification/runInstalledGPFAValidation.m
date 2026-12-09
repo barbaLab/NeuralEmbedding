@@ -24,7 +24,7 @@ function result = runInstalledGPFAValidation(realSource, options)
     assert(~options.SharedGPU || (options.Concurrency && options.RequireCUDA), ...
         'validation:Options', 'SharedGPU requires Concurrency=true and RequireCUDA=true.');
     if options.Concurrency
-        execution.gpfaOptions(struct('GPUDevices', options.GPUDevices));
+        execution.options(struct('GPUDevices', options.GPUDevices), "gpfa");
     end
     oldFolder = pwd;
     oldPath = path;

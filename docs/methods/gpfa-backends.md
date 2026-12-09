@@ -35,7 +35,7 @@ dimensions by bins. The object adds its explicit training trial IDs. Standalone
 fits preserve cell positions and unit IDs; they cannot invent trial identities.
 
 Backend options are nested in `p.gpfaBackend`, validated by
-`embedding.gpfaBackendOptions`. Main options (`dimension`, `binWidthMs`,
+`embedding.options` (also alone, as section `"gpfaBackend"`). Main options (`dimension`, `binWidthMs`,
 `transform`, `standardize`, `seed`, `maxIterations`) retain their meanings.
 Optional backends require `nStarts=1`; independent fits can be orchestrated
 explicitly. Classical numerical solver overrides do not apply.

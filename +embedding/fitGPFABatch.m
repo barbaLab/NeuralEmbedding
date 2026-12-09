@@ -5,7 +5,7 @@ function run = fitGPFABatch(jobs, executionOptions)
 %   inference are returned as run.records{k}.value.model / .inferred.
 %   metadata is optional and must contain values, not handles/functions.
 %
-%   EXECUTIONOPTIONS uses execution.gpfaOptions. Choose ExecutionMode='cohort'
+%   EXECUTIONOPTIONS uses execution.options(p, "gpfa"). Choose ExecutionMode='cohort'
 %   for processes; supply PythonExecutable for BlockInverse or mGPLVM. GPU
 %   admission defaults to one fit per GPU; MaxFitsPerGPU>1 permits sharing.
 %   CheckpointDirectory writes resumable, source/input-bound task records.

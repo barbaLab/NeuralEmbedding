@@ -16,7 +16,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         options.AvailableRAMBytes (1,1) double {mustBePositive} = 16*1024^3
     end
     root = fileparts(fileparts(mfilename('fullpath')));
-    execution.gpfaOptions(struct('GPUDevices', options.GPUDevices));
+    execution.options(struct('GPUDevices', options.GPUDevices), "gpfa");
     setupNeuralEmbedding;
     addpath(fullfile(root, 'tests', 'fixtures'));
     assert(~isfolder(outputDir) && ~isfile(outputDir), 'validation:Output', 'Use a new output directory.');

@@ -53,10 +53,10 @@ under `deprecated/` and are not added to the MATLAB path by setup.
 |---|---|---|
 | `datareader` | Validate counts, trial boundaries, time grids and identity | `datareader.options(overrides)` |
 | `extract` | Read raw count populations from session objects without mutation | `extract.fromNE(NE,options)` |
-| `embedding` | Fit complete PCA/FA/GPFA models, infer with frozen parameters, validate held-out prediction | `embedding.options(overrides)`, `embedding.options(overrides, "cv")` |
+| `embedding` | Fit complete PCA/FA/GPFA models, infer with frozen parameters, validate held-out prediction | `embedding.options(overrides)`, sections `"cv"` and `"gpfaBackend"` |
 | `diagnostics` | Low-level participation ratio and trial-preserving parallel analysis | `diagnostics.options(name,overrides)` |
 | `metrics` | Versioned scientific estimands, metadata, weighting, resampling and export | Metric-specific options validated by `metrics.evaluate` |
-| `execution` | Explicit selection, pluggable headless backend, existing scheduler and artifacts | `execution.config(overrides)`, `execution.options(overrides)` |
+| `execution` | Explicit selection, pluggable headless backend, existing scheduler and artifacts | `execution.config(overrides)`, `execution.options(overrides)`, sections `"epoch"` and `"gpfa"` |
 | `reporting` | Frozen tables, gramm figures and source-data export | `reporting.summarize/plot/export` |
 
 The standard collection is an array of `NeuralEmbedding` handles, one per session.

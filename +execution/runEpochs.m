@@ -6,7 +6,7 @@ function run = runEpochs(sessions, outputDirectory, cfg)
     if nargin < 3
         cfg = struct();
     end
-    cfg = execution.epochOptions(cfg);
+    cfg = execution.options(cfg, "epoch");
     assert(~isfolder(outputDirectory) && ~isfile(outputDirectory), ...
         'execution:Output', 'Choose a new output directory; historical runs are immutable.');
     mkdir(outputDirectory);
