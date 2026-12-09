@@ -33,14 +33,14 @@ ordinary defects belong in commits and PRs.
 |---|---|---|---|---|---|
 | [ADR-0001](ADR-0001-documentation-ownership.md) | One technical authority, linked scientific notebook | Superseded | 2026-10-27 | | ADR-0009 |
 | [ADR-0002](ADR-0002-epoch-models.md) | Separate fitting, inference and metric epochs | Accepted (exploratory use) | 2026-10-29 | | |
-| [ADR-0003](ADR-0003-model-attachment-and-validation-state.md) | Frozen model attachment, CV history and gramm reporting | Accepted | 2026-10-29 | | refined by ADR-0004 |
-| [ADR-0004](ADR-0004-session-array-validation.md) | Session arrays and value-only validation workers | Accepted | 2026-11-05 | refines ADR-0003 | |
+| [ADR-0003](ADR-0003-model-attachment-and-validation-state.md) | Frozen model attachment, CV history and gramm reporting | Accepted | 2026-10-29 | | refined by ADR-0004; in part ADR-0010 |
+| [ADR-0004](ADR-0004-session-array-validation.md) | Session arrays and value-only validation workers | Accepted | 2026-11-05 | refines ADR-0003 | in part ADR-0010 |
 | [ADR-0005](ADR-0005-gpfa-backends.md) | Optional GPFA adapters within the count-model API | Accepted | 2026-11-12 | | in part ADR-0007, ADR-0008 |
 | [ADR-0006](ADR-0006-fit-quality-and-cv-gating.md) | Fit quality separate from numerical acceptance; CV gating of analysed fits | Proposed | 2026-12-01 | | in part ADR-0008 |
 | [ADR-0007](ADR-0007-gpfa-fixed-model-lifecycle.md) | One fixed-model lifecycle for every GPFA backend | Accepted | 2026-11-13 | in part ADR-0005 | in part ADR-0008 |
 | [ADR-0008](ADR-0008-one-cv-engine-one-prediction-path.md) | One cross-validation engine and one masked-prediction path | Accepted | 2026-12-04 | in part ADR-0005, ADR-0006, ADR-0007 | |
 | [ADR-0009](ADR-0009-documentation-and-decision-log.md) | Science in the repository, project management in the vault, immutable decisions | Accepted | 2026-12-09 | ADR-0001 | |
-| [ADR-0010](ADR-0010-session-object-orchestrator.md) | The session object runs the pipeline and keeps its results | Proposed | 2026-12-09 | on acceptance, in part ADR-0003, ADR-0004 | |
+| [ADR-0010](ADR-0010-session-object-orchestrator.md) | The session object runs the pipeline and keeps its results | Accepted | 2026-12-09 | in part ADR-0003, ADR-0004 | |
 
 ADR-0007 is dated before ADR-0006 because it was written on 2026-11-13 as an
 amendment inside ADR-0005 and given its own number on 2026-12-09.
