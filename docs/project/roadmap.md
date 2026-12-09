@@ -2,12 +2,10 @@
 
 [Vision](../science/vision.md) · [Scientific validation](../validation/scientific-validation.md)
 
-Current integration milestone: [NE-SPEC-004](../specs/NE-SPEC-004.md) and
-[ADR-0004](../decisions/ADR-0004-session-array-validation.md) implement the session-array
-API, value-only workers, extension callback, explicit attachment and concise
-reporting aliases. The next gate is the [supplied MATLAB verification](../validation/ne-pipeline-2026-11-05/README.md),
-including existing suites, process parity and gramm exports. Source checks alone
-do not close lifecycle, scientific-validation or performance gaps below.
+This page lists scientific capability gaps and the evidence each one needs.
+Engineering milestones, tasks and their status are tracked on the maintainer's
+project board, outside the repository ([ADR-0009](../decisions/ADR-0009-documentation-and-decision-log.md));
+decisions are in the [decision index](../decisions/index.md).
 
 This prioritized backlog is **proposed**, not a scheduled commitment or external issue submission. Owner roles are suggestions; named owners remain to be assigned. Priority P0 blocks the affected scientific claim, P1 is the next useful milestone, P2 is conditional future work. Move implementation work to the verified repository's issue tracker when the maintainer chooses to open issues; do not maintain a parallel task-status ledger here.
 

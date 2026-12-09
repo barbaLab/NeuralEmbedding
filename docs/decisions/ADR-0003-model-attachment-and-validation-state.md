@@ -1,13 +1,9 @@
 # ADR-0003: Frozen model attachment, CV history and gramm reporting
 
-**Orchestration update, 2026-11-05:** [ADR-0004](ADR-0004-session-array-validation.md)
-promotes session arrays and the generic wrapper. This record remains authoritative
-for the original model/history boundary. Its earlier MATLAB results do not cover
-the newer pipeline implementation.
-
-**Status:** Implemented under the maintainer's workflow-patch request; synthetic software checks pass in MATLAB R2024b ([verification record](../validation/workflow-2026-10-29/README.md)). Scientific validation, GPFA parity on real data and cross-release restore remain open.
-**Date:** 2026-10-29
-**Related specification:** `../specs/NE-SPEC-003.md`
+- Status: Accepted, refined by [ADR-0004](ADR-0004-session-array-validation.md) (orchestration and public names); the model, CV-history and reporting ownership below stays in force
+- Date: 2026-10-29
+- Related specification: `../specs/NE-SPEC-003.md`
+- Supersedes: none
 
 ## Context and decision
 

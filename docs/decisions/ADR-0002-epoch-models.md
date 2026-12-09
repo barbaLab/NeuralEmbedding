@@ -1,6 +1,9 @@
 # ADR-0002: Separate fitting, inference and metric epochs
 
-Date: 2026-10-29. Status: implemented for exploratory use under the user's pipeline-extension request; scientific endpoint approval is separate. Owner: repository maintainer; acceptance of final scientific settings remains pending.
+- Status: Accepted for exploratory use (the user's pipeline-extension request); approval of final scientific settings is a separate, study-level decision
+- Date: 2026-10-29
+- Owner: repository maintainer
+- Supersedes: none
 
 The R03 audit found outcome-confounded blocked folds and rank-dependent GPFA failures. The requested workflow requires outcome-aware independent groups, PM/S1/ALLneurons and restricted fitting with complete-trial inference.
 
