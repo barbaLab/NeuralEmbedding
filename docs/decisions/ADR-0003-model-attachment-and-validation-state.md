@@ -1,9 +1,10 @@
 # ADR-0003: Frozen model attachment, CV history and gramm reporting
 
-- Status: Accepted, refined by [ADR-0004](ADR-0004-session-array-validation.md) (orchestration and public names); the model, CV-history and reporting ownership below stays in force
+- Status: Accepted, refined by [ADR-0004](ADR-0004-session-array-validation.md) (orchestration and public names)
 - Date: 2026-10-29
 - Related specification: `../specs/NE-SPEC-003.md`
 - Supersedes: none
+- Superseded by: in part [ADR-0010](ADR-0010-session-object-orchestrator.md) (CV history and staleness become frozen result records; the frozen-model attachment rules stay in force)
 
 ## Context and decision
 

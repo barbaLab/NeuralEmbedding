@@ -4,6 +4,7 @@
 - Date: 2026-11-05
 - Authority: project owner's explicit implementation request
 - Supersedes: none (refines ADR-0003, see "Supersession")
+- Superseded by: in part [ADR-0010](ADR-0010-session-object-orchestrator.md) (public entry points on the object, reporting names, `attachRun` appends result records)
 
 Related: [pipeline contract](../reference/ne-pipeline.md), [architecture](../architecture/session-arrays.md), [verification](../validation/ne-pipeline-2026-11-05/README.md).
 

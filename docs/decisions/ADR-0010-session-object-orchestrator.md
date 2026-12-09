@@ -1,9 +1,9 @@
 # ADR-0010: The session object runs the pipeline and keeps its results
 
-- Status: Proposed (agreed in principle on 2026-12-09; acceptance follows the design note)
+- Status: Accepted (2026-12-09, after the design note NE-SPEC-005)
 - Date: 2026-12-09
 - Owner: repository owner
-- Supersedes: on acceptance, in part [ADR-0004](ADR-0004-session-array-validation.md) (public entry points and reporting names) and [ADR-0003](ADR-0003-model-attachment-and-validation-state.md) (where CV history is kept)
+- Supersedes: in part [ADR-0004](ADR-0004-session-array-validation.md) (public entry points and reporting names) and [ADR-0003](ADR-0003-model-attachment-and-validation-state.md) (where CV history is kept)
 
 ## Context
 
@@ -16,7 +16,7 @@ already holds one session's data and interactive state, but it is a side path:
 it can import a fit (`attachRun`, `fromSessionFit`) and plot, not run the
 analysis.
 
-## Proposal
+## Decision
 
 The `NeuralEmbedding` object becomes the place where one session's analysis is
 run and where its results are kept in the live MATLAB session. The rules:

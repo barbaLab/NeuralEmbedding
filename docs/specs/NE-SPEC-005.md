@@ -1,6 +1,6 @@
 # NE-SPEC-005: The session object as orchestrator and results store
 
-- Status: Draft, the design note for [ADR-0010](../decisions/ADR-0010-session-object-orchestrator.md)
+- Status: Accepted with [ADR-0010](../decisions/ADR-0010-session-object-orchestrator.md)
 - Date: 2026-12-09
 - Implemented by: M3-02 to M3-06 (coordinator, records, object methods, reporting, removals)
 
