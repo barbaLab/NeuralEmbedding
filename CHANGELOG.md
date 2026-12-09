@@ -6,6 +6,7 @@ All notable changes to NeuralEmbedding. The pre-clean-up state (`47ef48c`) will 
 
 ### Added
 
+- Regression baseline for the Part B refactors: `tests/testRegression.m` recomputes nine fixed-seed cases (`tests/regression/regressionCases.m`: PCA/FA/GPFA fit, inference, prediction and fit quality; frequency GPFA; `crossValidate`; `crossValidateGPFA` in trialScore and leaveUnitOut modes; every `metrics.registry` entry; a two-session `validateNE` run) and requires them to equal `tests/regression/baseline/` bit for bit, after removing the timing, timestamp, host and source-provenance fields listed there. `tests/regression/generateRegressionBaseline.m` writes the baseline and `MANIFEST.json` (generating commit, MATLAB release, platform, seeds). The comparison runs only on the release and platform that wrote the baseline; the CI job (R2024b) filters these tests and still fails on any other skip.
 - `tests/testDocumentationLinks.m`: every relative link and `#anchor` in tracked Markdown (outside vendored `external/`) must resolve to a tracked file, folder or heading.
 - Fit-quality diagnostics, quality-gated refit and CV gating (`embedding.fitQuality`, `fitQualityPolicy`, `fitWithQuality`, `cvGate`, `qualityGate`, `loadingAgreement`); quality plots in `+reporting`; `NeuralEmbedding.plotDims`. See ADR-0006.
 - Optional timescale floor for frequency GPFA (`gpfaBackend.minTimescaleMs`).
