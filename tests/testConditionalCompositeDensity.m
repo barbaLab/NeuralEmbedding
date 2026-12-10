@@ -16,8 +16,8 @@ function testTargetTrialParity(t)
             m.params.eps = [.001 .001];
             m.params.notes = struct('RforceDiagonal', true, 'learnKernelParams', true, 'learnGPNoise', false);
         end
-        a = embedding.conditionalCompositeDensity(m, D);
-        b = embedding.conditionalCompositeDensity(m, D, struct('Backend', 'bulk'));
+        a = embedding.internal.conditionalCompositeDensity(m, D);
+        b = embedding.internal.conditionalCompositeDensity(m, D, struct('Backend', 'bulk'));
         t.verifyEqual(a.unitIds, b.unitIds);
         t.verifyEqual(a.byTrialUnitLogDensity, b.byTrialUnitLogDensity, 'AbsTol', 1e-7);
         t.verifyEqual(a.sum, b.sum, 'AbsTol', 1e-7);

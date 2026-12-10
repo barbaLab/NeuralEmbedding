@@ -1,6 +1,6 @@
 function out = conditionalCompositeDensity(model, D, p)
 % CONDITIONALCOMPOSITEDENSITY Separate held-out-neuron joint-trial log densities.
-%   out = embedding.conditionalCompositeDensity(model,test,options) supports
+%   out = embedding.internal.conditionalCompositeDensity(model,test,options) supports
 %   FA and GPFA. Backend='reference' calls the independent single-mask API;
 %   Backend='bulk' transforms once and computes each full trial LL once.
 %

@@ -6,7 +6,7 @@ function p = options(p, section)
 %   configurations: independent fitting, inference and evaluation contexts.
 %   Its defaults are exploratory candidates, not locked study endpoints.
 %   p = execution.options(p, "gpfa") validates the process scheduling layer
-%   of execution.runGPFATasks (embedding.fitGPFABatch, embedding.crossValidate).
+%   of execution.runGPFATasks (execution.fitGPFABatch, embedding.crossValidate).
 %
 %   GPFA SCHEDULING (section "gpfa"):
 %       GPUDevices are zero-based visible CUDA ordinals, not MATLAB gpuDevice

@@ -1725,7 +1725,7 @@ classdef NeuralEmbedding < handle & ...
         function [D, unitOrder, time] = makeSparseTrain(spikeTimes, unitIDs, triggers, window, binL, unitOrder)
         % Explicit row order is required, including silent matched units.
             assert(nargin >= 6, 'embedding:UnitOrder', ...
-                'Supply unitOrder, including silent units; or use embedding.binSpikes.');
+                'Supply unitOrder, including silent units; or use datareader.binSpikes.');
             if isempty(binL)
                 binL = 0.001;
             end
@@ -1738,7 +1738,7 @@ classdef NeuralEmbedding < handle & ...
             for u = 1:numel(unitOrder)
                 spikes{u} = spikeTimes(ids == unitOrder(u));
             end
-            [D, time] = embedding.binSpikes(spikes, triggers, window, 1000*binL);
+            [D, time] = datareader.binSpikes(spikes, triggers, window, 1000*binL);
             D = cellfun(@sparse, D, 'UniformOutput', false);
         end
 

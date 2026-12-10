@@ -46,9 +46,9 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
                     jobs(k).fitOptions.gpfaBackend.inferMaxSteps = options.MaxIterations;
                 end
             end
-            reference = embedding.fitGPFABatch(jobs, serialOptions);
+            reference = execution.fitGPFABatch(jobs, serialOptions);
             parallelOptions.CheckpointDirectory = fullfile(outputDir, method+"-cpu");
-            concurrent = embedding.fitGPFABatch(jobs, parallelOptions);
+            concurrent = execution.fitGPFABatch(jobs, parallelOptions);
             compareFits(reference, concurrent, options.RequireAccepted);
             if method == "GPFA_MGPLVM"
                 assert(concurrent.records{1}.execution.pythonPID ~= concurrent.records{2}.execution.pythonPID, ...
@@ -61,7 +61,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
                 'workerOperationOverlap', operationOverlap(concurrent), 'checkpoint', parallelOptions.CheckpointDirectory);
             resumedOptions = parallelOptions;
             resumedOptions.Resume = true;
-            resumed = embedding.fitGPFABatch(jobs, resumedOptions);
+            resumed = execution.fitGPFABatch(jobs, resumedOptions);
             assert(all(resumed.summary.reused) && resumed.execution.actualMaxInFlight == 0, ...
                 'validation:Resume', 'Verified completed tasks were rerun.');
             report.checks.(method).resume = true;
@@ -71,19 +71,19 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
         [jobs.method] = deal("GPFA_FREQUENCY");
         jobs(2).fitOptions.dimension = 99;
         parallelOptions.CheckpointDirectory = fullfile(outputDir, 'failure-recovery');
-        failed = embedding.fitGPFABatch(jobs, parallelOptions);
+        failed = execution.fitGPFABatch(jobs, parallelOptions);
         assert(failed.summary.status(1) == "complete" && failed.summary.status(2) == "failed", ...
             'validation:Failure', 'An invalid fit was hidden or destroyed an independent successful result.');
         parallelOptions.Resume = true;
         parallelOptions.RetryFailed = true;
-        retried = embedding.fitGPFABatch(jobs, parallelOptions);
+        retried = execution.fitGPFABatch(jobs, parallelOptions);
         assert(retried.summary.reused(1) && ~retried.summary.reused(2) && retried.summary.status(2) == "failed", ...
             'validation:Retry', 'Explicit retry did not preserve the successful task.');
         report.checks.failureRecovery = true;
         % Wrong inputs must not reuse an old checkpoint.
         jobs(2).fitOptions.dimension = 2;
         try
-            embedding.fitGPFABatch(jobs, parallelOptions);
+            execution.fitGPFABatch(jobs, parallelOptions);
             error('validation:ResumeAccepted', 'Changed input unexpectedly reused a checkpoint.');
         catch ex
             assert(strcmp(ex.identifier, 'execution:GPFAResume'), 'validation:ResumeIdentity', '%s', ex.message);
@@ -119,12 +119,12 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
                 jobs(k).fitOptions.gpfaBackend.inferMaxSteps = options.MaxIterations;
             end
             serialOptions.GPUDevices = firstGPU;
-            reference = embedding.fitGPFABatch(jobs, serialOptions);
+            reference = execution.fitGPFABatch(jobs, serialOptions);
             gpuOptions = rmfield(parallelOptions, {'Resume', 'RetryFailed'});
             gpuOptions.GPUDevices = firstGPU;
             gpuOptions.MaxFitsPerGPU = 1;
             gpuOptions.CheckpointDirectory = fullfile(outputDir, 'gpu-exclusive');
-            exclusive = embedding.fitGPFABatch(jobs, gpuOptions);
+            exclusive = execution.fitGPFABatch(jobs, gpuOptions);
             compareFits(reference, exclusive, options.RequireAccepted);
             assert(exclusive.execution.actualMaxInFlight == 1 && ~backendOverlap(exclusive), ...
                 'validation:GPUAdmission', 'Default GPU admission allowed overlapping fits.');
@@ -132,7 +132,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
             if options.SharedGPU
                 gpuOptions.MaxFitsPerGPU = 2;
                 gpuOptions.CheckpointDirectory = fullfile(outputDir, 'gpu-shared');
-                shared = embedding.fitGPFABatch(jobs, gpuOptions);
+                shared = execution.fitGPFABatch(jobs, gpuOptions);
                 compareFits(reference, shared, options.RequireAccepted);
                 assert(shared.execution.actualMaxInFlight == 2 && backendOverlap(shared), ...
                     'validation:GPUOverlap', 'No overlapping GPU backend fits were demonstrated; inspect timings or increase the explicit budget.');
@@ -145,7 +145,7 @@ function report = runGPFAConcurrencyValidation(outputDir, pythonExe, options)
                 gpuOptions.GPUDevices = options.GPUDevices;
                 gpuOptions.MaxFitsPerGPU = 1;
                 gpuOptions.CheckpointDirectory = fullfile(outputDir, 'gpu-multiple');
-                multi = embedding.fitGPFABatch(jobs, gpuOptions);
+                multi = execution.fitGPFABatch(jobs, gpuOptions);
                 compareFits(reference, multi, options.RequireAccepted);
                 expected = "cuda:"+options.GPUDevices(1:2)';
                 assert(isequal(multi.summary.device, expected), 'validation:GPUAssignment', 'GPU assignment changed.');

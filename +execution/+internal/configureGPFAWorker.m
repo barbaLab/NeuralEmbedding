@@ -19,7 +19,7 @@ function info = configureGPFAWorker(runtime, method)
     else
         pyenv('Version', target, 'ExecutionMode', 'OutOfProcess');
     end
-    actual = embedding.checkGPFAEnvironment(target);
+    actual = installation.checkGPFAEnvironment(target);
     expected = runtime.environment.backends;
     assert(isequaln(actual.packages, expected.packages) && ...
         strcmp(actual.bridge.sha256, expected.bridge.sha256), 'execution:GPFAWorkerPython', ...

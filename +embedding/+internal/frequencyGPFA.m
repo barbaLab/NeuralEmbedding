@@ -6,12 +6,12 @@ function raw = frequencyGPFA(Y, p, state, obs, orthTransform)
 %   used, and trajectories are expressed in the fitted model's orthTransform.
     [cleanup, dep] = embedding.internal.frequencyPath(); %#ok<ASGLU>
     embedding.internal.gpfaTrialContract(Y, 'GPFA_FREQUENCY');
-    seq = embedding.sequence(Y);
+    seq = embedding.internal.sequence(Y);
     fitting = nargin < 3;
     masked = nargin >= 4 && ~all(obs);
     if masked
         state = embedding.internal.frequencyObservedState(state, obs);
-        seq = embedding.sequence(cellfun(@(y)y(obs, :), Y, 'UniformOutput', false));
+        seq = embedding.internal.sequence(cellfun(@(y)y(obs, :), Y, 'UniformOutput', false));
     end
     started = tic;
     if fitting

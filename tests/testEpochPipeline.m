@@ -129,11 +129,11 @@ function testLongDomainGPFA(t)
     t.verifyEqual(q.nativeLatent{1}(:), reference, 'AbsTol', 1e-7);
     t.verifyEqual(squeeze(q.posteriorCovariance{1}), diag(posterior)*model.orthTransform^2, 'AbsTol', 1e-7);
     t.verifyEqual(model, before);
-    diagnostic = embedding.epochDiagnostics(model, .5);
+    diagnostic = embedding.internal.epochDiagnostics(model, .5);
     t.verifyEqual(numel(diagnostic.restartTimescalesSec), 2);
     % A deliberately long frozen timescale must remain visible as a concern.
     model.params.gamma = (model.options.binWidthMs/2000)^2;
-    diagnostic = embedding.epochDiagnostics(model, .5);
+    diagnostic = embedding.internal.epochDiagnostics(model, .5);
     t.verifyTrue(diagnostic.timescaleBeyondWindow);
 end
 function testScientificCaptureControls(t)

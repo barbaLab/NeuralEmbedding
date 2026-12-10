@@ -47,7 +47,7 @@ session. `cfg.splits` is a struct array keyed by `animal` and `session`. Optiona
 Absent `trialIds` means those arrays already use the selected session order.
 Duplicate/unmatched keys and dependent groups crossing explicit outer folds fail.
 
-An existing `splitRegistry` is verified by `embedding.registryFolds`, including
+An existing `splitRegistry` is verified by `embedding.internal.registryFolds`, including
 its hash, exact selected key population and animal/session identity. Sampling
 never edits/rebuilds it. If sampling changes its population, construct and audit a
 new registry for that population explicitly. The registry's analysis group labels

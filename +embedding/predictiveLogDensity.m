@@ -67,7 +67,7 @@ function ll = logLikelihood(Y, p, method)
 
     if strcmp(method, 'GPFA')
         [~, ll] = embedding.GPFA.core_gpfa.exactInferenceWithLL(...
-            embedding.sequence({Y}), p, 'getLL', true);
+            embedding.internal.sequence({Y}), p, 'getLL', true);
     else
         S = p.C * p.C' + p.R;
         L = chol(S, 'lower');

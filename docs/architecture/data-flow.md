@@ -18,7 +18,7 @@ flowchart TD
     H --> I[export: MAT CSV JSON in new directory]
 ```
 
-Sources: [binSpikes](../../+embedding/binSpikes.m), [reader](../../+datareader/read.m), [prepareFold](../../+embedding/+internal/prepareFold.m), [fitPrepared](../../+embedding/+internal/fitPrepared.m), [infer](../../+embedding/infer.m), [adapter](../../+metrics/fromEmbedding.m), [dispatcher](../../+metrics/evaluate.m), [export](../../+metrics/export.m). The functional fitter assumes already binned counts; the class can sum raw samples into wider bins. There is no hidden interpolation, model refit on metric adaptation, or automatic behavioural inference.
+Sources: [binSpikes](../../+datareader/binSpikes.m), [reader](../../+datareader/read.m), [prepareFold](../../+embedding/+internal/prepareFold.m), [fitPrepared](../../+embedding/+internal/fitPrepared.m), [infer](../../+embedding/infer.m), [adapter](../../+metrics/fromEmbedding.m), [dispatcher](../../+metrics/evaluate.m), [export](../../+metrics/export.m). The functional fitter assumes already binned counts; the class can sum raw samples into wider bins. There is no hidden interpolation, model refit on metric adaptation, or automatic behavioural inference.
 
 ## Nested validation
 
@@ -47,7 +47,7 @@ sequenceDiagram
     C-->>U: Fold records, summary, byDimension, selection and failures
 ```
 
-Sources: [crossValidate](../../+embedding/crossValidate.m), [registryFolds](../../+embedding/registryFolds.m), [cvTask](../../+embedding/+internal/cvTask.m), [cvSelect](../../+embedding/+internal/cvSelect.m). A rank is eligible only if every one of its folds was fitted, accepted, scored and, when gated, passed fit quality; an outer fold with no eligible rank is recorded as failed. A rejected fit is never scored: filter by explicit status, not finite value alone. The flat design is the inner loop alone, run on all trials.
+Sources: [crossValidate](../../+embedding/crossValidate.m), [registryFolds](../../+embedding/+internal/registryFolds.m), [cvTask](../../+embedding/+internal/cvTask.m), [cvSelect](../../+embedding/+internal/cvSelect.m). A rank is eligible only if every one of its folds was fitted, accepted, scored and, when gated, passed fit quality; an outer fold with no eligible rank is recorded as failed. A rejected fit is never scored: filter by explicit status, not finite value alone. The flat design is the inner loop alone, run on all trials.
 
 ## Cohort execution and persistence
 

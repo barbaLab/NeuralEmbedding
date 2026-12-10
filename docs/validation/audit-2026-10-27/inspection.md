@@ -18,7 +18,7 @@ Focused source/function-block reads, supplemented by source searches and execute
 - `+embedding/cvOptions.m` (removed; see CHANGELOG)
 - [+embedding/crossValidate.m](../../../+embedding/crossValidate.m)
 - `+embedding/selectDimension.m` (removed; see CHANGELOG)
-- [+embedding/conditionalCompositeDensity.m](../../../+embedding/conditionalCompositeDensity.m)
+- [+embedding/conditionalCompositeDensity.m](../../../+embedding/+internal/conditionalCompositeDensity.m)
 - `+embedding/PCA.m` (removed on 2026-12-02; see `CHANGELOG.md`)
 - [+embedding/+internal/prepareFold.m](../../../+embedding/+internal/prepareFold.m)
 - [+embedding/+internal/fitPrepared.m](../../../+embedding/+internal/fitPrepared.m)

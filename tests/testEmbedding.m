@@ -284,7 +284,7 @@ function testTemporalNullCalibration(t)
     t.verifyEqual(r.recommended_dim, 2);
 end
 function testBinningSilentUnits(t)
-    [D, time] = embedding.binSpikes({[0 .01 .02 .04], []}, 0, [0 .04], 20);
+    [D, time] = datareader.binSpikes({[0 .01 .02 .04], []}, 0, [0 .04], 20);
     t.verifyEqual(D{1}, [2 1;0 0]);
     t.verifyEqual(time, [.01 .03], 'AbsTol', 1e-12);
     [D, ids] = NeuralEmbedding.makeSparseTrain([0 .01 .02 .04], [1 1 1 1], 0, [0 .04], .02, [1 2]);

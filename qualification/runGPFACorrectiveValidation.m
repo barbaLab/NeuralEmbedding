@@ -43,7 +43,7 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
     if configured.Status ~= "Loaded"
         pyenv('Version', pythonExe, 'ExecutionMode', 'OutOfProcess');
     end
-    embedding.checkGPFAEnvironment(pythonExe);
+    installation.checkGPFAEnvironment(pythonExe);
     mkdir(outputDir);
     config = struct('coreSuite', 'tests, IncludeSubfolders=false', ...
         'optionalSteps', 500, 'realSteps', 100, 'seed', 17, ...

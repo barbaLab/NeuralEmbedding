@@ -1,6 +1,6 @@
 function run = runGPFATasks(tasks, options)
 % RUNGPFATASKS Bounded process scheduling with coordinator-owned checkpoints.
-%   Internal value-task boundary used by embedding.fitGPFABatch and
+%   Internal value-task boundary used by execution.fitGPFABatch and
 %   embedding.crossValidate, for every method. Results retain input order, independent of
 %   completion order. Admission covers this coordinator, not other programs.
 %   No dependency installation, GPU fallback or numerical retry takes place.

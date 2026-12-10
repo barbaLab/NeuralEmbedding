@@ -106,7 +106,7 @@ function r = cvPrediction(in, p, r)
         if p.PredictiveDensity && ~strcmpi(p.Method, 'PCA')
             density(f) = 0;
             if strcmp(opts.performance.Density, 'bulk')
-                s = embedding.conditionalCompositeDensity(q.model, counts(id == f), struct('Backend', 'bulk'));
+                s = embedding.internal.conditionalCompositeDensity(q.model, counts(id == f), struct('Backend', 'bulk'));
                 density(f) = s.sum;
             else
                 for u = find(q.model.unitMask)'

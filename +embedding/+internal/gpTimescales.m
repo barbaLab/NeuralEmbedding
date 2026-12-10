@@ -16,7 +16,7 @@ function tau = gpTimescales(source, binWidth)
 %                                gamma in params; rescaled from ms to the
 %                                unit of binWidth
 %
-%   See also embedding.fitQuality, embedding.epochDiagnostics.
+%   See also embedding.fitQuality, embedding.internal.epochDiagnostics.
     tau = [];
     if isfield(source, 'params')
         params = source.params;

@@ -14,5 +14,5 @@ function ll = frequencyPluginScore(model, Y, obs)
         'notes', struct('RforceDiagonal', true));
     observed = cellfun(@(y)y(obs, :), Y, 'UniformOutput', false);
     [~, ll] = embedding.GPFA.core_gpfa.exactInferenceWithLL( ...
-        embedding.sequence(observed), pars, 'getLL', true);
+        embedding.internal.sequence(observed), pars, 'getLL', true);
 end

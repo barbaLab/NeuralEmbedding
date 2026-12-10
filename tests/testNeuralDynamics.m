@@ -105,9 +105,9 @@ function testDependentWindowsAndInnerContainment(t)
         inner = r.innerFoldId{f};
         t.verifyEqual(inner(r.outerFoldId == f), zeros(sum(r.outerFoldId == f), 1));
         ids = r.manifest.sample_id(r.outerFoldId ~= f);
-        [fold, k] = embedding.registryFolds(r, ids, f);
+        [fold, k] = embedding.internal.registryFolds(r, ids, f);
         t.verifyEqual(numel(unique(fold)), k);
-        t.verifyError(@()embedding.registryFolds(r, r.manifest.sample_id, f), 'embedding:RegistryKeys');
+        t.verifyError(@()embedding.internal.registryFolds(r, r.manifest.sample_id, f), 'embedding:RegistryKeys');
     end
 end
 function testFoldReductionAndTampering(t)
@@ -116,7 +116,7 @@ function testFoldReductionAndTampering(t)
     t.verifyEqual(r.outerFolds, 8);
     t.verifyNotEmpty(r.foldReductionReason);
     r.outerFoldId(1) = 99;
-    t.verifyError(@()embedding.registryFolds(r, T.sample_id), 'embedding:RegistryIntegrity');
+    t.verifyError(@()embedding.internal.registryFolds(r, T.sample_id), 'embedding:RegistryIntegrity');
 end
 function testChronologyRefusal(t)
     [T, ~, ~] = fixture();
@@ -185,11 +185,11 @@ function testExistingNestedAPIUsesRegistry(t)
     p = struct('splitRegistry', r, 'trialIds', v{1}.trialKeys, 'fitOptions', struct('smoothWidthMs', 0));
     a = embedding.crossValidate(v{1}.counts, 'PCA', 1, p);
     t.verifyEqual(a.provenanceStatus, "validated");
-    [expected, ~] = embedding.registryFolds(r, v{1}.trialKeys);
+    [expected, ~] = embedding.internal.registryFolds(r, v{1}.trialKeys);
     t.verifyEqual(a.outerFoldId, expected);
     t.verifyEqual(a.summary.error, strings(height(a.summary), 1));
     for f = 1:r.outerFolds
-        [inner, ~] = embedding.registryFolds(r, v{1}.trialKeys(expected ~= f), f);
+        [inner, ~] = embedding.internal.registryFolds(r, v{1}.trialKeys(expected ~= f), f);
         train = find(expected ~= f);
         used = zeros(size(train));
         for k = find(a.summary.stage == "inner" & a.summary.outerFold == f)'
@@ -240,7 +240,7 @@ function testTrainingOnlyPreprocessingAndUnitFilter(t)
     v = datareader.ensembleViews(R, S, T);
     V = v{3};
     r = embedding.splitRegistry(T);
-    [fold, ~] = embedding.registryFolds(r, V.trialKeys);
+    [fold, ~] = embedding.internal.registryFolds(r, V.trialKeys);
     test = find(fold == 1);
     train = find(fold ~= 1);
     for j = train'
@@ -334,11 +334,11 @@ function testNoiseEnergyAllowsNegativeAndZeroBaseline(t)
     V = datareader.ensembleViews(R, S, T);
     V = V{1};
     r = embedding.splitRegistry(T);
-    [f, ~] = embedding.registryFolds(r, V.trialKeys);
+    [f, ~] = embedding.internal.registryFolds(r, V.trialKeys);
     train = find(f ~= 1);
     H = embedding.splitRegistry(T(train, :), struct('OuterFolds', 2, 'InnerFolds', 2, 'Seed', 2, ...
         'MinTrainGroups', 1));
-    [h, ~] = embedding.registryFolds(H, T.sample_id(train));
+    [h, ~] = embedding.internal.registryFolds(H, T.sample_id(train));
     wave = round(10*sin(linspace(0, 2*pi, numel(V.time))));
     for j = 1:numel(train)
         V.counts{train(j)} = repmat(20+(2*h(j)-3)*wave, height(V.unitManifest), 1);
@@ -372,7 +372,7 @@ function testJointCountBalanceAndComparability(t)
     for area = ["RFA", "S1"]
         sub = datareader.areaView(equal, area);
         t.verifyEqual(sub.trialKeys, V.trialKeys);
-        t.verifyEqual(embedding.registryFolds(r, sub.trialKeys), embedding.registryFolds(r, V.trialKeys));
+        t.verifyEqual(embedding.internal.registryFolds(r, sub.trialKeys), embedding.internal.registryFolds(r, V.trialKeys));
     end
 end
 function value = score(q, metric)
@@ -425,7 +425,7 @@ function testNearlyZeroTrainingBaselineIsTyped(t)
     V = datareader.ensembleViews(R, S, T);
     V = V{1};
     r = embedding.splitRegistry(T);
-    [fold, ~] = embedding.registryFolds(r, V.trialKeys);
+    [fold, ~] = embedding.internal.registryFolds(r, V.trialKeys);
     for j = 1:numel(V.counts)
         if fold(j) == 1
             V.counts{j}(:) = 4;

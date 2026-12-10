@@ -40,7 +40,7 @@ For the manual environment above, configure MATLAB before Python is loaded:
 setupNeuralEmbedding;
 pythonExe = fullfile(pwd, '.gpfa-dev', 'venv', 'Scripts', 'python.exe');
 pyenv('Version', pythonExe, 'ExecutionMode', 'OutOfProcess');
-info = embedding.checkGPFAEnvironment(pythonExe);
+info = installation.checkGPFAEnvironment(pythonExe);
 disp(info);
 ```
 
@@ -77,7 +77,7 @@ See `examples/gpfa_backends.m` for a runnable synthetic example.
 Explicit CUDA:
 
 ```matlab
-info = embedding.checkGPFAEnvironment();
+info = installation.checkGPFAEnvironment();
 assert(info.cudaAvailable, 'Install a CUDA PyTorch wheel or use cpu.');
 p.gpfaBackend.device = 'cuda:0';
 p.gpfaBackend.precision = 'float64'; % float32 is an explicit alternative
@@ -178,8 +178,8 @@ and restores the path on success/failure. Do not run upstream startup or
 recursively add the dependency tree to the global MATLAB path.
 
 ```matlab
-embedding.setupFrequencyGPFA();     % verifies pinned sources; no compiler needed
-embedding.setupFrequencyGPFA(true); % compiles separate upstream time-domain helper
+installation.setupFrequencyGPFA();     % verifies pinned sources; no compiler needed
+installation.setupFrequencyGPFA(true); % compiles separate upstream time-domain helper
 ```
 
 The pinned frequency fitting/inference path does not call `invChol_mex`.
