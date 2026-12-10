@@ -80,6 +80,18 @@ function testSubBinTimescaleFlags(t)
     t.verifyTrue(ismember("timescaleBelowFloor", q.reasons));
 end
 
+function testTimescaleExtractorReadsEveryBackend(t)
+% One extractor: gamma for classical GPFA, stored ms for the other backends,
+% in the unit of the bin width passed in.
+    model = fixture(spreadLoadings(8, 2), ones(8, 1), [40 120]);
+    t.verifyEqual(embedding.internal.gpTimescales(model, 10), [40 120]);
+    t.verifyEqual(embedding.internal.gpTimescales(model, .01), [.04 .12], 'RelTol', 1e-15);
+    model.params.gamma = [.25 .04];
+    t.verifyEqual(embedding.internal.gpTimescales(model, 10), 10./sqrt([.25 .04]));
+    t.verifyEqual(embedding.internal.gpTimescales(model.params, .01), .01./sqrt([.25 .04]));
+    t.verifyEmpty(embedding.internal.gpTimescales(struct('params', struct('C', 1)), 10));
+end
+
 function testTimescaleBeyondWindowFlags(t)
     D = counts(30, 25, 50);  % 50 bins of 10 ms: a 500 ms window.
     q = judge(fixture(spreadLoadings(30, 3), ones(30, 1), [100 150 2000]), D, smoothLatents(3));
