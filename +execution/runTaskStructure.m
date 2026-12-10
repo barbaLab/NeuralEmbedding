@@ -32,8 +32,8 @@ function run = runTaskStructure(sessions, directory, options)
     assert(numel(unique(ids)) == numel(ids), 'execution:Sessions', 'Duplicate session identity.');
     config = rmfield(o, 'Resume');
     sourceHash = performance.sourceRevision();
-    inputHash = performance.serializedHash(sessions);
-    runHash = performance.serializedHash({config, sourceHash, inputHash});
+    inputHash = performance.hash(sessions, FieldOrder="asGiven");
+    runHash = performance.hash({config, sourceHash, inputHash}, FieldOrder="asGiven");
     exists = isfolder(directory);
     if exists
         assert(o.Resume, 'execution:LockedArtifact', 'Choose a new directory or explicitly resume.');
@@ -46,7 +46,8 @@ function run = runTaskStructure(sessions, directory, options)
         m = struct('schemaVersion', 1, 'specVersion', "task-structure/1.0", ...
             'implementedTickets', {{'P0.1', 'P0.2', 'P0.3', 'P1.1', 'P1.3'}}, ...
             'scope', "Observation-space validation only; no biological inference", ...
-            'run_hash', runHash, 'input_hash', inputHash, 'config_hash', performance.serializedHash(config), ...
+            'run_hash', runHash, 'input_hash', inputHash, ...
+            'config_hash', performance.hash(config, FieldOrder="asGiven"), ...
             'code_hash', sourceHash, 'matlab_version', version, 'hardware', performance.environment(), ...
             'created_utc', char(datetime('now', 'TimeZone', 'UTC')));
         execution.writeAtomic(fullfile(directory, 'manifest.json'), m);
@@ -62,7 +63,7 @@ function run = runTaskStructure(sessions, directory, options)
         folder = fullfile(directory, 'jobs', key);
         recordFile = fullfile(folder, 'record.mat');
         marker = fullfile(folder, 'completion.json');
-        jobHash = performance.serializedHash({runHash, j, string(s.animal), string(s.session)});
+        jobHash = performance.hash({runHash, j, string(s.animal), string(s.session)}, FieldOrder="asGiven");
         reused = false;
         if isfile(recordFile)
             if isfile(marker)

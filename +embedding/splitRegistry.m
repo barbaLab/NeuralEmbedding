@@ -57,7 +57,7 @@ function registry = splitRegistry(manifest, options)
     if status == "blocked" || (status ~= "validated" && ~options.AllowProvisional) || ...
         (strcmp(options.Mode, 'chronological') && status ~= "validated")
         registry.status = "blocked";
-        registry.registryHash = performance.serializedHash(registry);
+        registry.registryHash = performance.hash(registry, FieldOrder="asGiven");
         return;
     end
     % Connected components of physical identity and overlap membership. Stable
@@ -85,7 +85,7 @@ function registry = splitRegistry(manifest, options)
     if K == 0
         registry.status = "blocked";
         registry.reason = "INSUFFICIENT_GROUP_OR_OUTCOME_SUPPORT";
-        registry.registryHash = performance.serializedHash(registry);
+        registry.registryHash = performance.hash(registry, FieldOrder="asGiven");
         return;
     end
     registry.outerFoldId = outer;
@@ -125,7 +125,7 @@ function registry = splitRegistry(manifest, options)
             registry.outcomeFallbackReason = "Mixed-outcome coverage infeasible in at least one partition; explicit grouped fallback";
         end
     end
-    registry.registryHash = performance.serializedHash(registry);
+    registry.registryHash = performance.hash(registry, FieldOrder="asGiven");
 end
 function [id, K] = assign(T, groups, requested, seed, o)
     if strcmp(o.Mode, 'stratifiedOutcomeGroup')

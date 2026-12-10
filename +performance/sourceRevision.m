@@ -16,10 +16,10 @@ function revision = sourceRevision(root)
     end
     files = performance.internal.sourceFiles(root);
     paths = string(fullfile({files.folder}, {files.name}));
-    stamp = performance.serializedHash({paths, [files.bytes], [files.datenum]});
+    stamp = performance.hash({paths, [files.bytes], [files.datenum]}, FieldOrder="asGiven");
     persistent lastStamp lastRevision
     if isempty(lastStamp) || ~strcmp(stamp, lastStamp)
-        lastRevision = performance.serializedHash(performance.sourceManifest(root));
+        lastRevision = performance.hash(performance.sourceManifest(root), FieldOrder="asGiven");
         lastStamp = stamp;
     end
     revision = lastRevision;

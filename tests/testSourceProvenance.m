@@ -10,7 +10,7 @@ function testMaintainedRuntimeCoverage(t)
         "external/fast-mdlag/mDLAG/core_mdlag/em_mdlag_freq.m"];
     t.verifyTrue(all(ismember(required, manifest.path)));
     t.verifyFalse(any(contains(manifest.path, [".gpfa-dev/", "deprecated/", "__pycache__/"]), 'all'));
-    t.verifyEqual(performance.sourceRevision(), performance.serializedHash(manifest));
+    t.verifyEqual(performance.sourceRevision(), performance.hash(manifest, FieldOrder="asGiven"));
 end
 
 function testRuntimeMutationsInvalidateRevision(t)
