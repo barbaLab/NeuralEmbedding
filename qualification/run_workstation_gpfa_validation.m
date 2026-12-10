@@ -53,7 +53,7 @@ function result = runWorkstationGPFA(settings, launcherFile)
     setupNeuralEmbedding;
     addpath(fullfile(settings.repoRoot, 'qualification'));
     required = ["installNeuralEmbedding", "runInstalledGPFAValidation", ...
-        "runGPFAConcurrencyValidation", "embedding.fitGPFABatch", "execution.gpfaOptions"];
+        "runGPFAConcurrencyValidation", "embedding.fitGPFABatch", "execution.options"];
     rootPrefix = replace(settings.repoRoot, '\', '/') + "/";
     for name = required
         resolved = replace(string(which(char(name))), '\', '/');

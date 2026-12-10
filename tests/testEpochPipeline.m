@@ -27,7 +27,7 @@ function s = fixture(n)
 end
 function testOutcomeCoverageAndRareFallback(t)
     s = fixture(24);
-    cfg = execution.epochOptions();
+    cfg = execution.options(struct(), "epoch");
     a = embedding.splitRegistry(s.trialManifest, cfg.cv);
     t.verifyTrue(all(a.outcomeAudit.hasBothOutcomes));
     for f = 1:a.outerFolds
@@ -52,7 +52,7 @@ function testPopulationsAndMasks(t)
     c = datareader.populationView(s, 'ALLneurons');
     t.verifyEqual(c.counts{1}, [a.counts{1};b.counts{1}]);
     t.verifyEqual([c.nPM c.nS1], [4 3]);
-    cfg = execution.epochOptions();
+    cfg = execution.options(struct(), "epoch");
     [mask, info] = datareader.epochMask(s.time, s.events{1}, cfg.fitEpochs(3));
     t.verifyEqual(sum(mask), 25);
     t.verifyTrue(all(s.time(mask) < -.3));
@@ -86,7 +86,7 @@ function testFrozenPCAAndFAPosterior(t)
 end
 function testEndToEndAndHeldoutIdentity(t)
     s = fixture(24);
-    cfg = execution.epochOptions();
+    cfg = execution.options(struct(), "epoch");
     cfg.dimensions = 1;
     directory = tempname;
     cleaner = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
@@ -146,7 +146,7 @@ function testScientificCaptureControls(t)
     A = repmat(10, 7, n);
     A(1, :) = A(1, :)+signal;
     B = A([2 1 3:7], :);
-    cfg = execution.epochOptions();
+    cfg = execution.options(struct(), "epoch");
     a = metrics.epochSummary(model, embedding.infer(model, {A}), {A}, {s.time}, s.events(1), cfg.inferenceEpoch);
     b = metrics.epochSummary(model, embedding.infer(model, {B}), {B}, {s.time}, s.events(1), cfg.inferenceEpoch);
     t.verifyEqual(a.varianceCapture, 1, 'AbsTol', 1e-12);
@@ -171,7 +171,7 @@ function testOverlapUnionAndTrainingIsolation(t)
     T.window_end_time = T.window_start_time+2;
     T.window_start_time(2) = T.window_start_time(1)+1;
     T.window_end_time(2) = T.window_end_time(1)+1;
-    cfg = execution.epochOptions();
+    cfg = execution.options(struct(), "epoch");
     r = embedding.splitRegistry(T, cfg.cv);
     t.verifyEqual(r.groups(1), r.groups(2));
     t.verifyEqual(r.outerFoldId(1), r.outerFoldId(2));
@@ -221,7 +221,7 @@ function testUnavailableWindowKeepsExclusions(t)
     for j = 1:numel(s.events)
         s.events{j}.reachOnset = NaN;
     end
-    cfg = execution.epochOptions();
+    cfg = execution.options(struct(), "epoch");
     cfg.populations = "PM";
     cfg.fitEpochs = cfg.fitEpochs(3);
     directory = tempname;

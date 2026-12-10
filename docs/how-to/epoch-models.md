@@ -13,7 +13,7 @@ ALLneurons requires both areas and verified simultaneous trial observations. A m
 ## Run all three contexts
 
 ```matlab
-cfg = execution.epochOptions();
+cfg = execution.options(struct(), "epoch");
 cfg.methods = "PCA"; % Also accepts "FA" and "GPFA"; inspect numerical diagnostics.
 cfg.populations = ["PM", "S1", "ALLneurons"];
 cfg.cv.OutcomeFallback = 'grouped'; % Explicit choice for rare-outcome sessions.
@@ -37,7 +37,7 @@ Change `fitEpochs` to the pre-reach descriptor to obtain the reverse cross-epoch
 ```matlab
 cfg.condition = 'Success'; % Or 'Failure'; separate within-condition CV.
 cfg.cv.Mode = 'chronological'; % Requires actual verified acquisition order.
-plans = execution.epochSensitivityConfigs(execution.epochOptions(), 1:8);
+plans = execution.epochSensitivityConfigs(execution.options(struct(), "epoch"), 1:8);
 for ii = 1:numel(plans)
     execution.runEpochs(sessions, fullfile(newSensitivityRoot, plans(ii).name), plans(ii).config);
 end

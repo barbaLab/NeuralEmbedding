@@ -1,6 +1,6 @@
 # Epoch run schema 1
 
-Entry points: `execution.epochOptions`, `execution.runEpochs`, `execution.epochSensitivityConfigs`, `datareader.populationView`, `datareader.epochMask`. See the [recipe](../how-to/epoch-models.md).
+Entry points: `execution.options` section `"epoch"`, `execution.runEpochs`, `execution.epochSensitivityConfigs`, `datareader.populationView`, `datareader.epochMask`. See the [recipe](../how-to/epoch-models.md).
 
 The output directory must not exist. `inputs.mat` stores supplied sessions and resolved configuration. `record_NNNN.mat` is an immutable combination artifact; `run.mat` is an atomically replaced progress/summary record. No earlier run is reused or overwritten. Interrupted runs retain completed combination artifacts; automatic continuation of unfinished runs is not yet implemented.
 

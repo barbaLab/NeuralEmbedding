@@ -17,5 +17,5 @@ function model = withInferenceOptions(model, overrides)
     for f = string(fieldnames(overrides))'
         merged.(f) = overrides.(f);
     end
-    model.options.gpfaBackend = embedding.gpfaBackendOptions(merged);
+    model.options.gpfaBackend = embedding.options(merged, "gpfaBackend");
 end

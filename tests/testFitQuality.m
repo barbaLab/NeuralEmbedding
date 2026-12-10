@@ -287,6 +287,6 @@ end
 %% Backend option
 
 function testMinTimescaleOptionIsValidated(t)
-    t.verifyEqual(embedding.gpfaBackendOptions().minTimescaleMs, 0);
-    t.verifyError(@()embedding.gpfaBackendOptions(struct('minTimescaleMs', -1)), ?MException);
+    t.verifyEqual(embedding.options(struct(), "gpfaBackend").minTimescaleMs, 0);
+    t.verifyError(@()embedding.options(struct('minTimescaleMs', -1), "gpfaBackend"), ?MException);
 end

@@ -8,7 +8,7 @@ function plans = epochSensitivityConfigs(cfg, seeds)
     if nargin < 2
         seeds = 1:8;
     end
-    cfg = execution.epochOptions(cfg);
+    cfg = execution.options(cfg, "epoch");
     plans = struct('name', {}, 'config', {});
     for duration = [.3 .5 .8 Inf]
         p = cfg;

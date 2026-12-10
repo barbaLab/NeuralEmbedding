@@ -21,7 +21,7 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
     assert(~options.SharedGPU || (options.Concurrency && options.RequireCUDA), ...
         'validation:Options', 'SharedGPU requires Concurrency=true and RequireCUDA=true.');
     if options.Concurrency
-        execution.gpfaOptions(struct('GPUDevices', options.GPUDevices));
+        execution.options(struct('GPUDevices', options.GPUDevices), "gpfa");
     end
     assert(strcmp(pwd, root), 'validation:Root', 'Run from the repository root.');
     assert(~isfolder(outputDir) && ~isfile(outputDir), 'validation:Output', 'Use a new output directory.');

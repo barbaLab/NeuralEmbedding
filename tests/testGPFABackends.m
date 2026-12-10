@@ -17,7 +17,7 @@ function testMethodOptions(t)
     t.verifyEqual(p.gpfaBackend.precision, 'float64');
     t.verifyTrue(all(ismember({'GPFA_BLOCKINV', 'GPFA_MGPLVM', 'GPFA_FREQUENCY'}, embedding.methods())));
     t.verifyError(@()embedding.options(struct('gpfaBackend', struct('misspelled', 1))), 'embedding:BackendOptions');
-    t.verifyError(@()embedding.gpfaBackendOptions(struct('device', 'other')), 'embedding:BackendOptions');
+    t.verifyError(@()embedding.options(struct('device', 'other'), "gpfaBackend"), 'embedding:BackendOptions');
 end
 
 function testTrialAndRankGuards(t)

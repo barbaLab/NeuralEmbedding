@@ -13,15 +13,15 @@ function testAdmissionBackfillsAnotherDeviceAndCPU(t)
 end
 
 function testExplicitSharedGPUAndOneSchedulingLayer(t)
-    p = execution.gpfaOptions();
+    p = execution.options(struct(), "gpfa");
     t.verifyEqual(p.MaxFitsPerGPU, 1);
-    p = execution.gpfaOptions(struct('ExecutionMode', 'cohort', 'GPUDevices', [1 0], 'MaxFitsPerGPU', 2));
+    p = execution.options(struct('ExecutionMode', 'cohort', 'GPUDevices', [1 0], 'MaxFitsPerGPU', 2), "gpfa");
     t.verifyEqual(p.GPUDevices, [1 0]);
     t.verifyEqual(p.MaxFitsPerGPU, 2);
-    t.verifyError(@()execution.gpfaOptions(struct('GPUDevices', [0 0])), 'execution:GPFAOptions');
-    t.verifyError(@()execution.gpfaOptions(struct('MaxWorkers', 1, 'MaxInFlight', 2)), 'execution:GPFAOptions');
-    t.verifyError(@()execution.gpfaOptions(struct('RetryFailed', true)), 'execution:GPFAOptions');
-    t.verifyError(@()execution.gpfaOptions(struct('Resume', true)), 'execution:GPFAOptions');
+    t.verifyError(@()execution.options(struct('GPUDevices', [0 0]), "gpfa"), 'execution:GPFAOptions');
+    t.verifyError(@()execution.options(struct('MaxWorkers', 1, 'MaxInFlight', 2), "gpfa"), 'execution:GPFAOptions');
+    t.verifyError(@()execution.options(struct('RetryFailed', true), "gpfa"), 'execution:GPFAOptions');
+    t.verifyError(@()execution.options(struct('Resume', true), "gpfa"), 'execution:GPFAOptions');
 end
 
 function testWorkerFailureRetainsFoldIdentityWithoutFitting(t)
