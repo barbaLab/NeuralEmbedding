@@ -10,7 +10,7 @@ function a = points(in, p, needVelocity)
         cachedKeys = strings(0, 1);
         cachedPoints = {};
     end
-    key = metrics.hash({in.trials, p.Window, p.PoolConditions, p.AdditionalSmoothingSeconds, needVelocity});
+    key = performance.serializedHash({in.trials, p.Window, p.PoolConditions, p.AdditionalSmoothingSeconds, needVelocity});
     hit = find(cachedKeys == key, 1);
     if ~isempty(hit)
         a = cachedPoints{hit};

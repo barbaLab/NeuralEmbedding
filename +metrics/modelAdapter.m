@@ -6,7 +6,7 @@ function a = modelAdapter(model)
         'canTransformNewTrials', false, 'canInferCausally', false, 'canMapToObservationGeometry', false);
     a = struct('capabilities', cap, 'C', [], 'R', [], 'K0', [], 'unitIDs', strings(0, 1), ...
         'scale', [], 'observationTransform', 'unspecified', 'parameterCoordinates', 'native', ...
-        'latentTransform', [], 'fitHash', metrics.hash(model), 'sharedLoadingConstraintID', "");
+        'latentTransform', [], 'fitHash', performance.serializedHash(model), 'sharedLoadingConstraintID', "");
     if isempty(model)
         return;
     end

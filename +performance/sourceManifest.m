@@ -1,5 +1,8 @@
 function manifest = sourceManifest(root)
 % SOURCEMANIFEST Exact file hashes and portable paths for maintained sources.
+    if nargin < 1
+        root = fileparts(fileparts(mfilename('fullpath')));
+    end
     files = performance.internal.sourceFiles(root);
     paths = strings(numel(files), 1);
     hashes = paths;

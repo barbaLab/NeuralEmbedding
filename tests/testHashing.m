@@ -25,10 +25,10 @@ function testSerializationRetained(t)
         table([1; 2], ["a"; "b"]), sparse(eye(3)), {"nested", complex(1, 2)}};
     for ii = 1:numel(values)
         writeBytes(file, getByteStreamFromArray(values{ii}));
-        t.verifyEqual(metrics.hash(values{ii}), performance.fileHash(file));
+        t.verifyEqual(performance.serializedHash(values{ii}), performance.fileHash(file));
     end
-    t.verifyNotEqual(metrics.hash(single(1)), metrics.hash(double(1)));
-    t.verifyNotEqual(metrics.hash([1 2]), metrics.hash([1; 2]));
+    t.verifyNotEqual(performance.serializedHash(single(1)), performance.serializedHash(double(1)));
+    t.verifyNotEqual(performance.serializedHash([1 2]), performance.serializedHash([1; 2]));
     t.verifyEqual(performance.hash(struct('b', 2, 'a', 1)), ...
         performance.hash(struct('a', 1, 'b', 2)));
 end
@@ -52,7 +52,7 @@ function testRejectsIncompatibleDependencyAfterPathChange(t)
         'error(''fixture:LegacyDataHash'', ''Native hashing unavailable.'');\n' ...
         'end\n'])));
     t.applyFixture(matlab.unittest.fixtures.PathFixture(fixture.Folder));
-    t.verifyError(@()metrics.hash(1), 'performance:DataHash');
+    t.verifyError(@()performance.serializedHash(1), 'performance:DataHash');
 end
 
 function testEnvironmentRecordsLogicalProcessors(t)

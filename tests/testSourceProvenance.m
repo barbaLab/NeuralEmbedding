@@ -3,14 +3,14 @@ function tests = testSourceProvenance
 end
 
 function testMaintainedRuntimeCoverage(t)
-    manifest = embedding.sourceManifest();
+    manifest = performance.sourceManifest();
     required = ["python/ne_gpfa_bridge/blockinv_backend.py", ...
         "python/ne_gpfa_bridge/mgplvm_backend.py", "python/ne_gpfa_bridge/dependency-lock.json", ...
         "python/requirements-gpfa.txt", "external/fast-mdlag/NE_SOURCE_LOCK.json", ...
         "external/fast-mdlag/mDLAG/core_mdlag/em_mdlag_freq.m"];
     t.verifyTrue(all(ismember(required, manifest.path)));
     t.verifyFalse(any(contains(manifest.path, [".gpfa-dev/", "deprecated/", "__pycache__/"]), 'all'));
-    t.verifyEqual(metrics.sourceRevision(), metrics.hash(manifest));
+    t.verifyEqual(performance.sourceRevision(), performance.serializedHash(manifest));
 end
 
 function testRuntimeMutationsInvalidateRevision(t)
@@ -23,13 +23,13 @@ function testRuntimeMutationsInvalidateRevision(t)
         writeText(fullfile(root, name), 'initial source');
     end
     writeText(fullfile(root, '.gpfa-dev', 'inspection.m'), 'ignored');
-    baseline = performance.internal.sourceRevision(root);
+    baseline = performance.sourceRevision(root);
     writeText(fullfile(root, '.gpfa-dev', 'inspection.m'), 'ignored edits must not invalidate');
-    t.verifyEqual(performance.internal.sourceRevision(root), baseline);
+    t.verifyEqual(performance.sourceRevision(root), baseline);
     for name = names
-        before = performance.internal.sourceRevision(root);
+        before = performance.sourceRevision(root);
         writeText(fullfile(root, name), 'changed runtime source plus extra bytes');
-        t.verifyNotEqual(performance.internal.sourceRevision(root), before);
+        t.verifyNotEqual(performance.sourceRevision(root), before);
     end
 end
 

@@ -88,6 +88,6 @@ function e = environment()
         catch
         end
     end
-    e.sourceManifest = embedding.sourceManifest();
+    e.sourceManifest = performance.sourceManifest();
     e.sourceManifestHash = performance.hash(e.sourceManifest);
 end

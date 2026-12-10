@@ -2,7 +2,7 @@ function manifest = source(cfg)
 % source Hash repository code and explicitly declared external engine files.
 %   Callback implementation and engineFiles join the normal source manifest.
 %   Additional external dependencies must be declared in engineFiles.
-    manifest = embedding.sourceManifest();
+    manifest = performance.sourceManifest();
     if ~isfield(cfg, 'engine')
         return;
     end

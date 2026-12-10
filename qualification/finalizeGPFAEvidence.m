@@ -1,6 +1,6 @@
 function record = finalizeGPFAEvidence(outputDir, record)
 % FINALIZEGPFAEVIDENCE Detect mid-run source edits and checksum saved artifacts.
-    assert(strcmp(record.sourceRevision, metrics.hash(embedding.sourceManifest())), ...
+    assert(strcmp(record.sourceRevision, performance.serializedHash(performance.sourceManifest())), ...
         'validation:SourceChanged', 'Source changed during validation; use a new output directory and rerun.');
     files = dir(fullfile(outputDir, '**', '*'));
     files = files(~[files.isdir]);

@@ -105,7 +105,7 @@ function prepared = prepareFold(D, method, p, foldMeta)
     % on every fit. Explicitly prepared folds carry a full provenance identity.
     key = "";
     if ~isempty(fieldnames(foldMeta))
-        key = performance.hash({D, parameters, foldMeta, metrics.sourceRevision(), version});
+        key = performance.hash({D, parameters, foldMeta, performance.sourceRevision(), version});
     end
     prepared = struct('schemaVersion', 1, 'method', method, 'parameters', parameters, ...
         'model', model, 'Y', {Y}, 'y', y, 'rawTrials', {D}, 'numericalRank', numericalRank, ...

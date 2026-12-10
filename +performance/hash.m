@@ -1,6 +1,6 @@
 function h = hash(value)
 % HASH Canonical struct field ordering, preserving array, table and ID order.
-    h = metrics.hash(canonical(value));
+    h = performance.serializedHash(canonical(value));
 end
 function x = canonical(x)
     if isstruct(x)
