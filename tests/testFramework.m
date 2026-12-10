@@ -146,7 +146,7 @@ function testArchiveExcludedFromRuntime(t)
     t.verifyEmpty(which('datareader.convert.Cell'));
     t.verifyEmpty(which('embedding.MCCA'));
     t.verifyEmpty(which('metrics.Arclength'));
-    manifest = embedding.sourceManifest();
+    manifest = performance.sourceManifest();
     t.verifyFalse(any(startsWith(manifest.path, "deprecated")));
     t.verifyTrue(any(contains(manifest.path, "datareader")));
 end

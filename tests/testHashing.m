@@ -25,12 +25,26 @@ function testSerializationRetained(t)
         table([1; 2], ["a"; "b"]), sparse(eye(3)), {"nested", complex(1, 2)}};
     for ii = 1:numel(values)
         writeBytes(file, getByteStreamFromArray(values{ii}));
-        t.verifyEqual(metrics.hash(values{ii}), performance.fileHash(file));
+        t.verifyEqual(performance.hash(values{ii}, FieldOrder="asGiven"), performance.fileHash(file));
     end
-    t.verifyNotEqual(metrics.hash(single(1)), metrics.hash(double(1)));
-    t.verifyNotEqual(metrics.hash([1 2]), metrics.hash([1; 2]));
+    t.verifyNotEqual(performance.hash(single(1), FieldOrder="asGiven"), performance.hash(double(1), ...
+        FieldOrder="asGiven"));
+    t.verifyNotEqual(performance.hash([1 2], FieldOrder="asGiven"), performance.hash([1; 2], ...
+        FieldOrder="asGiven"));
     t.verifyEqual(performance.hash(struct('b', 2, 'a', 1)), ...
         performance.hash(struct('a', 1, 'b', 2)));
+end
+
+function testFieldOrderOption(t)
+% Sorted is the default and ignores field order, also inside cells; asGiven
+% hashes the serialization unchanged; other values are rejected.
+    b = struct('b', 2, 'a', 1);
+    a = struct('a', 1, 'b', 2);
+    t.verifyEqual(performance.hash({b}), performance.hash({a}));
+    t.verifyEqual(performance.hash(b), performance.hash(b, FieldOrder="sorted"));
+    t.verifyNotEqual(performance.hash(b, FieldOrder="asGiven"), performance.hash(a, FieldOrder="asGiven"));
+    t.verifyEqual(performance.hash(b), performance.hash(a, FieldOrder="asGiven"));
+    t.verifyError(@()performance.hash(b, FieldOrder="random"), 'MATLAB:validators:mustBeMember');
 end
 
 function testNativeFallback(t)
@@ -52,7 +66,7 @@ function testRejectsIncompatibleDependencyAfterPathChange(t)
         'error(''fixture:LegacyDataHash'', ''Native hashing unavailable.'');\n' ...
         'end\n'])));
     t.applyFixture(matlab.unittest.fixtures.PathFixture(fixture.Folder));
-    t.verifyError(@()metrics.hash(1), 'performance:DataHash');
+    t.verifyError(@()performance.hash(1, FieldOrder="asGiven"), 'performance:DataHash');
 end
 
 function testEnvironmentRecordsLogicalProcessors(t)

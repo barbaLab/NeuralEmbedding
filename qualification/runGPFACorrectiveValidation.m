@@ -59,7 +59,7 @@ function summary = runGPFACorrectiveValidation(outputDir, pythonExe, realSource,
         'failed', sum([tests.Failed]), 'incomplete', sum([tests.Incomplete]));
     assert(summary.failed == 0 && summary.incomplete == 0, 'validation:Tests', ...
         'Inspect matlab-tests.csv before accepting this source snapshot.');
-    manifest = embedding.sourceManifest();
+    manifest = performance.sourceManifest();
     analysis = struct([]);
     for ii = 1:height(manifest)
         file = manifest.path(ii);

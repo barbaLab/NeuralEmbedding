@@ -67,7 +67,7 @@ function testFrequencyRecoveryAndReplay(t)
     t.verifyTrue(m.backendInfo.sourceVerified);
     t.verifyFalse(m.backendInfo.mexUsed);
     t.verifyNotEmpty(m.backendInfo.sourceLockSha256);
-    t.verifyEqual(m.backendInfo.sourceRevision, metrics.sourceRevision());
+    t.verifyEqual(m.backendInfo.sourceRevision, performance.sourceRevision());
     t.verifyEqual(m.backendState.D, zeros(1, 3));
     t.verifyEqual(numel(m.backendState.yDims), 1);
     r2 = embedding.infer(m, D([4 1]), [], p.unitIds);

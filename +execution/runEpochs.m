@@ -16,9 +16,10 @@ function run = runEpochs(sessions, outputDirectory, cfg)
         gitCommit = 'unavailable';
     end
     run = struct('schemaVersion', 1, 'status', "exploratory", 'config', cfg, ...
-        'gitCommit', strtrim(gitCommit), 'sourceRevision', metrics.sourceRevision(), 'matlabVersion', version, ...
-        'inputHash', metrics.hash(sessions), 'configHash', metrics.hash(cfg), ...
-        'codeManifest', embedding.sourceManifest(), 'records', {{}}, 'errors', {{}});
+        'gitCommit', strtrim(gitCommit), 'sourceRevision', performance.sourceRevision(), 'matlabVersion', version, ...
+        'inputHash', performance.hash(sessions, FieldOrder="asGiven"), ...
+        'configHash', performance.hash(cfg, FieldOrder="asGiven"), ...
+        'codeManifest', performance.sourceManifest(), 'records', {{}}, 'errors', {{}});
     execution.writeAtomic(fullfile(outputDirectory, 'inputs.mat'), struct('sessions', sessions, 'cfg', cfg));
     for j = 1:numel(sessions)
         for population = string(cfg.populations(:))'
@@ -100,7 +101,8 @@ function record = analyze(record, view, session, cfg)
         record.validation = cv;
         record.trialManifest = T;
         record.eventAnnotations = session.events(T.source_index);
-        record.splitReuseIdentity = metrics.hash({T.sample_id, registry.outerFoldId, registry.innerFoldId});
+        record.splitReuseIdentity = performance.hash({T.sample_id, registry.outerFoldId, ...
+            registry.innerFoldId}, FieldOrder="asGiven");
         outerRecords = find(cv.summary.stage == "outer")';
         record.heldout = cell(numel(outerRecords), 1);
         for ii = 1:numel(outerRecords)
@@ -127,9 +129,10 @@ function record = analyze(record, view, session, cfg)
                         input{k} = D{test(k)}(:, mask);
                         time{k} = view.time(mask);
                     end
-                    frozen = metrics.hash(q.model);
+                    frozen = performance.hash(q.model, FieldOrder="asGiven");
                     inference = embedding.infer(q.model, input, [], p.unitIds);
-                    assert(metrics.hash(q.model) == frozen, 'execution:FrozenModel', 'Inference changed parameters.');
+                    assert(performance.hash(q.model, FieldOrder="asGiven") == frozen, ...
+                        'execution:FrozenModel', 'Inference changed parameters.');
                     h.trialManifest = T(test, :);
                     h.fitTrialIDs = T.sample_id(cv.outerFoldId ~= q.fold);
                     h.numericalDiagnostics = embedding.epochDiagnostics(q.model, ...

@@ -36,7 +36,7 @@ function run = runGPFATasks(tasks, options)
     planHash = "";
     if strlength(opts.CheckpointDirectory) > 0
         % Identity hashes guard resumed checkpoints; without one they only cost time.
-        sourceHash = performance.hash(embedding.sourceManifest());
+        sourceHash = performance.hash(performance.sourceManifest());
         planHash = performance.hash({tasks, sourceHash, identityOptions, runtime});
     end
     records = cell(numel(tasks), 1);
