@@ -69,7 +69,7 @@ T = reporting.fitQualityTable(qualities, labels);   % labels: table of Animal, S
 reporting.plotQualityCohort(T, 'GroupBy', "Phase");
 ```
 
-An imbalance of flagged fits between groups (for example more post-lesion flags) is a finding about the data and the method. Report it; do not repair it by dropping sessions.
+An imbalance of flagged fits between groups (for example more flags after an intervention) is a finding about the data and the method. Report it; do not repair it by dropping sessions.
 
 ## Limits
 

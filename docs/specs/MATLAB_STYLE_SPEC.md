@@ -210,7 +210,7 @@ This section governs scientific code; it does not turn a style task into a new a
 
 Document the quantity actually computed: its observation level, denominator, window, units, exclusions, aggregation, normalization, and alignment. Distinguish an event count, trial probability, mean rate, geometric measure, and model score. Keep animal, session, unit, trial, and time-bin identifiers available through transformations.
 
-For R03, the current charter, decision records, and validated numerical outputs govern scientific definitions and analysis status. Legacy scripts used for style are not authoritative results. Do not infer endpoint definitions or scientific validity from a variable name or old comment. If authoritative records are unavailable, describe operational behaviour and state the unresolved interpretation.
+For a study application, the study's current charter, decision records, and validated numerical outputs govern scientific definitions and analysis status. Legacy scripts used for style are not authoritative results. Do not infer endpoint definitions or scientific validity from a variable name or old comment. If authoritative records are unavailable, describe operational behaviour and state the unresolved interpretation.
 
 When implementing analyses, respect the documented biological replicate and dependence structure. Hold out complete animals for prediction across animals; fit preprocessing and feature selection within the training data. A style pass must not change models, comparisons, multiplicity, smoothing, trial selection, latent dimension, scaling, alignment, or missing-data rules.
 

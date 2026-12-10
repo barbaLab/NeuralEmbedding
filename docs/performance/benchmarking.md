@@ -20,6 +20,6 @@ Start with a new output directory and the documented public [performance_workflo
 3. Compare reference and one explicit candidate on identical data. Warm both; repeat at least the runner's documented repetitions. Separately time cold startup, fitting, prediction, metric computation, hashing/serialization and end-to-end execution.
 4. Require structural equality of IDs/masks/folds/statuses and scientifically justified numerical tolerances before interpreting speed. Use [compareResults](../../+performance/compareResults.m); inspect discrepancies, not only its pass flag.
 5. Save raw repeated timings and variation, numerical comparison, environment, configuration and reconstruction command. Measure peak process/worker RAM explicitly or keep it labelled unmeasured; do not substitute [estimateMemory](../../+performance/estimateMemory.m).
-6. For scaling, distinguish fixed-workload strong scaling from workload-per-worker weak scaling. Include communication, filesystem contention and failure/resource limits. Do not extrapolate a synthetic kernel result to R03 throughput.
+6. For scaling, distinguish fixed-workload strong scaling from workload-per-worker weak scaling. Include communication, filesystem contention and failure/resource limits. Do not extrapolate a synthetic kernel result to real cohort throughput.
 
 Gate: a backend-default proposal needs representative performance plus parity evidence, a compatibility review and an ADR. A faster execution with a changed estimand is not an acceptable optimization result.

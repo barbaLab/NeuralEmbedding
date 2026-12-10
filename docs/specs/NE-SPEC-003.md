@@ -24,13 +24,13 @@ This is an actionable change specification for a developer or coding agent. **Im
 - [`docs/project/MATLAB_STYLE_SPEC.md`](MATLAB_STYLE_SPEC.md) — authoritative guide for all new or modified MATLAB layout, naming, function help blocks, comments, error handling, examples, tests and scope control. Follow surrounding coherent file style when appropriate. Comments should explain data layout, units, assumptions and decisions rather than narrate syntax. Do **not** use the existing NeuralEmbedding source as evidence of the author's personal style.
 - [`docs/project/SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md`](SCIENTIFIC_SOFTWARE_DEVELOPMENT_SPEC.md) — architectural decisions, method specifications, test layers, run provenance, release gates and documentation policy. In particular, distinguish **software verification**, **numerical validity**, **held-out predictive validity**, and **scientific construct validity**.
 - [`docs/architecture/object-lifecycle.md`](../architecture/object-lifecycle.md), [`docs/reference/data-formats.md`](../reference/data-formats.md), [`docs/methods/held-out-validation.md`](../methods/held-out-validation.md), [`docs/science/questions.md`](../science/questions.md), and [`docs/project/roadmap.md`](../project/roadmap.md).
-- For R03 applications, the separately maintained R03 Scientific and Analysis Charter and its current decision records determine estimands and inferential claims; a working software example is not a manuscript result.
+- For study applications, the study's separately maintained scientific and analysis charter and its current decision records determine estimands and inferential claims; a working software example is not a manuscript result.
 
 No new hidden defaults, historical-model migrations, biological inclusion rules or automatic internet dependency installs. If a decision alters the observable API, model identity, metric definition or validation population, document it through an ADR and regression tests.
 
 ## 1. Motivation and objective
 
-**User problem.** Today `embedding.fit`/`embedding.crossValidate` produce explicit models and diagnostics, whereas `NeuralEmbedding` retains models, trajectories, selections and plots for interactive use. R03 `execution.analyzeSessionArea` produces `record.models.(METHOD).model`, `.inference`, `.selection` and `record.validation`, but does not attach them to a `NeuralEmbedding` object. Re-running `findEmbedding` merely to obtain plots risks a different fit. Validation values can be exported, yet they lack a standard, honest graphical report.
+**User problem.** Today `embedding.fit`/`embedding.crossValidate` produce explicit models and diagnostics, whereas `NeuralEmbedding` retains models, trajectories, selections and plots for interactive use. `execution.analyzeSessionArea` produces `record.models.(METHOD).model`, `.inference`, `.selection` and `record.validation`, but does not attach them to a `NeuralEmbedding` object. Re-running `findEmbedding` merely to obtain plots risks a different fit. Validation values can be exported, yet they lack a standard, honest graphical report.
 
 **Target workflow:**
 
@@ -54,7 +54,7 @@ Canonical counts + verified IDs / source manifest
 
 **Success means:** a user can run a validated functional or cohort pipeline once, reconstruct an interactive object using the **same model**, save/load it, inspect validation without re-running CV, and generate standardized `gramm` figure panels using frozen records. A single call may initiate *new* CV when explicitly requested; reporting never triggers model fitting.
 
-**Non-goals:** rewriting PCA/FA/GPFA; replacing nested CV; adding new neural or behaviour metrics; treating CV folds as biological animals; converting exploratory R03 results into confirmatory findings; implementing historical unsupported CCA/MCCA; GUI development; changing MATLAB's serialization format or supporting every historic object schema.
+**Non-goals:** rewriting PCA/FA/GPFA; replacing nested CV; adding new neural or behaviour metrics; treating CV folds as biological animals; converting exploratory study results into confirmatory findings; implementing historical unsupported CCA/MCCA; GUI development; changing MATLAB's serialization format or supporting every historic object schema.
 
 ## 2. Verified starting state: code contracts and gaps
 
@@ -140,7 +140,7 @@ For `model` vs `record` full-data/fold ambiguity, default to **reject** fold mod
 
 - Exactly one selected area per invocation. Derive selected trial counts from `P` and identity/group metadata from `TrialIds`, `GroupIds` or a verified `splitRegistry`; pass existing `embedding.options(..., "cv")` and `embedding.crossValidate` without reimplementing CV.
 - Expose all fit/split options explicitly through the existing options factory; do not use the object's current fitted model or its learned transforms inside CV folds. Independent CV must learn all preprocessing and dimension selection on its own training data.
-- Require an explicit split policy. If only synthetic row IDs or unknown overlap provenance are available, classify the result as **provisional** and emit a clear warning; do not silently claim leakage-safe independent trials. R03 should normally consume an audited split registry.
+- Require an explicit split policy. If only synthetic row IDs or unknown overlap provenance are available, classify the result as **provisional** and emit a clear warning; do not silently claim leakage-safe independent trials. Study cohort runs should normally consume an audited split registry.
 - Return the original `crossValidate` struct without lossy reduction; store it alongside its source identity, per-area key, scope, requested method/dimensions, split-registry status/hash, options/config and support counts. Repeated invocations generate distinct records or overwrite only on an explicitly identical content key.
 - Validation **must not** replace the descriptive `Model`/`E` state. Attach/infer on the full-data model and CV can coexist.
 - `attachValidation` should accept a raw `crossValidate` output or a per-area run validation struct. Reject an unlabeled summary `table` as a full record (a table may be admitted as **summary-only**, with an explicit loss-of-details status and disabled rank-coverage plots).
@@ -207,7 +207,7 @@ figs = reporting.plotEmbeddingValidation(report, ...
                "rankCoverage", "fitHealth", "sampling", "provenance"]);
 
 manifest = reporting.exportEmbeddingValidation(report, figs, ...
-    'C:/R03/validation_report_001', ...
+    'C:/study/validation_report_001', ...
     'Formats', ["svg", "pdf", "png"]);
 ```
 
@@ -220,9 +220,9 @@ The manifest must distinguish `executionComplete` from `scientificallyValidated`
 - In nested CV, **outer fold scores** estimate neural prediction on held-out trials/groups; **inner scores** select rank. Compare candidate ranks only on their designated inner data. Never pool inner and outer errors as observations of one process.
 - R² is baseline-relative prediction in transformed-count space; record exactly whether constant or event template is the denominator. `r2Event` may be negative. MSE may not be directly comparable across unequal neuronal variance or preprocessing settings.
 - Do not interpret the most frequently selected rank as intrinsic dimension when candidate rank coverage is unequal or high ranks failed to converge.
-- Show the **animal** as the generally independent replicate for R03 biological comparisons. Session summaries are nested, folds are technical evaluations. Any group CI or statistical test must be external to the plotting layer and supplied as a separate, locked result with its actual estimator, dependence treatment and uncertainty definition.
+- Show the **animal** as the generally independent replicate for biological comparisons. Session summaries are nested, folds are technical evaluations. Any group CI or statistical test must be external to the plotting layer and supplied as a separate, locked result with its actual estimator, dependence treatment and uncertainty definition.
 - Plot outcome/session/sampling composition, errors and negative controls where present. No non-significant result may be labelled "unchanged"; no blank plot may be interpreted as preservation.
-- In the R03 cohort, a grasp-aligned dataset describes the eligible reaching population, not no-attempt trials. Unknown chronological/overlap IDs prevent strong leakage-safety claims.
+- An event-aligned dataset describes the population of trials in which the event occurred, not trials without it. Unknown chronological/overlap IDs prevent strong leakage-safety claims.
 
 ## 5. Existing interactive visualizations: repairs and tests
 
@@ -267,7 +267,7 @@ Order matters: M1/M2 should not depend on `gramm`; M3 table normalization should
 
 Preserve separate synthetic fixtures for (i) unchanged latent signal with altered firing rate or observation noise; (ii) unchanged geometry but timing jitter; (iii) pure latent rotation; (iv) altered task-locked trajectory reproducibility; (v) missing high-rank GPFA convergence; (vi) a high-leverage unit; (vii) outcome-confounded folds and overlapping windows. Use these to check what the report **reveals** and what it cannot infer. A successful graphics test is not evidence of construct validity.
 
-For an R03 demonstration, show animal-level pre/post descriptive summaries, visibly count unmatched animals, report `nAnimals`, `nSessions`, `nFolds`, `nUnits` and trial/group counts separately, and require the existing provenance gates before describing CV as leakage-safe. No new inferential model or biological claim is authorized by this specification.
+For a study demonstration, show animal-level descriptive summaries per phase, visibly count unmatched animals, report `nAnimals`, `nSessions`, `nFolds`, `nUnits` and trial/group counts separately, and require the existing provenance gates before describing CV as leakage-safe. No new inferential model or biological claim is authorized by this specification.
 
 ### 7.3 Definition of done
 
@@ -277,7 +277,7 @@ For an R03 demonstration, show animal-level pre/post descriptive summaries, visi
 - [ ] Nested CV original fold/model/error details preserved; `full-data` selection, `outer score` and `inner tuning` never conflated.
 - [ ] Report tables and figure source data reconcile to both a complete `run` and its `validation.csv` where applicable; differences are flagged, not silently resolved.
 - [ ] Required `gramm` panels make failures, missingness, rank coverage, unit/trial support and provenance legible; plotting uses no model fitting.
-- [ ] R03 summaries show biological animal replication and never use folds as independent observations for uncertainty.
+- [ ] Study summaries show biological animal replication and never use folds as independent observations for uncertainty.
 - [ ] Tests pass (including intentional invalid cases), documentation/ADR and changelog updated in the same PR, run manifest archived with MATLAB/`gramm` versions.
 - [ ] Validation report honestly states what is numerical, predictive, exploratory or biologically inferential; unsatisfied provenance/GPFA numerical gates remain visible.
 
@@ -304,7 +304,7 @@ ne.plot3(20);                              % Inspect saved trajectories.
 save('ne_working.mat', 'ne', '-v7.3');
 ```
 
-For cohort runs, run `execution.*`/R03 once, then call `fromSessionFit` with the **same normalized source session and selected final fit record**, attach `record.validation`, and generate reports from `run`. This avoids a second descriptive fit. Longitudinal animal-level inference consumes locked animal summaries downstream; it is **not** performed by the general-purpose `gramm` reporting layer.
+For cohort runs, run `execution.*` (or a study adapter) once, then call `fromSessionFit` with the **same normalized source session and selected final fit record**, attach `record.validation`, and generate reports from `run`. This avoids a second descriptive fit. Longitudinal animal-level inference consumes locked animal summaries downstream; it is **not** performed by the general-purpose `gramm` reporting layer.
 
 ---
 

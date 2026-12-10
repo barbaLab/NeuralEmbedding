@@ -2,7 +2,7 @@
 
 [Vision](vision.md) · [Methods](../methods/index.md)
 
-These stable IDs organize future work. They are **proposed** questions, formulated during the 2026-10-27 audit; they are not retrospective prespecification of existing R03 analyses. Owner for each: maintainer/scientific lead, to assign. No biological claim is marked validated or locked here.
+These stable IDs organize future work. They are **proposed** questions, formulated during the 2026-10-27 audit; they are not retrospective prespecification of existing study analyses. Owner for each: maintainer/scientific lead, to assign. No biological claim is marked validated or locked here.
 
 | ID and question | Estimand, population and inference unit | Alternatives / falsification | Evidence and next gate |
 |---|---|---|---|
@@ -18,6 +18,6 @@ These stable IDs organize future work. They are **proposed** questions, formulat
 |---|---|---|---|
 | VERIFY-20261027 | SQ-001–003 | [Audit record and machine-readable evidence](../history/documentation-status.md) | Synthetic software verification only; not animal-level inference |
 | Historical metric characterization | SQ-002 | [Existing implementation report](../metrics/IMPLEMENTATION.md), [historical record](../metrics/validation/verification_record.json) | Prior snapshot evidence; numerical/construct controls, not current biological validation |
-| R03 application hypothesis | SQ-004–005 | Study charter/locked analysis records remain outside this repository | Proposed association/prediction questions; no causal mechanism claim authorized by this software |
+| Application hypotheses | SQ-004–005 | Study charters and locked analysis records remain outside this repository | Proposed association/prediction questions; no causal mechanism claim authorized by this software |
 
 For a result-bearing run, add a stable claim/run ID, method version, immutable input/code/config/output references, validation report and status. Include negative/null findings and supersession reasons. No result is promoted because it is statistically significant. See [maintenance and run policy](../project/documentation-maintenance.md).

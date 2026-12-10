@@ -55,7 +55,7 @@ shared policy before geometry metrics and retains acceptance/rejection details i
 the fit audit. Private code stays ignored and travels in a separate private
 transfer payload. Three superseded private wrappers were archived outside code;
 distinct task-structure/epoch entry points and all results remain. See
-[current R03 entry points](../how-to/r03-workstation.md). No validation ran here.
+[current R03 entry points](../how-to/workstation.md). No validation ran here.
 
 Private driver byte SHA-256 for this transfer checkpoint:
 `99615ad1ca858d118cd437e75c81de773b3f313245180e771dc7f30027805a1b`.

@@ -21,11 +21,11 @@ Counts are cells of units × bins nonnegative integer matrices. Time is seconds;
 bin width is milliseconds. Session structs carry `animal`, `session`, `phase`,
 `counts`, `time`, `binWidthMs`, ordered `unitIds`, per-unit `area`, `trialIds`,
 `groupIds`, and optional `conditions`. The generic validator accepts arbitrary
-phase/area labels; R03 prefix interpretation belongs to `r03FromNE`.
+phase/area labels; interpreting session names as phases belongs to a study adapter.
 
 `extract.fromNE` sums adjacent raw samples. Window selection is `[start,end)` on
 their stored timestamps; output timestamps are within-bin sample means, matching
-the existing R03 count extraction. Full trials can differ in length. Trailing
+the stored object timestamps. Full trials can differ in length. Trailing
 incomplete output bins are discarded and counted; an explicit window must contain
 whole output bins. Raw times must be uniform and consistent across a session.
 
@@ -125,12 +125,12 @@ changing the callback alone does not provide that capability.
 The existing scheduler keeps one parallel layer, process worker limits, memory
 estimates, immutable per-job artifacts and source/config/input locks. Resume uses
 the same selections, source and configuration with `execution.Resume=true`.
-Keep output directories outside the checkout, including R03 custom-source copies.
+Keep output directories outside the checkout, including copies of study source.
 Pre-refactor runs have different source identities and require a new namespace.
 
 The scalar `ne.validateEmbedding` and longer reporting names remain callable.
-R03 runner signatures remain; `run.config` now contains generic resolved options,
-while `run.studyConfig` retains the R03 adapter configuration. Native extraction
+`run.config` contains generic resolved options; a study adapter may add its own
+configuration to the run (for example `run.studyConfig`). Native extraction
 retains stored trial/group IDs instead of replacing them with sequential numbers.
 Update consumers that assumed numeric row IDs. The shared fitting/CV numerical
 files are unchanged; runtime equivalence still needs MATLAB verification.

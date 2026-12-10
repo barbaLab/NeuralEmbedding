@@ -31,4 +31,4 @@ Scientific choices remain with the analysis owner: analysis windows, event
 definition, trial/outcome population, neural transform/binning, fixed geometry
 dimension, dimension search range, count-matching rule, neighborhood and epsilon
 sensitivity grids, task epochs, forecast horizons and downstream inferential
-hierarchy. These are not selected from synthetic or R03 lesion significance.
+hierarchy. These are not selected from synthetic results or from the significance of group effects.

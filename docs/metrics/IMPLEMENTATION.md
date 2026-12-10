@@ -3,8 +3,8 @@
 Baseline: repository commit `d54f05f` on `feat/diagnostic_improved`.
 Implementation follows the supplied `NeuralEmbeddings_metrics_implementation_spec.md`
 and extends the current framework. Metric version 1.0.0; input/result schema 1;
-fitted-model schema 2 is retained. No real R03 data were fitted or analyzed for
-this implementation, and no lesion effect or biological inference is reported.
+fitted-model schema 2 is retained. No real study data were fitted or analyzed for
+this implementation, and no group effect or biological inference is reported.
 
 ## Delivered scope
 
@@ -158,8 +158,7 @@ overwritten. Checkpoint resume rejects changed input/configuration/source;
 failed draws are preserved without an automatic retry. Recompute derived
 results for the new metric version rather than relabelling legacy outputs.
 
-The unfilled R03 configuration template identifies the remaining scientific
-decisions. Those choices and any biological run are outside this implementation
+The remaining scientific decisions belong to each study configuration. Those choices and any biological run are outside this implementation
 request. No private neural data were uploaded, published or transmitted.
 
 ## Final installed-repository verification

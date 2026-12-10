@@ -5,7 +5,7 @@ function report = run_kernel_benchmarks(outputDirectory)
 %   and distance prototypes.
 %   Each configuration has a warmup and three timing repetitions. Models,
 %   fixture hashes, parameters and environment are retained for reproduction.
-%   Synthetic timing results do not imply an R03 cohort speedup.
+%   Synthetic timing results do not imply a real cohort speedup.
 %
 %   See also performance.compareResults, run_scaling, embedding.predictUnits.
     assert(~isfolder(outputDirectory), 'performance:LockedOutput', 'Choose a new output directory.');

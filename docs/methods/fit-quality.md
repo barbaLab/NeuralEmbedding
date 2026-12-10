@@ -4,7 +4,7 @@ Status: implemented 2026-12-01, **not yet executed** (authored without MATLAB; r
 
 ## Why
 
-`embedding.fitAcceptance` certifies that an optimizer finished correctly. It does not certify that the result describes the population usefully. In the R03 frequency-GPFA run (`r03_frequency_gpfa_20261126`), 12 of 43 RFA rank-4 fits passed acceptance while one latent was effectively white noise (sub-bin GP timescale, needle-shaped trajectories). The run's own CV already showed warning signs (fold-to-fold score spread about six times larger, rank-4 folds rejected, rank 4 scoring below rank 1), but the analysed full-data fit is a separate optimization that CV never sees, and CV eligibility did not gate metrics.
+`embedding.fitAcceptance` certifies that an optimizer finished correctly. It does not certify that the result describes the population usefully. In one frequency-GPFA cohort run (2026-11-26), 12 of 43 rank-4 fits of one area passed acceptance while one latent was effectively white noise (sub-bin GP timescale, needle-shaped trajectories). The run's own CV already showed warning signs (fold-to-fold score spread about six times larger, rank-4 folds rejected, rank 4 scoring below rank 1), but the analysed full-data fit is a separate optimization that CV never sees, and CV eligibility did not gate metrics.
 
 ## Layers
 
@@ -51,7 +51,7 @@ Selection uses accepted, quality-passing attempts only; unconstrained attempts a
 
 - `reporting.plotFitQuality(quality)`: timescales with floor and window, empirical vs implied roughness, loading participation, private variance vs floor, example native latents.
 - `reporting.plotCVQuality(cv, 'Gate', gate)`: fold scores by rank marked by quality, fold outcome counts, Q9 agreement.
-- `reporting.fitQualityTable` and `reporting.plotQualityCohort(T, 'GroupBy', "Phase")`: sessions-by-checks map and the fraction of flagged fits per group, so an imbalance (for example more flagged post-lesion fits) is visible before any biological comparison.
+- `reporting.fitQualityTable` and `reporting.plotQualityCohort(T, 'GroupBy', "Phase")`: sessions-by-checks map and the fraction of flagged fits per group, so an imbalance (for example more flagged fits after an intervention) is visible before any biological comparison.
 - `NeuralEmbedding.fitQuality(...)` and `NeuralEmbedding.plotDims(...)` on objects.
 
 ## Compatibility and known limits

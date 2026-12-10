@@ -1,7 +1,7 @@
 function plans = epochSensitivityConfigs(cfg, seeds)
 % EPOCHSENSITIVITYCONFIGS Prespecified windows and separate count controls.
 %   Each plan needs its own new output directory. Window choices are not
-%   ranked by lesion differences or behavioural association.
+%   ranked by group differences or behavioural association.
     if nargin < 1
         cfg = struct();
     end

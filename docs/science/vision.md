@@ -10,11 +10,11 @@ The library extracts low-dimensional descriptions of neural count trials and mea
 
 Existing implementations make these quantities available but do not establish that alternatives are generally inadequate or that NeuralEmbedding outperforms other packages. No such comparative evidence was identified in this audit.
 
-## Motivating application: R03
+## Applications
 
-R03 asks whether impairment following focal M1 injury relates to altered task-related organization in spared sensorimotor cortex, and whether those measurements add information beyond anatomy and local activity. This is an application hypothesis to test, not a library axiom. The scientific progression is behaviour, local activity, within-area organization, shared/inter-area organization, and neural–behavioural relationships. CCA/shared-area validation and animal-level behavioural modelling are not delivered by the present core.
+Studies apply the library to questions such as whether behavioural impairment after an intervention relates to altered task-related organization in the recorded populations, and whether those measurements add information beyond anatomy and local activity. Such questions are application hypotheses to test, not library axioms. A typical scientific progression is behaviour, local activity, within-area organization, shared/inter-area organization, and neural–behavioural relationships. CCA/shared-area validation and animal-level behavioural modelling are not delivered by the present core.
 
-For R03, retain the current charter and behavioural decision record outside this library as authorities: conditional retrieval success is primary; reach-attempt probability secondary; overall retrieval supportive. Continuous impairment is preferred. Trial-level neural scores do not create independent animals. This pass uses those definitions for scope only and imports no manuscript effect sizes or new biological findings.
+Each study's charter and decision records, kept outside this library, are the authorities for its endpoints. Trial-level neural scores do not create independent animals. The library imports no manuscript effect sizes or biological findings.
 
 ## Proposed development objectives
 

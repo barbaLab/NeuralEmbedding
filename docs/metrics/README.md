@@ -3,7 +3,7 @@
 This layer implements the supplied metrics specification inside the existing
 `+metrics` package and the `NeuralEmbedding` object. It uses the revised
 `embedding.fit` / `embedding.infer` backends. It does not create an alternative
-embedding framework or conduct animal-level lesion inference.
+embedding framework or conduct animal-level group inference.
 
 ## Start here
 
@@ -18,9 +18,8 @@ metrics.export({result},'a_new_output_directory');
 ```
 
 Run `examples/metrics_synthetic.m` for an end-to-end example with all ten P0/P1
-metrics. `custom/r03_metrics_config.m` is an unfilled scientific configuration
-template in the ignored local folder; run `setupNeuralEmbedding` to enable it. Its counts, windows, dimensions and task labels must be prespecified.
-No real R03 analysis is run by either file.
+metrics. A study using them must prespecify counts, windows, dimensions and task
+labels in its own configuration. The example runs no real-data analysis.
 
 ## Contracts
 
@@ -124,7 +123,7 @@ Optional parfor batches contain eight draws; only the client writes checkpoints.
 Resume checks input/configuration identity and schedules only unfinished draws.
 Failures remain saved and are **not automatically retried**. Set a new output
 checkpoint for a changed configuration. Draw distributions/paired contrasts are
-technical sensitivity, not animal-population confidence intervals. No lesion
+technical sensitivity, not animal-population confidence intervals. No group-comparison
 P values, biological endpoint selection or multiplicity adjustment is performed.
 
 ## Compatibility, limits and reference status

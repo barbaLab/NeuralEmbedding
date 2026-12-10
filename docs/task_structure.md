@@ -1,6 +1,6 @@
 # Provenance and observation-space task structure
 
-This increment implements P0.1–P0.3 and P1.1/P1.3 of the R03 NeuralDynamics v1 specification. It does not complete numerical rescue, frozen transfer, residual cross-area prediction, CCA or animal-level inference. Successful software tests do not release those scientific gates.
+This increment implements P0.1–P0.3 and P1.1/P1.3 of the NeuralDynamics v1 specification. It does not complete numerical rescue, frozen transfer, residual cross-area prediction, CCA or animal-level inference. Successful software tests do not release those scientific gates.
 
 ## Contracts and compatibility
 
@@ -18,7 +18,7 @@ Existing count orientation remains **units × bins**, in trial cells. Numeric in
 
 Requested K is reduced only for independent-group support, with an exported reason. An unsupported inner plan stays unsupported. Every inner training/test group is contained in outer training. `registryFolds` checks registry integrity, complete key populations and group containment; trial metadata must agree with the shared registry. Exported `folds.csv` contains levels, parent outer folds, keys, roles, outcomes and seeds. Actual independent groups, trial counts and class composition are archived with each estimate.
 
-Development defaults are **2 training groups, 1 test group and 1 group in each independent training half**. These are the smallest useful computational checks, not adequate biological replication or a locked class-support policy. They are explicit in the private configuration and public options. Increase and assess their sensitivity before a scientific release. Count controls use the smaller QC-eligible native-area count, without an arbitrary trial cap; repetition count and seeds are explicit. There is no global cross-session count matching and no automatic outcome balancing.
+Development defaults are **2 training groups, 1 test group and 1 group in each independent training half**. These are the smallest useful computational checks, not adequate biological replication or a locked class-support policy. They are explicit in the public options. Increase and assess their sensitivity before a scientific release. Count controls use the smaller QC-eligible native-area count, without an arbitrary trial cap; repetition count and seeds are explicit. There is no global cross-session count matching and no automatic outcome balancing.
 
 ## Metric definitions
 
@@ -40,21 +40,10 @@ Per-fold, per-trial, per-time, per-unit, per-area and training-half records are 
 
 Generic usage is shown in `examples/task_reliability_workflow.m`. The existing metric dispatcher supports `metrics.evaluate(metrics.fromEnsemble(view),'taskReliability',options)` with `SplitRegistry` and `TaskOptions`. A fitted full-data embedding is never needed. When using registry-backed latent CV, pass native compound unit IDs in `fitOptions.unitIds` explicitly.
 
-Private R03 entry point:
+`execution.runTaskStructure(sessions, outputDirectory, options)` runs the cohort. A study adapter should normalize each saved object independently, so metadata availability can be audited before longitudinal matching, and retain all stored trials. Source-file identity/digest, resolved inputs, source snapshot, configuration, runtime/hardware, keyed job records and SHA-256 completion markers are preserved in a **new** release directory. A changed code/input/config hash requires a different release; corrupt completed artifacts are rejected. Summary CSV regeneration reads completed records rather than refitting. Each result CSV links invariant metadata through input/config/code/run hashes and the shared split hash.
 
-```matlab
-setupNeuralEmbedding;
-cfg = r03DynamicsConfig();          % audit_only; no neural score fitting
-run = run_R03_neuraldynamics('NEW_OUTPUT_DIRECTORY', cfg);
-% Or supply normalized sessions with authoritative trial/unit manifests:
-cfg.Profile = 'validation_smoke';
-run = run_R03_neuraldynamics('ANOTHER_NEW_DIRECTORY', cfg, sessions);
-```
-
-`custom/` remains ignored by Git. The new R03 adapter normalizes each saved object independently so metadata availability can be audited before longitudinal matching. It retains all stored trials rather than reproducing legacy count matching. Source-file identity/digest, resolved inputs, source snapshot, configuration, runtime/hardware, keyed job records and SHA-256 completion markers are preserved in a **new** release directory. A changed code/input/config hash requires a different release; corrupt completed artifacts are rejected. Summary CSV regeneration reads completed records rather than refitting. Each result CSV links invariant metadata through input/config/code/run hashes and the shared split hash.
-
-Profiles currently implemented: `audit_only`, `validation_smoke` and all-supplied-session `task_structure`. `r03_full`, numerical rescue, transfer and the later scientific modules are deliberately unavailable in this increment. `AllowProvisional=true` explicitly enables technical diagnostics on unverified legacy groups; it cannot turn their status into validated or authorize biological contrasts. `EventShifts=0` in the development audit default does not claim a completed real-data negative-control analysis.
+Profiles currently implemented: `audit_only`, `validation_smoke` and all-supplied-session `task_structure`. A full study profile, numerical rescue, transfer and the later scientific modules are deliberately unavailable in this increment. `AllowProvisional=true` explicitly enables technical diagnostics on unverified legacy groups; it cannot turn their status into validated or authorize biological contrasts. `EventShifts=0` in the development audit default does not claim a completed real-data negative-control analysis.
 
 ## Remaining scientific gates
 
-The historical objects lack original acquisition trial IDs, absolute event timing and verified nonoverlap groups. K15 also has unassigned native-area rows (8 Pre, 2 in each Post session); the manifest preserves/excludes these without filling labels from another session. A source trial/event mapping is required for validated R03 CV and simultaneity. Longitudinal unit availability and independent QC must be reviewed before transfer. P0.4 regularized masked prediction and GPFA fit rescue remain outstanding. Observational task-template measurements cannot establish degradation of a dynamical mechanism, outcome independence, coupling or causation.
+Historical objects can lack original acquisition trial IDs, absolute event timing and verified nonoverlap groups, and can have unassigned native-area rows; the manifest preserves/excludes these without filling labels from another session. A source trial/event mapping is required for validated CV and simultaneity. Longitudinal unit availability and independent QC must be reviewed before transfer. P0.4 regularized masked prediction and GPFA fit rescue remain outstanding. Observational task-template measurements cannot establish degradation of a dynamical mechanism, outcome independence, coupling or causation.

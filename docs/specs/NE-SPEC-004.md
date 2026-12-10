@@ -29,8 +29,8 @@ and [ADR-0001](../decisions/ADR-0001-documentation-ownership.md).
 | Reproducible execution | Reference CV parity, shared scalar-facade seed, serial/process parity, complete/failed jobs and immutable resume. |
 | Safe handoff | Complete-collection preflight, reordered/altered/subset rejection, idempotent attachment, frozen model inference and object-array save/load. |
 | Honest reports | Full candidate failures, negative scores, backend score definitions, source CSVs and gramm export without fitting. |
-| Study compatibility | R03 adapters delegate selection/execution; source snapshots, configuration provenance and existing custom tests remain available. |
+| Study compatibility | Study adapters delegate selection/execution; source snapshots and configuration provenance remain available. |
 
 See the [verification record](../validation/ne-pipeline-2026-11-05/README.md) for
 checks actually run and the supplied MATLAB runner. A code patch is not a new
-validated R03 analysis; no locked numerical outputs or manuscript numbers change.
+validated study analysis; no locked numerical outputs or manuscript numbers change.

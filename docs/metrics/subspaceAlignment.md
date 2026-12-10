@@ -8,7 +8,7 @@ Let U,V be SVD orthonormal bases. Principal angles are acos(svd(U'V)). At equal 
 
 Offsets, latent basis changes that preserve the span and a common ambient rotation do not affect span geometry. Nonuniform neuronal scaling generally does. Numerical zero rank is insufficientData; cosine clipping is limited to 1e-10 error. A sharedLoadingConstraintID flags imposed equality instead of presenting it as empirical stability.
 
-Use metrics.subspaceStability(pre,post,options) for reliability context: preA/preB, postA/postB and preA/postA all refit with the same matched unit count, trial count per half and fixed dimension. Halves are disjoint in originals and dependence groups. These distributions are technical reliability measures, not animal-level lesion tests. Loading geometry is not latent-trajectory alignment. Complexity is dominated by thin SVD, O(Nunits*d^2).
+Use metrics.subspaceStability(pre,post,options) for reliability context: preA/preB, postA/postB and preA/postA all refit with the same matched unit count, trial count per half and fixed dimension. Halves are disjoint in originals and dependence groups. These distributions are technical reliability measures, not animal-level group tests. Loading geometry is not latent-trajectory alignment. Complexity is dominated by thin SVD, O(Nunits*d^2).
 
 ## API and reproducibility
 

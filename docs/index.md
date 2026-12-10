@@ -17,7 +17,7 @@ NeuralEmbedding is a MATLAB library for count-based PCA, FA and GPFA, held-out n
 | Fit epoch-conditioned populations | see the usage guide | [Usage](how-to/epoch-models.md), [method](methods/epoch-models.md), [run schema](reference/epoch-runs.md) |
 | Plot latent dimensions pairwise | `NE.plotDims` | [Working with embeddings](how-to/working-with-embeddings.md#plot-latent-dimensions) |
 | Save and restore objects/models | `save`, `load` of models and objects | [Saving and loading](how-to/saving-and-loading.md) |
-| Qualify GPFA backends on the workstation | `qualification/run_workstation_gpfa_validation.m` | [Workstation guide](how-to/r03-workstation.md), [GPFA validation workflow](validation/gpfa-backends.md) |
+| Qualify GPFA backends on the workstation | `qualification/run_workstation_gpfa_validation.m` | [Workstation guide](how-to/workstation.md), [GPFA validation workflow](validation/gpfa-backends.md) |
 | Keep study code out of the library | `custom/` | [Customization guide](how-to/customization.md) |
 
 ## Reference and background
@@ -52,6 +52,6 @@ These records keep their original date, scope and provenance; they are not curre
 - The [harmonization report](harmonization/README.md) holds measured test and example results for the unified readers and options.
 - The [validation status history](validation/status-history.md) keeps the dated status entries from the former root `VALIDATION.md`.
 - Development history: the [GPFA backends work log](history/GPFA_BACKENDS_WORK_LOG.md), the [workflow patch verification status](history/WORKFLOW_PATCH_VERIFICATION_STATUS.md), the GPFA [concurrency](development/gpfa-concurrency-checkpoints.md), [fit-acceptance](development/gpfa-fit-acceptance-checkpoints.md) and [convergence](development/gpfa-convergence-investigation.md) notes, and the [2026-12-02 rationalization plan](history/rationalization-plan-2026-12-02.md).
-- The [implementation map](history/neuraldynamics_implementation_map.md) is a historical development snapshot: its early `r03_full` proposal is not a supported profile. The current task-structure contract explicitly excludes it.
+- The [implementation map](history/neuraldynamics_implementation_map.md) is a historical development snapshot: its early full-study profile proposal is not a supported profile. The current task-structure contract explicitly excludes it.
 
 This is portable Markdown for GitHub; it is not a GitHub Wiki or a deployed documentation site. Level C adoption is gradual and incomplete. [Policy and ownership](project/documentation-maintenance.md) explain how the repository and Obsidian workspace stay consistent.

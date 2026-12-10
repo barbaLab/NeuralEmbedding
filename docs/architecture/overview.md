@@ -140,8 +140,8 @@ not infer matching or independence from generated IDs.
 
 Run `examples/embedding_workflow.m` for a complete synthetic example. Existing
 metric examples continue to use the versioned API. `tests/run_all` exercises the
-supported core without the ignored custom folder; R03 tests live under
-`custom/tests`. No test result here constitutes biological validation of R03.
+supported core without the ignored custom folder; study tests live with the
+study code. No test result here constitutes biological validation.
 
 To run the complete synthetic workflow from the repository root:
 

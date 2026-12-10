@@ -8,7 +8,7 @@
 
 ## Context
 
-Numerical acceptance (`embedding.fitAcceptance`, ADR-0005 and the GPFA convergence checkpoint) is fail-closed for optimizer failure but blind to identification pathologies. R03 frequency-GPFA fits with sub-bin timescales and single-direction "needle" latents passed acceptance and entered geometry metrics. The run's CV contained warning signs, but analysed full-data fits were never checked against CV, and `CVEligible` did not gate metrics.
+Numerical acceptance (`embedding.fitAcceptance`, ADR-0005 and the GPFA convergence checkpoint) is fail-closed for optimizer failure but blind to identification pathologies. In a cohort run, frequency-GPFA fits with sub-bin timescales and single-direction "needle" latents passed acceptance and entered geometry metrics. The run's CV contained warning signs, but analysed full-data fits were never checked against CV, and `CVEligible` did not gate metrics.
 
 ## Alternatives
 

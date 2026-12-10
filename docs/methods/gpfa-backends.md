@@ -1,7 +1,7 @@
 # Optional GPFA trajectory backends
 
 These methods reconstruct single-trial population trajectories through
-`embedding.fit`, `embedding.infer`, and `NE.findEmbedding`. They add no R03
+`embedding.fit`, `embedding.infer`, and `NE.findEmbedding`. They add no
 biological conclusion and do not change existing PCA, FA or GPFA fits.
 
 | Method | Implementation | Coordinates and model |

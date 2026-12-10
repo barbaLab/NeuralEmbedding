@@ -4,7 +4,7 @@ function p = options(p, section)
 %   parallel layer, bounded process workers and immutable jobs.
 %   p = execution.options(p, "epoch") validates execution.runEpochs
 %   configurations: independent fitting, inference and evaluation contexts.
-%   Its defaults are exploratory candidates, not locked R03 endpoints.
+%   Its defaults are exploratory candidates, not locked study endpoints.
 %   p = execution.options(p, "gpfa") validates the process scheduling layer
 %   of execution.runGPFATasks (embedding.fitGPFABatch, embedding.crossValidate).
 %

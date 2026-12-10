@@ -39,10 +39,10 @@ coordinator/scheduler. See the [session-array workflow](docs/how-to/validation-w
 [API contract](docs/reference/ne-pipeline.md) and
 [current verification limits](docs/validation/ne-pipeline-2026-11-05/README.md).
 
-See [setup and tests](INSTALLATION.md#setup-and-tests), the [count-model contract](docs/methods/count-models.md), [held-out validation](docs/methods/held-out-validation.md) and [interpretation](docs/explanation/scientific-concepts.md). R03 entry points are in the [R03 workstation guide](docs/how-to/r03-workstation.md).
+See [setup and tests](INSTALLATION.md#setup-and-tests), the [count-model contract](docs/methods/count-models.md), [held-out validation](docs/methods/held-out-validation.md) and [interpretation](docs/explanation/scientific-concepts.md). Workstation qualification and study workflows are in the [workstation guide](docs/how-to/workstation.md).
 
 Run `setupNeuralEmbedding` to add the library and the optional ignored `custom/`
-folder. R03 adapters retain their existing entry points and delegate to
+folder, where study adapters live; they delegate to
 `validateNE`. Legacy fits unsupported by the current model contract require an
 explicit refit. See the [customization guide](docs/how-to/customization.md) for adapter ownership.
 
@@ -52,7 +52,7 @@ A saved full-data fit can be restored into an interactive object without refitti
 The revised metric API is documented in [docs/metrics/README.md](docs/metrics/README.md).
 Use `metrics.evaluate(input,name,options)` or `NE.computeMetrics(name,options)`
 for the versioned P0/P1 metrics. `examples/metrics_synthetic.m` demonstrates all
-ten metrics; the local `custom/r03_metrics_config.m` template leaves scientific choices explicit.
+ten metrics; scientific choices (windows, counts, dimensions, task labels) stay explicit in your own study configuration.
 Legacy helpers are archived in `deprecated/` and are excluded from active dispatch. See the implementation report for measured
 validation, optional-backend status and limitations.
 

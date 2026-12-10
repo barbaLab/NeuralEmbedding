@@ -32,7 +32,5 @@
 % options = struct('Profile','task_structure','EventShifts',20);
 % run = execution.runTaskStructure(sessions,'new_task_release',options);
 %
-% User-specific R03 configuration belongs in ignored custom/:
-% cfg = r03DynamicsConfig();
-% run = run_R03_neuraldynamics('new_r03_audit',cfg);
+% Study-specific configuration and adapters belong in the ignored custom/ folder.
 % Unknown provenance produces explicit gates, not validated neural scores.

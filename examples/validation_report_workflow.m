@@ -1,5 +1,5 @@
 %% Frozen fit and independent nested-validation workflow
-% This is a synthetic smoke example, NOT an R03 scientific result.
+% This is a synthetic smoke example, NOT a scientific result.
 % Requires NeuralEmbedding on path; gramm is required only for figures.
 setupNeuralEmbedding;
 

@@ -2,7 +2,7 @@
 
 [Documentation home](../index.md) · [What the measurements mean](../explanation/scientific-concepts.md)
 
-This tutorial uses generated count trials, not R03 data. It teaches reading, fitting, inference and nested neural prediction. It does not demonstrate a biological effect.
+This tutorial uses generated count trials, not recorded data. It teaches reading, fitting, inference and nested neural prediction. It does not demonstrate a biological effect.
 
 ## Prepare MATLAB
 
@@ -17,7 +17,7 @@ assert(result.model.fitDiagnostics.converged);
 disp(result.validation.summary);
 ```
 
-The existing [embedding_workflow](../../examples/embedding_workflow.m) generates 12 trials of 6 units × 30 bins using seed 125, assigns 50 Hz sampling and explicit synthetic IDs, fits two-dimensional PCA, evaluates ranks 1 and 2 in 3 outer/2 inner folds, computes observed PR and 25-surrogate parallel analysis, and constructs an equivalent class object. These are demonstration settings, not recommended R03 analysis defaults.
+The existing [embedding_workflow](../../examples/embedding_workflow.m) generates 12 trials of 6 units × 30 bins using seed 125, assigns 50 Hz sampling and explicit synthetic IDs, fits two-dimensional PCA, evaluates ranks 1 and 2 in 3 outer/2 inner folds, computes observed PR and 25-surrogate parallel analysis, and constructs an equivalent class object. These are demonstration settings, not recommended analysis defaults for a study.
 
 Expect `data`, `model`, `latent`, `validation`, `observedPR`, `parallelAnalysis` and `object` fields. The summary has one row per outer fold/method; inspect `error` and `converged` alongside scores. Negative predictive R² is legitimate. Synthetic random counts need not show meaningful latent predictability.
 

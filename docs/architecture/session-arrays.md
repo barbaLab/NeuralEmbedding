@@ -37,7 +37,7 @@ preserves its explicit seed. It still uses the selected area and requires all
 trials and the full time window. `validateNE` uses explicit configuration instead
 of object masks and preserves the scheduler's `seed + sessionIndex` policy.
 
-The generic coordinator does not infer lesion phase, equalize outcomes or assume
+The generic coordinator does not infer study phase, equalize outcomes or assume
 longitudinal unit tracking. Optional matching is within each animal, uses stable
 unit IDs and checks area labels. Matching is a selection control, not proof of
 tracking or additional biological replication.

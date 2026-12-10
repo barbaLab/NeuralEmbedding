@@ -124,7 +124,7 @@ request, to `embedding.fitAcceptance` in both final-fit recording and the sectio
 5 metric audit. It now admits mGPLVM only under the same acceptance policy as
 other backends, retaining fit errors and the existing scientific safeguards.
 Private code remains outside Git and is included explicitly in the workstation
-transfer. See [the R03 guide](../how-to/r03-workstation.md) for migration and the
+transfer. See [the R03 guide](../how-to/workstation.md) for migration and the
 archived launcher inventory. An accepted fit alone does not validate biological inference,
 animal replication, latent scaling/alignment, sampling robustness or multiplicity.
 

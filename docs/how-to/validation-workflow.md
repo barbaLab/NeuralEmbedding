@@ -33,7 +33,7 @@ run = validateNE(NE, cfg, outDir);
 Use `ExecutionMode='serial'` without Parallel Computing Toolbox. The wrapper
 extracts raw counts and applies configuration, leaving existing objects, fits and
 display masks untouched. With no `areas`, it discovers stored area labels. It
-does not infer lesion phase or longitudinal unit tracking. A scalar uses the same
+does not infer study phase or longitudinal unit tracking. A scalar uses the same
 entry point.
 
 A random/blocked designation alone does not establish acquisition independence.
@@ -139,7 +139,7 @@ transformed-count space. MSE need not be comparable across differently scaled
 populations.
 
 Folds, units and trials are not independent animals. The reporting layer computes
-no biological confidence intervals or significance tests. R03 animal-level
+no biological confidence intervals or significance tests. Animal-level
 relationships and information beyond anatomy/local activity remain downstream
 questions. A successful run or plot does not validate a dynamics interpretation.
 
