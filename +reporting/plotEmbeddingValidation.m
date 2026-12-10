@@ -125,7 +125,7 @@ function [source, x, y, color, xName, yName, note, lines] = prepare(panel, r)
             end
             note = note + " Negative R2 is retained; MSE scales may differ between sessions.";
         case 'pairedSessions'
-            xName = "Lesion phase";
+            xName = "Phase";
             yName = "Animal-mean held-out R2 vs constant baseline";
             s = r.groupSummaries;
             if isempty(s)

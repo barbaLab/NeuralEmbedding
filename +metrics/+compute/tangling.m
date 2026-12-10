@@ -1,5 +1,5 @@
 function r = tangling(in, p, r)
-    assert(strcmp(p.Variant, 'r03CrossTrialV1'), 'metrics:Unsupported', 'Unsupported tangling variant.');
+    assert(strcmp(p.Variant, 'crossTrialV1'), 'metrics:Unsupported', 'Unsupported tangling variant.');
     p.CandidatePairs = validatestring(p.CandidatePairs, {'crossTrial', 'all'});
     validateattributes(p.TemporalExclusionSeconds, {'numeric'}, {'scalar', 'nonnegative', 'finite'});
     normal = metrics.internal.radius(in, p);
