@@ -2,7 +2,7 @@
 
 Canonical name `tangling`; metricVersion **1.0.0**, result schema **1**; method status **adapted**.
 
-The versioned r03CrossTrialV1 statistic is Q_i = max_j ||v_i-v_j||^2 / (||z_i-z_j||^2 + epsilon). Default candidates have different OriginalTrialID within the declared population. CandidatePairs='all' still excludes self pairs and optionally excludes nearby times of the same original trial; copies never become distinct originals. Velocities use central differences in seconds, unavailable endpoints and no gap crossing. AdditionalSmoothingSeconds=0 by default; an explicit positive value smooths valid segments separately and also determines the state/radius geometry.
+The versioned crossTrialV1 statistic is Q_i = max_j ||v_i-v_j||^2 / (||z_i-z_j||^2 + epsilon). Default candidates have different OriginalTrialID within the declared population. CandidatePairs='all' still excludes self pairs and optionally excludes nearby times of the same original trial; copies never become distinct originals. Velocities use central differences in seconds, unavailable endpoints and no gap crossing. AdditionalSmoothingSeconds=0 by default; an explicit positive value smooths valid segments separately and also determines the state/radius geometry.
 
 epsilon = Alpha * 2*S^2, default Alpha=.1; S uses the documented radius weights. An explicit positive AbsoluteEpsilon produces a warning because it changes amplitude invariance. Degenerate S is undefined under the scaled-epsilon convention. There is no quiet epsilon floor.
 

@@ -13,7 +13,7 @@ this implementation, and no group effect or biological inference is reported.
 | P0 cvPrediction | Implemented: nested whole-trial PCA/FA/GPFA hidden-neuron prediction, pooled SSE R², separate selection-only mode; FA/GPFA conditional joint-trial density. PCA density unsupported |
 | P0 sharedVariance | Implemented for FA/GPFA and explicit compatible linear models; PCA covariance decomposition unsupported |
 | P0 trajectoryDispersion | Implemented: duplicate-aware LOTO, trial-median then duration-mean, explicit radius and complete support |
-| P0 tangling | Implemented: exact blocked r03CrossTrialV1, documented epsilon, physical derivatives, candidate provenance |
+| P0 tangling | Implemented: exact blocked crossTrialV1, documented epsilon, physical derivatives, candidate provenance |
 | P0 effectiveDimensionality | Implemented: latent occupancy, observed-population and model-shared covariance targets; ordinary PR only |
 | P0 subspaceAlignment | Implemented: verified matched features, common observation metric, equal/unequal-rank geometry and matched-size refit reliability |
 | P0 shared infrastructure | Implemented: input/model adapters, registry, result statuses, masks/weights/derivatives, folds, matched sampling, checkpoints, hashes, CSV/JSON/MAT exports and object integration |

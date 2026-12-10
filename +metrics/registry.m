@@ -70,7 +70,7 @@ function entries = registry(name)
                 p.Normalize = 'sessionRadius';
                 p.Template = 'leaveOneTrialOut';
             case 'tangling'
-                p.Variant = 'r03CrossTrialV1';
+                p.Variant = 'crossTrialV1';
                 p.CandidatePairs = 'crossTrial';
                 p.TemporalExclusionSeconds = 0;
                 p.Alpha = .1;
@@ -140,7 +140,7 @@ function entries = registry(name)
     task.supportedCoordinateSystems = "nativeObservation";
     task.units = "dimensionless";
     task.methodStatus = "established";
-    task.references = "R03 NeuralDynamics implementation specification v1, section 5.1";
+    task.references = "docs/task_structure.md (observation-space task reliability contract)";
     task.invariance = "Common scalar gain preserves SSE ratio; energy retains scale; all scaling is training-only";
     task.interpretationDirection = "higherEventLockedPredictionOverConstant";
     task.defaultOptions = common;
