@@ -1,5 +1,15 @@
 function manifest = sourceManifest(root)
-% SOURCEMANIFEST Exact file hashes and portable paths for maintained sources.
+% SOURCEMANIFEST SHA-256 and portable path of every maintained source file.
+%   manifest = performance.sourceManifest() returns a table (path, sha256,
+%   bytes), sorted by path, for the MATLAB, Python and native sources and
+%   runtime locks of this repository (performance.internal.sourceFiles).
+%   Data, deprecated code, generated reports and environments are excluded.
+%   Use a new run directory when the manifest changes.
+%
+%   manifest = performance.sourceManifest(root) lists another tree with the
+%   same layout (test fixtures).
+%
+%   See also performance.sourceRevision, performance.fileHash.
     if nargin < 1
         root = fileparts(fileparts(mfilename('fullpath')));
     end
@@ -16,4 +26,3 @@ function manifest = sourceManifest(root)
     manifest = table(paths, hashes, bytes, 'VariableNames', {'path', 'sha256', 'bytes'});
     manifest = sortrows(manifest, 'path');
 end
-

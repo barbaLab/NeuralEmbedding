@@ -1,5 +1,10 @@
 function h = hash(value)
-% HASH Canonical struct field ordering, preserving array, table and ID order.
+% HASH SHA-256 of VALUE with struct fields in canonical (sorted) order.
+%   h = performance.hash(value) orders the fields of every nested struct,
+%   then hashes with performance.serializedHash. Array, table, cell and ID
+%   order are preserved.
+%
+%   See also performance.serializedHash.
     h = performance.serializedHash(canonical(value));
 end
 function x = canonical(x)
