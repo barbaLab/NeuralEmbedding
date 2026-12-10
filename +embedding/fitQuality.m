@@ -100,7 +100,10 @@ function quality = fitQuality(model, D, policy, opts)
     % Q1: timescales per native latent; NaN when the backend reports none.
     tau = nan(1, rank);
     if isGP
-        tau = timescales(model, rank, binMs);
+        available = embedding.internal.gpTimescales(model, binMs);
+        if numel(available) == rank
+            tau = available;
+        end
     end
     windowMs = min(lengths)*binMs;
 
@@ -174,19 +177,6 @@ end
 function native = nativeLatents(model, D)
 % nativeLatents Posterior native latents of the training trials.
     native = embedding.infer(model, D).nativeLatent;
-end
-
-function tau = timescales(model, rank, binMs)
-% timescales GP timescales in ms for every supported backend.
-%   Classical GPFA stores gamma (unitless); the optional backends record
-%   fitDiagnostics.timescaleMs when they are fitted.
-    tau = nan(1, rank);
-    if isfield(model, 'fitDiagnostics') && isfield(model.fitDiagnostics, 'timescaleMs') && ...
-            numel(model.fitDiagnostics.timescaleMs) == rank
-        tau = double(model.fitDiagnostics.timescaleMs(:)');
-    elseif isfield(model.params, 'gamma') && numel(model.params.gamma) == rank
-        tau = binMs./sqrt(double(model.params.gamma(:)'));
-    end
 end
 
 function row = check(id, name, value, threshold, comparator, applicable)

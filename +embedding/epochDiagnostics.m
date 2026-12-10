@@ -7,9 +7,10 @@ function out = epochDiagnostics(model, durationSec)
         'timescaleSec', [], 'timescaleBeyondWindow', [], 'timescaleBelowBin', [], ...
         'restartTimescalesSec', {{}}, 'scientificStatus', "exploratory; not publication locked");
     if strcmp(model.method, 'GPFA')
-        out.timescaleSec = model.options.binWidthMs/1000./sqrt(model.params.gamma);
+        binSec = model.options.binWidthMs/1000;
+        out.timescaleSec = embedding.internal.gpTimescales(model, binSec);
         out.timescaleBeyondWindow = out.timescaleSec >= min(durationSec);
-        out.timescaleBelowBin = out.timescaleSec < model.options.binWidthMs/1000;
+        out.timescaleBelowBin = out.timescaleSec < binSec;
         out.restartSubspaceDistance = nan(1, numel(model.restartDiagnostics));
         basis = orth(model.loadings);
         if isfield(model, 'restartParameters')
@@ -18,7 +19,7 @@ function out = epochDiagnostics(model, durationSec)
                 if isstruct(p) && isfield(p, 'gamma')
                     other = orth(p.C);
                     out.restartSubspaceDistance(j) = norm(basis*basis'-other*other', 'fro');
-                    out.restartTimescalesSec{j} = model.options.binWidthMs/1000./sqrt(p.gamma);
+                    out.restartTimescalesSec{j} = embedding.internal.gpTimescales(p, binSec);
                 else
                     out.restartTimescalesSec{j} = [];
                 end
