@@ -3,6 +3,8 @@ function run = runEpochs(sessions, outputDirectory, cfg)
 %   Sessions require aligned counts, a common time axis, trial/unit manifests
 %   and events: a cell per source tensor with event times on that time axis.
 %   Every combination and outer fold is archived, including unavailable cases.
+%   cfg.populations lists the populations of datareader.populationView; the
+%   default "auto" means each area with QC units in the session, then "all".
     if nargin < 3
         cfg = struct();
     end
@@ -22,23 +24,22 @@ function run = runEpochs(sessions, outputDirectory, cfg)
         'codeManifest', performance.sourceManifest(), 'records', {{}}, 'errors', {{}});
     execution.writeAtomic(fullfile(outputDirectory, 'inputs.mat'), struct('sessions', sessions, 'cfg', cfg));
     for j = 1:numel(sessions)
-        for population = string(cfg.populations(:))'
+        for population = expandPopulations(cfg.populations, sessions(j))
             for e = 1:numel(cfg.fitEpochs)
                 record = struct('animal', sessions(j).animal, 'session', sessions(j).session, ...
-                    'population', population, 'fitEpoch', cfg.fitEpochs(e), 'status', "unavailable", ...
+                    'population', populationName(population{1}), 'fitEpoch', cfg.fitEpochs(e), 'status', "unavailable", ...
                     'error', "", 'validation', [], 'heldout', {{}}, 'exclusions', table());
                 try
                     selectedSession = sessions(j);
                     if strcmp(cfg.unitCountMode, 'equalCount')
-                        joint = datareader.populationView(selectedSession, 'ALLneurons');
-                        joint.ensembleView = "RFA_S1_JOINT";
+                        joint = datareader.populationView(selectedSession, 'all');
                         [joint, selection] = metrics.ensembleControl(joint, 'equalCount', cfg.unitCountSeed);
                         U = datareader.unitManifest(selectedSession.unitManifest);
                         U.qc_valid = U.qc_valid & ismember(U.compound_unit_id, joint.unitManifest.compound_unit_id);
                         selectedSession.unitManifest = U;
                         record.unitSelection = selection;
                     end
-                    view = datareader.populationView(selectedSession, population);
+                    view = datareader.populationView(selectedSession, population{1});
                     record = analyze(record, view, sessions(j), cfg);
                 catch ex
                     record.error = string(ex.identifier)+": "+string(ex.message);
@@ -49,6 +50,33 @@ function run = runEpochs(sessions, outputDirectory, cfg)
                 execution.writeAtomic(fullfile(outputDirectory, 'run.mat'), struct('run', run), true);
             end
         end
+    end
+end
+
+function list = expandPopulations(populations, session)
+% expandPopulations One cell per population; "auto" becomes each area with QC units, then "all".
+    if isstruct(populations)
+        populations = num2cell(populations(:)');
+    elseif ~iscell(populations)
+        populations = num2cell(string(populations(:)'));
+    end
+    list = {};
+    for k = 1:numel(populations)
+        if ~isstruct(populations{k}) && lower(string(populations{k})) == "auto"
+            U = datareader.unitManifest(session.unitManifest);
+            list = [list, num2cell(unique(U.area(U.qc_valid))'), {"all"}]; %#ok<AGROW>
+        else
+            list{end+1} = populations{k}; %#ok<AGROW>
+        end
+    end
+end
+
+function name = populationName(population)
+% populationName Label stored with a record: the struct name or the given string.
+    if isstruct(population)
+        name = string(population.name);
+    else
+        name = string(population);
     end
 end
 
@@ -82,8 +110,7 @@ function record = analyze(record, view, session, cfg)
         D = view.counts(keep);
         record.fitIntervals = fitInfo(keep);
         record.unitManifest = view.unitManifest;
-        record.nPM = view.nPM;
-        record.nS1 = view.nS1;
+        record.unitCounts = view.unitCounts;
         record.nTrials = height(T);
         registry = embedding.splitRegistry(T, cfg.cv);
         record.registry = registry;
