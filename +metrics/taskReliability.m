@@ -37,7 +37,7 @@ function out = taskReliability(view, registry, options)
         'metrics:ObservationShape', 'Counts, units and observation bins disagree.');
     assert(string(view.comparisonPopulation) ~= "MAXIMAL_COVERAGE" || string(view.ensembleView) ~= "RFA_S1_JOINT", ...
         'metrics:Population', 'Joint comparisons require common trial populations.');
-    [fold, K] = embedding.registryFolds(registry, keys);
+    [fold, K] = embedding.internal.registryFolds(registry, keys);
     [~, ri] = ismember(keys, registry.manifest.sample_id);
     for f = ["animal_id", "session_id", "phase", "original_trial_id", "trial_group_id", "trial_outcome", ...
         "identity_verified", "overlap_verified", "sync_verified", "chronology_verified"]
@@ -156,7 +156,7 @@ function out = taskReliability(view, registry, options)
                 'AllowProvisional', options.AllowProvisional);
             halves = embedding.splitRegistry(H, halfOpts);
             if halves.outerFolds == 2
-                [h, ~] = embedding.registryFolds(halves, H.sample_id);
+                [h, ~] = embedding.internal.registryFolds(halves, H.sample_id);
                 A = mean(Y(:, :, train(h == 1)), 3);
                 C = mean(Y(:, :, train(h == 2)), 3);
                 % Each half uses the same prescribed temporal-centering operator.

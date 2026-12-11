@@ -114,7 +114,7 @@ function registry = splitRegistry(manifest, options)
         tables{end+1} = roles(T, group, registry.selectionFoldId, 0, "selection", options.Seed);
     end
     registry.folds = vertcat(tables{:});
-    registry.outcomeAudit = embedding.outcomeAudit(registry);
+    registry.outcomeAudit = embedding.internal.outcomeAudit(registry);
     registry.outcomeFallbackReason = "";
     registry.validationMode = string(options.Mode);
     if strcmp(options.Mode, 'stratifiedOutcomeGroup')
@@ -129,7 +129,7 @@ function registry = splitRegistry(manifest, options)
 end
 function [id, K] = assign(T, groups, requested, seed, o)
     if strcmp(o.Mode, 'stratifiedOutcomeGroup')
-        [id, K] = embedding.outcomeFolds(T, groups, requested, seed, o);
+        [id, K] = embedding.internal.outcomeFolds(T, groups, requested, seed, o);
         return;
     end
     [keys, ~, g] = unique(groups);

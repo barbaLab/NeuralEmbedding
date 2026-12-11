@@ -83,7 +83,7 @@ function info = configurePython(root, policy, opts)
         if configured.Status ~= "Loaded"
             pyenv('Version', target, 'ExecutionMode', 'OutOfProcess');
         end
-        info.matlabCheck = embedding.checkGPFAEnvironment(target);
+        info.matlabCheck = installation.checkGPFAEnvironment(target);
     end
 end
 

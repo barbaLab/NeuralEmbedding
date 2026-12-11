@@ -68,9 +68,9 @@ function testSetupFailureRestoresPath(t)
         'function mex(varargin)\nerror(''fixture:Compiler'', ''compiler unavailable'');\nend\n'));
     addpath(root, '-begin');
     scopedPath = path;
-    t.verifyError(@()embedding.setupFrequencyGPFA(true), 'fixture:Compiler');
+    t.verifyError(@()installation.setupFrequencyGPFA(true), 'fixture:Compiler');
     t.verifyEqual(path, scopedPath);
-    info = embedding.setupFrequencyGPFA();
+    info = installation.setupFrequencyGPFA();
     t.verifyFalse(info.mexUsed);
     t.verifyEqual(path, scopedPath);
 end

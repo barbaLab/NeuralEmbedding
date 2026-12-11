@@ -229,7 +229,7 @@ function testRegistryMapsByIdentityAndRejectsSampledPopulation(t)
     cleanup = onCleanup(@()removeRun(folder)); %#ok<NASGU>
     run = validateNE(ne, cfg, folder);
     t.verifyEqual(run.execution.status, 'complete');
-    expected = embedding.registryFolds(registry, ne.TrialIds);
+    expected = embedding.internal.registryFolds(registry, ne.TrialIds);
     t.verifyEqual(run.results{1}.validation.outerFoldId, expected);
     t.verifyEqual(run.results{1}.validation.provenanceStatus, "validated");
     attachRun(ne, run);

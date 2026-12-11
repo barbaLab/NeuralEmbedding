@@ -50,7 +50,7 @@ function sessions = splitSessions(sessions, cfg)
             if isempty(opt.trialKeys)
                 opt.trialKeys = string(s.trialIds(:));
             end
-            embedding.registryFolds(opt.splitRegistry, opt.trialKeys);
+            embedding.internal.registryFolds(opt.splitRegistry, opt.trialKeys);
             manifest = opt.splitRegistry.manifest;
             assert(all(string(manifest.animal_id) == string(s.animal)) && ...
                 all(string(manifest.session_id) == string(s.session)), ...

@@ -112,7 +112,7 @@ function out = infer(model, D, observedUnits, unitIds, options)
         pars.R = pars.R(obs, obs);
         YY = cellfun(@(x) x(obs, :), Y, 'UniformOutput', false);
         [seq, ll] = embedding.GPFA.core_gpfa.exactInferenceWithLL(...
-            embedding.sequence(YY), pars, 'getLL', true);
+            embedding.internal.sequence(YY), pars, 'getLL', true);
         out.observedLogLikelihood = ll;
     end
 

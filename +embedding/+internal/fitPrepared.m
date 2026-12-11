@@ -83,7 +83,7 @@ function [model, result] = fitPrepared(prepared, method, p, numericalOptions)
                     if ~strcmp(numericalOptions.ToeplitzBackend, 'reference')
                         params.notes.toeplitzBackend = numericalOptions.ToeplitzBackend;
                     end
-                    seq = embedding.sequence(Y);
+                    seq = embedding.internal.sequence(Y);
                     perfEM = performance.recordStage('GPFA EM');
                     [params, ~, LL, elapsed] = embedding.GPFA.core_gpfa.em(params, seq, ...
                         'emMaxIters', p.maxIterations, 'tol', p.tolerance, ...

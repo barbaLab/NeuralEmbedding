@@ -6,7 +6,7 @@ The development checkpoint record is `docs/development/gpfa-concurrency-checkpoi
 
 ## What runs in parallel
 
-`embedding.fitGPFABatch` dispatches independent session/population fits to process
+`execution.fitGPFABatch` dispatches independent session/population fits to process
 workers. `embedding.crossValidate` dispatches candidate/fold evaluations of every
 method to the same task runner. Both support GPFA, GPFA_BLOCKINV, GPFA_MGPLVM and
 GPFA_FREQUENCY; `crossValidate` also PCA and FA. Only GPFA_MGPLVM uses CUDA. The existing `validateNE` /
@@ -40,7 +40,7 @@ opts = struct('ExecutionMode', 'cohort', 'MaxWorkers', 2, 'MaxInFlight', 2, ...
     'PythonExecutable', "C:/path/to/NE-environment/Scripts/python.exe", ...
     'GPUDevices', 0, 'MaxFitsPerGPU', 1, ...
     'CheckpointDirectory', "C:/new-output/concurrent-gpfa");
-run = embedding.fitGPFABatch(jobs, opts);
+run = execution.fitGPFABatch(jobs, opts);
 disp(run.summary);
 model1 = run.records{1}.value.model;
 inferred1 = run.records{1}.value.inferred;

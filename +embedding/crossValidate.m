@@ -133,7 +133,7 @@ function [outer, K, groups] = outerPartition(n, trialIds, opts)
         if opts.design == "flat"
             parent = 0;  % the registry's training-only selection folds
         end
-        [outer, K] = embedding.registryFolds(opts.splitRegistry, trialIds, parent);
+        [outer, K] = embedding.internal.registryFolds(opts.splitRegistry, trialIds, parent);
         assert(numel(outer) == n, 'embedding:RegistryKeys', 'One registry key per trial is required.');
         [~, ix] = ismember(trialIds, opts.splitRegistry.manifest.sample_id);
         groups = opts.splitRegistry.groups(ix);
@@ -162,7 +162,7 @@ function [fold, K] = innerPartition(train, f, trialIds, groups, opts)
         K = opts.innerFolds;
         fold = embedding.folds(numel(train), K, opts.seed+100*f, opts.foldMode, groups(train));
     else
-        [fold, K] = embedding.registryFolds(opts.splitRegistry, trialIds(train), f);
+        [fold, K] = embedding.internal.registryFolds(opts.splitRegistry, trialIds(train), f);
     end
 end
 

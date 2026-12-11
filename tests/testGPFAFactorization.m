@@ -27,7 +27,7 @@ function testExactPosteriorLikelihoodAndParameterIsolation(t)
     p = struct('C', randn(s, 5, 2), 'd', randn(s, 5, 1), 'R', diag([.01 .1 .2 .7 1]), ...
         'covType', 'rbf', 'gamma', [.02 .3], 'eps', [.001 .005], ...
         'notes', struct('RforceDiagonal', true));
-    seq = embedding.sequence(D);
+    seq = embedding.internal.sequence(D);
     [reference, oldLL] = embedding.GPFA.core_gpfa.exactInferenceWithLL(seq, p, 'getLL', true);
     p.notes.posteriorSolver = 'cholesky';
     [candidate, newLL] = embedding.GPFA.core_gpfa.exactInferenceWithLL(seq, p, 'getLL', true);

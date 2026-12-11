@@ -7,7 +7,7 @@ function results = runGPFAIntegration(outputDir)
     oldPath = path;
     cleanup = onCleanup(@()path(oldPath));
     addpath(fullfile(root, 'tests', 'fixtures'));
-    info = embedding.checkGPFAEnvironment();
+    info = installation.checkGPFAEnvironment();
     [D, truth, p] = gpfaBackendFixture();
     p.maxIterations = 500;
     source = gpfaValidationSource(outputDir, p);
