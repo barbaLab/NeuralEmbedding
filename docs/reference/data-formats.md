@@ -15,7 +15,7 @@
 | Export | MAT, long-form CSV, configuration JSON and manifest | Standard JSON `null` for nonfinite values; status remains necessary; new or empty output directory only |
 | Task-structure data | TrialManifest, UnitManifest, keyed area/ensemble views and shared split registry | Source population/exclusions preserved; unknown provenance differs from false or evidenced true; no-attempt rows cannot become grasp-aligned selected trials |
 
-Sources: [reader options](../../+datareader/options.m), [reader](../../+datareader/read.m), [input validator](../../+metrics/+internal/validateInput.m), [model preparation](../../+embedding/+internal/prepareFold.m), [inference](../../+embedding/infer.m), [result](../../+metrics/+internal/result.m), [export](../../+metrics/export.m), [task contract](../task_structure.md).
+Sources: [reader options](../../+datareader/options.m), [reader](../../+datareader/read.m), [input validator](../../+metrics/+internal/validateInput.m), [model preparation](../../+embedding/+internal/prepareFold.m), [inference](../../+embedding/infer.m), [result](../../+metrics/evaluate.m), [export](../../+metrics/export.m), [task contract](../task_structure.md).
 
 ## Coordinates and missingness
 
