@@ -19,7 +19,7 @@ function paths = setupNeuralEmbedding()
     addpath(root);
 
     % Restore only locally installed dependency entry points; no downloads.
-    for folder = installation.localPaths(root)'
+    for folder = localPaths(root)'
         addpath(folder);
     end
 
@@ -31,4 +31,17 @@ function paths = setupNeuralEmbedding()
         'root', root, ...
         'custom', localDir, ...
         'customAvailable', isfolder(localDir));
+end
+
+function folders = localPaths(root)
+% localPaths Only dependency entry folders, never recursive package subfolders.
+    dependencies = installation.manifest();
+    folders = strings(0, 1);
+    for ii = 1:height(dependencies.fileExchange)
+        item = dependencies.fileExchange(ii, :);
+        folder = fullfile(root, '.neuralembedding', 'matlab', item.Name, item.Subfolder);
+        if isfolder(folder)
+            folders(end+1, 1) = folder; %#ok<AGROW>
+        end
+    end
 end

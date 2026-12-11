@@ -60,7 +60,7 @@ function r = flowPredictability(in, p, r)
                 m = metrics.internal.ridgeFit(a.X, a.Y, a.weight, lambda(best));
                 pred = metrics.internal.ridgePredict(m, b.X);
                 meanY = sum(a.Y.*a.weight, 1)/sum(a.weight);
-                template = metrics.internal.taskTemplate(train, b);
+                template = taskTemplate(train, b);
                 error = sum((b.Y-pred).^2, 2);
                 meanError = sum((b.Y-meanY).^2, 2);
                 persistence = sum((b.Y-b.X).^2, 2);
@@ -108,4 +108,21 @@ function r = flowPredictability(in, p, r)
     coverage = nnz(~cellfun(@isempty, fitted))/numel(fitted);
     % No horizon cherry-picking: primary is the first explicitly ordered horizon.
     r = metrics.internal.finish(r, skill(1), 'skillPersistence_firstPrespecifiedHorizon', coverage);
+end
+
+function prediction = taskTemplate(train, testRows)
+% taskTemplate Training-only exact-time mean, no interpolation.
+    d = size(train.trials(1).Z, 2);
+    prediction = nan(size(testRows.Y));
+    for k = 1:numel(testRows.targetTime)
+        values = zeros(0, d);
+        for j = 1:numel(train.trials)
+            tr = train.trials(j);
+            ix = find(abs(tr.timeSeconds-testRows.targetTime(k)) <= 1e-10 & tr.valid);
+            values = [values;tr.Z(ix, :)];  %#ok<AGROW>
+        end
+        if ~isempty(values)
+            prediction(k, :) = mean(values, 1);
+        end
+    end
 end

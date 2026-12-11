@@ -36,7 +36,7 @@ PCA/FA/GPFA workflow. `attachRun` and concise `reporting.summarize/plot/export`
 provide optional state attachment and the existing frozen report implementation.
 These new interfaces await [MATLAB verification](../validation/ne-pipeline-2026-11-05/README.md).
 
-For a new metric, add a concrete method contract, registry entry/options, compute function and typed validity behavior. Reuse canonical input/result/export helpers; supply analytic and negative controls appropriate to its intended quantity. An adapter must declare capabilities honestly; PCA loadings cannot supply FA private noise covariance. Start at [registry](../../+metrics/registry.m), [result](../../+metrics/+internal/result.m) and [finish](../../+metrics/+internal/finish.m).
+For a new metric, add a concrete method contract, registry entry/options, compute function and typed validity behavior. Reuse canonical input/result/export helpers; supply analytic and negative controls appropriate to its intended quantity. An adapter must declare capabilities honestly; PCA loadings cannot supply FA private noise covariance. Start at [registry](../../+metrics/registry.m), [result](../../+metrics/evaluate.m) and [finish](../../+metrics/+internal/finish.m).
 
 A new projection can supply a backend through the [pipeline contract](../reference/ne-pipeline.md)
 without changing generic extraction or scheduling. It still needs a complete

@@ -40,7 +40,7 @@ function out = conditionalCompositeDensity(model, D, p)
         Y = embedding.transform(D, model);
         fullLL = zeros(numel(D), 1);
         for k = 1:numel(D)
-            fullLL(k) = embedding.internal.logLikelihood(Y{k}, model.params, model.method);
+            fullLL(k) = logLikelihood(Y{k}, model.params, model.method);
         end
         for u = 1:numel(units)
             observed = true(numel(units), 1);
@@ -50,7 +50,7 @@ function out = conditionalCompositeDensity(model, D, p)
             pars.d = pars.d(observed);
             pars.R = pars.R(observed, observed);
             for k = 1:numel(D)
-                marginal = embedding.internal.logLikelihood(Y{k}(observed, :), pars, model.method);
+                marginal = logLikelihood(Y{k}(observed, :), pars, model.method);
                 ll(k, u) = fullLL(k)-marginal-size(Y{k}, 2)*log(model.scale(u));
             end
         end
@@ -59,4 +59,16 @@ function out = conditionalCompositeDensity(model, D, p)
         'sum', sum(sum(ll, 1)), 'unitIds', model.unitIds, ...
         'definition', 'Sum of leave-one-neuron-out joint-trial conditional log densities; not a joint density across target neurons.', ...
         'observationSpace', [model.options.transform ' counts'], 'backend', p.Backend);
+end
+
+function ll = logLikelihood(Y, p, method)
+% logLikelihood Joint within-trial Gaussian density in native coordinates.
+    if strcmp(method, 'GPFA')
+        [~, ll] = embedding.GPFA.core_gpfa.exactInferenceWithLL(embedding.internal.sequence({Y}), p, 'getLL', true);
+    else
+        S = p.C*p.C'+p.R;
+        L = chol(S, 'lower');
+        E = L\(Y-p.d);
+        ll = -.5*(numel(Y)*log(2*pi)+size(Y, 2)*2*sum(log(diag(L)))+sum(E.^2, 'all'));
+    end
 end
