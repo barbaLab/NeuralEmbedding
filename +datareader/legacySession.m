@@ -23,8 +23,11 @@ function s = legacySession(s, options)
         repmat(string(s.phase), n, 1), keys, keys, string(options.Outcomes(:)), true(n, 1), (1:n)', ...
         'VariableNames', {'animal_id', 'session_id', 'phase', 'original_trial_id', 'trial_group_id', ...
         'trial_outcome', 'selected_for_neural', 'source_index'});
-    T.rfa_source_trial_key = keys;
-    T.s1_source_trial_key = keys;
+    % Every area occupies rows of the same saved trial matrix, so all share the keys.
+    labels = string(s.area(:));
+    for area = unique(upper(strtrim(labels(~ismissing(labels) & strlength(strtrim(labels)) > 0))))'
+        T.(datareader.areaKeyColumn(area)) = keys;
+    end
     T.selection_reason = repmat("Stored grasp-aligned tensor; acquisition eligibility not re-audited", n, 1);
     T.source = repmat("normalized legacy session: saved row indices only", n, 1);
     T.sync_evidence = repmat("Areas occupy rows of the same saved trial matrix; original event mapping unavailable", n, 1);

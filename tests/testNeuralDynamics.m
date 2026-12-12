@@ -139,12 +139,12 @@ function testOverlappingWindowsContradiction(t)
 end
 function testJointKeySynchronization(t)
     [T, R, S] = fixture();
-    [v, a] = datareader.ensembleViews(R, S, T);
+    [v, a] = datareader.ensembleViews({R, S}, T);
     p = numel(S.counts):-1:1;
     S.counts = S.counts(p);
     S.trialKeys = S.trialKeys(p);
     S.graspTimes = S.graspTimes(p);
-    [w, b] = datareader.ensembleViews(R, S, T);
+    [w, b] = datareader.ensembleViews({R, S}, T);
     t.verifyEqual(v{3}.counts, w{3}.counts);
     t.verifyEqual(a, b);
     t.verifyEqual(v{3}.trialKeys, v{1}.trialKeys);
@@ -156,31 +156,31 @@ function testUnmatchedJointTrialsAndSyncGate(t)
     S.counts = S.counts(2:end);
     S.trialKeys = S.trialKeys(2:end);
     S.graspTimes = S.graspTimes(2:end);
-    [v, a, maximal] = datareader.ensembleViews(R, S, T);
+    [v, a, maximal] = datareader.ensembleViews({R, S}, T);
     t.verifyEqual(numel(v{3}.counts), 23);
     t.verifyEqual(sum(~a.common), 1);
     t.verifyEqual(numel(maximal{1}.counts), 24);
     T.sync_verified(:) = "unknown";
-    v = datareader.ensembleViews(R, S, T);
+    v = datareader.ensembleViews({R, S}, T);
     t.verifyEqual(numel(v), 2);
-    v = datareader.ensembleViews(R, S, T, struct('AllowProvisional', true));
+    v = datareader.ensembleViews({R, S}, T, struct('AllowProvisional', true));
     t.verifyEqual(v{3}.provenanceStatus, "provisional");
     T.sync_verified(:) = "false";
-    t.verifyError(@()datareader.ensembleViews(R, S, T, struct('AllowProvisional', true)), ...
+    t.verifyError(@()datareader.ensembleViews({R, S}, T, struct('AllowProvisional', true)), ...
         'datareader:Synchronization');
 end
 function testJointRejectsGridAndTimestampMismatch(t)
     [T, R, S] = fixture();
     S.graspTimes(1) = 999;
-    t.verifyError(@()datareader.ensembleViews(R, S, T), 'datareader:Synchronization');
+    t.verifyError(@()datareader.ensembleViews({R, S}, T), 'datareader:Synchronization');
     [T, R, S] = fixture();
     S.time = S.time+.01;
     S.binEdges = S.binEdges+.01;
-    t.verifyError(@()datareader.ensembleViews(R, S, T), 'datareader:Synchronization');
+    t.verifyError(@()datareader.ensembleViews({R, S}, T), 'datareader:Synchronization');
 end
 function testExistingNestedAPIUsesRegistry(t)
     [T, R, S] = fixture(16);
-    v = datareader.ensembleViews(R, S, T);
+    v = datareader.ensembleViews({R, S}, T);
     r = embedding.splitRegistry(T);
     p = struct('splitRegistry', r, 'trialIds', v{1}.trialKeys, 'fitOptions', struct('smoothWidthMs', 0));
     a = embedding.crossValidate(v{1}.counts, 'PCA', 1, p);
@@ -206,7 +206,7 @@ function testExistingNestedAPIUsesRegistry(t)
 end
 function testTaskMetricPooledContributions(t)
     [T, R, S] = fixture(30);
-    v = datareader.ensembleViews(R, S, T);
+    v = datareader.ensembleViews({R, S}, T);
     registry = embedding.splitRegistry(T);
     q = metrics.taskReliability(v{3}, registry);
     z = q.session(q.session.population_id == "NATURAL_ATTEMPTED" & q.session.metric_id == "event_template_gain", :);
@@ -226,7 +226,7 @@ end
 function testConditionalSupportNeverTrimsNaturalPopulation(t)
     [T, R, S] = fixture(20);
     T.trial_outcome(:) = "Success";
-    v = datareader.ensembleViews(R, S, T);
+    v = datareader.ensembleViews({R, S}, T);
     registry = embedding.splitRegistry(T);
     q = metrics.taskReliability(v{1}, registry);
     failure = q.session(q.session.population_id == "WITHIN_FAILURE", :);
@@ -237,7 +237,7 @@ function testConditionalSupportNeverTrimsNaturalPopulation(t)
 end
 function testTrainingOnlyPreprocessingAndUnitFilter(t)
     [T, R, S] = fixture(30);
-    v = datareader.ensembleViews(R, S, T);
+    v = datareader.ensembleViews({R, S}, T);
     V = v{3};
     r = embedding.splitRegistry(T);
     [fold, ~] = embedding.internal.registryFolds(r, V.trialKeys);
@@ -263,7 +263,7 @@ function testTrainingOnlyPreprocessingAndUnitFilter(t)
 end
 function testRateShapeAndNoiseControls(t)
     [T, R, S] = fixture(120);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{3};
     wave = round(30+12*sin(linspace(0, 2*pi, numel(V.time))));
     for j = 1:numel(V.counts)
@@ -297,7 +297,7 @@ function testRateShapeAndNoiseControls(t)
 end
 function testLatencyJitterAndEventNull(t)
     [T, R, S] = fixture(90);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{3};
     wave = round(30+12*sin(linspace(0, 2*pi, numel(V.time))));
     for j = 1:numel(V.counts)
@@ -318,7 +318,7 @@ function testLatencyJitterAndEventNull(t)
 end
 function testNoiseEnergyAllowsNegativeAndZeroBaseline(t)
     [T, R, S] = fixture(40);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{1};
     for j = 1:numel(V.counts)
         V.counts{j}(:) = 3;
@@ -331,7 +331,7 @@ function testNoiseEnergyAllowsNegativeAndZeroBaseline(t)
     % Direct independent halves with opposite centered waves give negative
     % products; no rectification appears in the exported definition.
     [T, R, S] = fixture(60);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{1};
     r = embedding.splitRegistry(T);
     [f, ~] = embedding.internal.registryFolds(r, V.trialKeys);
@@ -349,7 +349,7 @@ function testNoiseEnergyAllowsNegativeAndZeroBaseline(t)
 end
 function testJointCountBalanceAndComparability(t)
     [T, R, S] = fixture(40, 15, 3);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{3};
     [equal, selection] = metrics.ensembleControl(V, 'equalCount', 20);
     t.verifyEqual(sum(equal.unitManifest.area == "RFA"), 3);
@@ -422,7 +422,7 @@ function testLegacyAdapterAndBlockedRunner(t)
 end
 function testNearlyZeroTrainingBaselineIsTyped(t)
     [T, R, S] = fixture(30);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{1};
     r = embedding.splitRegistry(T);
     [fold, ~] = embedding.internal.registryFolds(r, V.trialKeys);
@@ -440,7 +440,7 @@ function testNearlyZeroTrainingBaselineIsTyped(t)
 end
 function testNoJointRelabellingAfterTrainingFilter(t)
     [T, R, S] = fixture(30);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{3};
     keep = V.unitManifest.area == "S1";
     for j = 1:numel(V.counts)
@@ -456,11 +456,11 @@ end
 function testAreaSourceKeysCannotDuplicateData(t)
     [T, R, S] = fixture();
     T.s1_source_trial_key(2) = T.s1_source_trial_key(1);
-    t.verifyError(@()datareader.ensembleViews(R, S, T), 'datareader:DuplicateTrial');
+    t.verifyError(@()datareader.ensembleViews({R, S}, T), 'datareader:DuplicateTrial');
 end
 function testTaskMetricRowPermutationAndNoGlobalSampling(t)
     [T, R, S] = fixture(40);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     V = V{3};
     r = embedding.splitRegistry(T);
     a = metrics.taskReliability(V, r);
@@ -487,12 +487,13 @@ function testMissingAreaRowsAreArchivedAndExcluded(t)
     t.verifyEqual(s.unitManifest.area(1), "UNKNOWN");
     t.verifyFalse(s.unitManifest.qc_valid(1));
     t.verifyEqual(s.unitManifest.excluded_reason(1), "SOURCE_AREA_UNASSIGNED");
-    [rfa, ~] = datareader.sessionAreas(s);
-    t.verifyEqual(height(rfa.unitManifest), height(R.unitManifest)-1);
+    payloads = datareader.sessionAreas(s);
+    t.verifyEqual(numel(payloads), 2);
+    t.verifyEqual(height(payloads{1}.unitManifest), height(R.unitManifest)-1);
 end
 function testDispatcherNormalizationAndSeedExport(t)
     [T, R, S] = fixture(30);
-    V = datareader.ensembleViews(R, S, T);
+    V = datareader.ensembleViews({R, S}, T);
     in = metrics.fromEnsemble(V{3});
     r = embedding.splitRegistry(T);
     o = struct('SplitRegistry', r, 'TaskOptions', struct('Normalization', 'trainingUnitSD'), 'Seed', 42);
@@ -505,4 +506,40 @@ function testDispatcherNormalizationAndSeedExport(t)
     t.verifyEqual(summary.Normalization, "trainingUnitSD");
     o.Normalize = 'sessionRadius';
     t.verifyError(@()metrics.evaluate(in, 'taskReliability', o), 'metrics:TaskOptions');
+end
+function testThreeAreasAlignPoolAndCount(t)
+    [T, R, S] = fixture();
+    L = R;
+    L.unitManifest = L.unitManifest(1:2, :);
+    L.unitManifest.area(:) = "LIP";
+    L.unitManifest = datareader.unitManifest(removevars(L.unitManifest, 'compound_unit_id'));
+    L.counts = cellfun(@(x)x(1:2, :), L.counts, 'UniformOutput', false);
+    L.trialKeys = "L"+T.original_trial_id;
+    T.(datareader.areaKeyColumn("LIP")) = L.trialKeys;
+    [v, a] = datareader.ensembleViews({S, L, R}, T);
+    labels = string(cellfun(@(x)char(x.ensembleView), v, 'UniformOutput', false));
+    t.verifyEqual(labels', ["LIP" "RFA" "S1" "JOINT"]);
+    t.verifyEqual(height(v{end}.unitManifest), 9);
+    t.verifyEqual(v{end}.counts{1}, [v{1}.counts{1};v{2}.counts{1};v{3}.counts{1}]);
+    t.verifyEqual(a.matched_areas(1), "LIP;RFA;S1");
+    t.verifyEqual(a.reason, strings(height(a), 1));
+    [equal, selection] = metrics.ensembleControl(v{end}, 'equalCount', 5);
+    t.verifyEqual(countcats(categorical(equal.unitManifest.area)), [2;2;2]);
+    t.verifyEqual(sum(selection.selected), 6);
+    t.verifyEqual(datareader.areaView(v{end}, 'lip').unitManifest.area, ["LIP";"LIP"]);
+    t.verifyError(@()datareader.areaView(v{end}, 'V4'), 'datareader:Area');
+    q = metrics.taskReliability(v{end}, embedding.splitRegistry(T));
+    t.verifyEqual(q.unitCounts, table(["LIP";"RFA";"S1"], [2;4;3], 'VariableNames', {'area', 'n'}));
+    t.verifyFalse(any(startsWith(string(q.byFold.Properties.VariableNames), "n_native")));
+    t.verifyEqual(unique(q.byArea.area), ["LIP";"RFA";"S1"]);
+    L.counts = L.counts(2:end);
+    L.trialKeys = L.trialKeys(2:end);
+    L.graspTimes = L.graspTimes(2:end);
+    [v, a] = datareader.ensembleViews({R, S, L}, T);
+    t.verifyEqual(numel(v{end}.counts), height(T)-1);
+    t.verifyEqual(a.reason(~a.common), "UNMATCHED_LIP_TRIAL");
+    t.verifyEqual(a.matched_areas(~a.common), "RFA;S1");
+    one = datareader.ensembleViews({R}, T);
+    t.verifyEqual(numel(one), 1);
+    t.verifyError(@()datareader.ensembleViews({R, R}, T), 'datareader:AreaPayload');
 end

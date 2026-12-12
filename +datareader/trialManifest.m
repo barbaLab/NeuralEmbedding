@@ -5,6 +5,10 @@ function T = trialManifest(T)
 %   ORIGINAL_TRIAL_ID; dependence groups will union both identities. Missing
 %   provenance is the string "unknown", never an implicit assertion of truth.
 %   SOURCE_INDEX is the exact saved tensor index (NaN for unavailable rows).
+%   PHASE is any nonempty label, constant within a session. When areas were
+%   recorded as separate tensors, column <area>_source_trial_key (lower-case
+%   area label, made a valid name) gives each sample's key in that area's
+%   tensor; see datareader.sessionAreas.
 %
 %   Verified flags require evidence. Source adapters own outcome mapping;
 %   this generic validator never guesses Success from an arbitrary label.
@@ -20,7 +24,6 @@ function T = trialManifest(T)
         assert(iscolumn(T.(f)) && all(~ismissing(T.(f)) & strlength(strtrim(T.(f))) > 0), ...
             'datareader:Manifest', 'Missing or malformed %s.', f);
     end
-    assert(all(ismember(T.phase, ["Pre", "Post"])), 'datareader:Phase', 'Use Pre/Post phase labels.');
     assert(all(ismember(T.trial_outcome, ["Success", "Failure", "NoAttempt", "Unknown"])), ...
         'datareader:Outcome', 'Map outcomes explicitly to Success/Failure/NoAttempt/Unknown.');
     assert(islogical(T.selected_for_neural) && iscolumn(T.selected_for_neural), ...
@@ -42,7 +45,6 @@ function T = trialManifest(T)
         'window_start_time', nan(n, 1), 'window_end_time', nan(n, 1), ...
         'grasp_time', nan(n, 1), 'reach_onset', nan(n, 1), 'contact_time', nan(n, 1), ...
         'retraction_time', nan(n, 1), 'event_evidence', repmat("", n, 1), ...
-        'rfa_source_trial_key', repmat("", n, 1), 's1_source_trial_key', repmat("", n, 1), ...
         'acquisition_batch', repmat("unknown", n, 1), 'alignment_event', repmat("unknown", n, 1), ...
         'sampling_rate', nan(n, 1), 'bin_edges', {repmat({[]}, n, 1)}, 'source', repmat("unknown", n, 1));
     for f = string(fieldnames(defaults))'
@@ -50,8 +52,10 @@ function T = trialManifest(T)
             T.(f) = defaults.(f);
         end
     end
+    names = string(T.Properties.VariableNames);
+    keyColumns = names(endsWith(names, "_source_trial_key"));
     for f = ["sample_id", "selection_reason", "identity_evidence", "chronology_evidence", ...
-        "overlap_evidence", "sync_evidence", "rfa_source_trial_key", "s1_source_trial_key", ...
+        "overlap_evidence", "sync_evidence", keyColumns, ...
         "acquisition_batch", "alignment_event", "source", "event_evidence"]
         T.(f) = string(T.(f));
         assert(iscolumn(T.(f)) && ~any(ismissing(T.(f))), 'datareader:Manifest', 'Malformed %s.', f);
@@ -66,7 +70,7 @@ function T = trialManifest(T)
         finite = z & isfinite(T.source_index);
         assert(numel(unique(T.source_index(finite))) == sum(finite), ...
             'datareader:DuplicateTrial', 'Source tensor indices must be unique per session.');
-        for f = ["rfa_source_trial_key", "s1_source_trial_key"]
+        for f = keyColumns
             mapped = z & strlength(T.(f)) > 0;
             assert(numel(unique(T.(f)(mapped))) == sum(mapped), ...
                 'datareader:DuplicateTrial', 'An area tensor cannot map to two source sample keys.');

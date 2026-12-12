@@ -207,8 +207,8 @@ function [in, registry] = ensembleMetricInput()
             'alignmentEvent', "GraspStarted", 'graspTimes', T.grasp_time, ...
             'unitManifest', datareader.unitManifest(U));
     end
-    views = datareader.ensembleViews(payload{1}, payload{2}, T);
-    in = metrics.fromEnsemble(views{3});
+    views = datareader.ensembleViews(payload, T);
+    in = metrics.fromEnsemble(views{end});
     registry = embedding.splitRegistry(T);
 end
 

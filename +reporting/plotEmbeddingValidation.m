@@ -4,10 +4,13 @@ function figures = plotEmbeddingValidation(report, varargin)
 %   reads only frozen tables. Each returned panel contains a gramm object,
 %   a figure handle, the exact plotted source table and a status message.
 %   No significance tests or biological confidence intervals are computed.
+%   'Phases' names the two session phases the pairedSessions panel pairs,
+%   in plotting order (default ["pre", "post"], compared case-insensitively).
     p = inputParser;
     p.addParameter('Panels', ["performance", "pairedSessions", "selectedRank", ...
         "rankCoverage", "fitHealth", "sampling", "provenance"]);
     p.addParameter('Visible', "on");
+    p.addParameter('Phases', ["pre", "post"], @(v)numel(string(v)) == 2);
     p.parse(varargin{:});
     assert(isstruct(report) && isfield(report, 'outerFolds') && ...
         isfield(report, 'metadata'), 'reporting:Schema', 'Pass a normalized report.');
@@ -21,7 +24,8 @@ function figures = plotEmbeddingValidation(report, varargin)
         'Unknown panel. Valid options: %s', strjoin(supported, ', '));
     figures = struct();
     for panel = panels(:)'
-        [source, x, y, color, xLabel, yLabel, note, drawLines] = prepare(panel, report);
+        phases = lower(string(p.Results.Phases(:)'));
+        [source, x, y, color, xLabel, yLabel, note, drawLines] = prepare(panel, report, phases);
         isUnavailable = isempty(source);
         if isUnavailable
             source = table("not available", 1, "unavailable", ...
@@ -37,7 +41,7 @@ function figures = plotEmbeddingValidation(report, varargin)
         try
             categories = categorical(x);
             if panel == "pairedSessions"
-                categories = categorical(x, ["pre", "post"], 'Ordinal', true);
+                categories = categorical(x, phases, 'Ordinal', true);
             end
             g = gramm('x', categories, 'y', double(y(:)), 'color', categorical(color));
             if drawLines
@@ -81,7 +85,7 @@ function figures = plotEmbeddingValidation(report, varargin)
     end
 end
 
-function [source, x, y, color, xName, yName, note, lines] = prepare(panel, r)
+function [source, x, y, color, xName, yName, note, lines] = prepare(panel, r, phases)
     source = table();
     x = strings(0, 1);
     y = zeros(0, 1);
@@ -131,7 +135,7 @@ function [source, x, y, color, xName, yName, note, lines] = prepare(panel, r)
             if isempty(s)
                 return;
             end
-            s = s(ismember(lower(s.phase), ["pre", "post"]) & ...
+            s = s(ismember(lower(s.phase), phases) & ...
                 isfinite(s.r2Constant) & s.nValidSessions > 0 & s.animal ~= "unknown", :);
             if isempty(s)
                 return;
@@ -141,7 +145,7 @@ function [source, x, y, color, xName, yName, note, lines] = prepare(panel, r)
             paired = false(height(s), 1);
             for k = supported'
                 keep = pairID == k;
-                if all(ismember(["pre", "post"], lower(s.phase(keep))))
+                if all(ismember(phases, lower(s.phase(keep))))
                     paired(keep) = true;
                 end
             end
