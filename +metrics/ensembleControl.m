@@ -1,7 +1,8 @@
 function [view, selection] = ensembleControl(view, mode, seed)
 % ENSEMBLECONTROL Explicit joint unit-count and training-scale sensitivities.
-%   Natural retains native units. equalCount samples the smaller QC-eligible
-%   count from EACH area without using activity or test targets. Repetition
+%   Natural retains native units. equalCount samples the smallest QC-eligible
+%   area count from EACH area without using activity or test targets; areas
+%   are visited in sorted order, so a seed gives one selection. Repetition
 %   is controlled by caller-supplied seeds. trainingAreaBalance retains units
 %   and requests training-only inverse block-RMS scaling in taskReliability.
 %   None of these controls establishes coupling or longitudinal matching.
@@ -11,16 +12,16 @@ function [view, selection] = ensembleControl(view, mode, seed)
     mode = validatestring(mode, {'natural', 'equalCount', 'trainingAreaBalance'});
     U = datareader.unitManifest(view.unitManifest);
     keep = true(height(U), 1);
+    areas = unique(U.area(U.qc_valid));
     if ~strcmp(mode, 'natural')
-        assert(string(view.ensembleView) == "RFA_S1_JOINT" && ...
-            any(U.area == "RFA" & U.qc_valid) && any(U.area == "S1" & U.qc_valid), ...
-            'metrics:JointControl', 'Joint controls require both native areas.');
+        assert(numel(areas) >= 2, 'metrics:JointControl', ...
+            'Joint controls require QC-eligible units in at least two areas.');
     end
     if strcmp(mode, 'equalCount')
         stream = RandStream('mt19937ar', 'Seed', seed);
         keep(:) = false;
-        n = min(sum(U.area == "RFA" & U.qc_valid), sum(U.area == "S1" & U.qc_valid));
-        for area = ["RFA", "S1"]
+        n = min(arrayfun(@(a)sum(U.area == a & U.qc_valid), areas));
+        for area = areas'
             ix = find(U.area == area & U.qc_valid);
             % Stable identities make seeded sampling independent of input row order.
             [~, order] = sort(U.compound_unit_id(ix));

@@ -1,7 +1,10 @@
 function T = unitManifest(T)
 % UNITMANIFEST Preserve native area/row identity and explicit tracking evidence.
-%   Compound (area,unit_id) keys permit identical local IDs in two areas.
-%   RFA/PM are canonicalized to RFA; AREA_ALIAS preserves source spelling.
+%   Compound (area,unit_id) keys permit identical local IDs in different
+%   areas. Any area label is accepted; labels are trimmed and upper-cased,
+%   and AREA_ALIAS keeps the source spelling. Merging two spellings of one
+%   area is the study adapter's job. UNKNOWN marks unassigned rows, which
+%   must be QC-excluded with a reason.
     assert(istable(T) && all(ismember(["animal_id", "session_id", "unit_id", "area", "source_row"], ...
         string(T.Properties.VariableNames))), 'datareader:UnitManifest', 'Missing unit identity/row columns.');
     n = height(T);
@@ -14,9 +17,6 @@ function T = unitManifest(T)
         T.area_alias = T.area;
     end
     T.area = upper(strtrim(T.area));
-    T.area(T.area == "PM") = "RFA";
-    assert(all(ismember(T.area, ["RFA", "S1", "UNKNOWN"])), 'datareader:Area', ...
-        'Use RFA/PM or S1; explicitly excluded unassigned rows may use UNKNOWN.');
     validateattributes(T.source_row, {'numeric'}, {'column', 'integer', 'positive', 'finite'});
     T.compound_unit_id = T.area+":"+T.unit_id;
     keys = T.animal_id+"/"+T.session_id+"/"+T.compound_unit_id;

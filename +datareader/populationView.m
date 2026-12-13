@@ -1,8 +1,14 @@
 function view = populationView(session, population)
-% POPULATIONVIEW Select QC units from an already aligned session tensor.
-%   source_row refers to rows in SESSION.counts, globally across areas.
-%   ALLneurons requires both areas and verified simultaneous observations.
-%   PM follows the established RFA alias; original anatomical labels persist.
+% POPULATIONVIEW Select the QC units of one population from an aligned session tensor.
+%   VIEW = datareader.populationView(SESSION, POPULATION) keeps the QC-valid
+%   units of POPULATION, which is one of:
+%     - an area label of the unit manifest, for example "S1";
+%     - "all", every area of the unit manifest pooled;
+%     - struct('name', NAME, 'areas', AREAS), a named union of areas.
+%   source_row refers to rows in SESSION.counts, globally across areas. A
+%   population of two or more areas requires QC units in each of them and
+%   verified synchrony on every trial. VIEW.unitCounts has one row per area
+%   (variables area, n).
     T = datareader.trialManifest(session.trialManifest);
     U = datareader.unitManifest(session.unitManifest);
     D = datareader.trials(session.counts);
@@ -14,16 +20,11 @@ function view = populationView(session, population)
         'datareader:PopulationRows', 'Require unique global source rows in the joint session tensor.');
     T = sortrows(T(T.selected_for_neural, :), 'sample_id');
     assert(all(T.source_index <= numel(D)), 'datareader:SourceIndex', 'Missing source tensor.');
-    population = string(validatestring(population, {'PM', 'S1', 'ALLneurons'}));
-    keep = U.qc_valid;
-    if population == "PM"
-        keep = keep & U.area == "RFA";
-    elseif population == "S1"
-        keep = keep & U.area == "S1";
-    else
-        keep = keep & ismember(U.area, ["RFA", "S1"]);
-        assert(all(ismember(["RFA", "S1"], U.area(keep))) && all(T.sync_verified == "true"), ...
-            'datareader:Pooling', 'Pooled fits require both areas and verified synchrony.');
+    [name, areas] = resolvePopulation(population, U);
+    keep = U.qc_valid & ismember(U.area, areas);
+    if numel(areas) > 1
+        assert(all(ismember(areas, U.area(keep))) && all(T.sync_verified == "true"), ...
+            'datareader:Pooling', 'Pooled fits require QC units in every area and verified synchrony.');
     end
     assert(any(keep), 'datareader:Population', 'No QC units for this population.');
     U = sortrows(U(keep, :), 'source_row');
@@ -31,7 +32,26 @@ function view = populationView(session, population)
     time = session.time(:);
     assert(all(cellfun(@(x)size(x, 2) == numel(time), counts)), ...
         'datareader:PopulationTime', 'Trial tensors must share the declared time grid.');
-    view = struct('population', population, 'counts', {counts}, 'time', time, ...
-        'manifest', T, 'unitManifest', U, 'nPM', sum(U.area == "RFA"), ...
-        'nS1', sum(U.area == "S1"));
+    [area, ~, ix] = unique(U.area);
+    unitCounts = table(area, accumarray(ix, 1), 'VariableNames', {'area', 'n'});
+    view = struct('population', name, 'counts', {counts}, 'time', time, ...
+        'manifest', T, 'unitManifest', U, 'unitCounts', unitCounts);
+end
+
+function [name, areas] = resolvePopulation(population, U)
+% resolvePopulation Name and area labels of a population specification.
+    if isstruct(population)
+        assert(isscalar(population) && all(isfield(population, {'name', 'areas'})), ...
+            'datareader:Population', 'A population struct needs the fields name and areas.');
+        name = string(population.name);
+        areas = upper(strtrim(string(population.areas(:))));
+    elseif lower(string(population)) == "all"
+        name = "all";
+        areas = unique(U.area(U.area ~= "UNKNOWN"));
+    else
+        name = upper(strtrim(string(population)));
+        areas = name;
+    end
+    assert(isscalar(name) && strlength(name) > 0 && ~isempty(areas), ...
+        'datareader:Population', 'A population needs a name and at least one area.');
 end

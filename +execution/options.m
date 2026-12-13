@@ -64,7 +64,7 @@ function cfg = epochSection(cfg)
     full = struct('name', 'fullTrial', 'referenceEvent', '', 'windowSec', []);
     movement = struct('name', 'movement', 'referenceEvent', 'grasp', 'windowSec', [-.25 .25]);
     pre = struct('name', 'preReach', 'referenceEvent', 'reachOnset', 'windowSec', [-.5 0]);
-    d = struct('populations', ["PM", "S1", "ALLneurons"], 'methods', "PCA", ...
+    d = struct('populations', "auto", 'methods', "PCA", ...
         'fitEpochs', [full movement pre], 'inferenceEpoch', full, ...
         'metricEpochs', [pre movement full], 'dimensions', [1 2 3], ...
         'fitOptions', struct(), 'cv', struct('Mode', 'stratifiedOutcomeGroup', ...
@@ -81,6 +81,8 @@ function cfg = epochSection(cfg)
             cfg.cv.(f) = d.cv.(f);
         end
     end
+    assert(validPopulations(cfg.populations), 'execution:EpochOptions', ...
+        'populations must be area labels, "all", "auto" or structs with fields name and areas.');
     cfg.unitCountMode = validatestring(cfg.unitCountMode, {'natural', 'equalCount'});
     validateattributes(cfg.unitCountSeed, {'numeric'}, {'scalar', 'integer', 'nonnegative'});
     cfg.fitOptions = embedding.options(cfg.fitOptions);
@@ -90,6 +92,17 @@ function cfg = epochSection(cfg)
     cfg.missingWindow = validatestring(cfg.missingWindow, {'exclude', 'error'});
     assert(all(ismember(string(cfg.methods), ["PCA", "FA", "GPFA"])), ...
         'execution:EpochMethod', 'Unsupported method.');
+end
+
+function ok = validPopulations(populations)
+% validPopulations True for strings, a struct array with name and areas, or a cell mixing both.
+    if isstruct(populations)
+        ok = all(isfield(populations, {'name', 'areas'}));
+    elseif iscell(populations)
+        ok = all(cellfun(@validPopulations, populations));
+    else
+        ok = (isstring(populations) || ischar(populations)) && all(strlength(string(populations)) > 0, 'all');
+    end
 end
 
 function p = gpfaSection(p)

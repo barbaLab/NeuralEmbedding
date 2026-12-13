@@ -6,16 +6,16 @@ This workflow is exploratory. Trial CV validates within-session neural predictio
 
 Supply normalized sessions with `animal`, `session`, `counts` (one units-by-bins matrix per trial), a common regular `time` vector in seconds, `trialManifest`, `unitManifest`, and `events`. Each `events{k}` is a scalar struct with event times on that trial's time axis, such as `grasp`, `reachOnset`, `contact` and `retraction`. Missing event values are NaN. Event names are case-sensitive; custom reference fields work without algorithm changes.
 
-The trial manifest maps each selected observation to its `source_index`. It retains physical trial IDs, overlap groups, outcomes, actual acquisition order and provenance. Unit `source_row` values must be unique global row positions in the supplied common tensor. This differs from native-area payloads where source rows can start at one separately in each area. Area labels must use the population names the epoch API supports (`PM`, `S1`); keep any original spelling in `area_alias`. QC-eligible units are retained without count matching in the primary configuration. Constant or otherwise ineligible fitting channels can still be removed by the established training-only model filter; inspect `unitMask` and the effective-unit diagnostics.
+The trial manifest maps each selected observation to its `source_index`. It retains physical trial IDs, overlap groups, outcomes, actual acquisition order and provenance. Unit `source_row` values must be unique global row positions in the supplied common tensor. This differs from native-area payloads where source rows can start at one separately in each area. Any area label is accepted; labels are trimmed and upper-cased, and `area_alias` keeps the original spelling. If a study spells one area two ways, merge them in the study adapter before building the manifest. QC-eligible units are retained without count matching in the primary configuration. Constant or otherwise ineligible fitting channels can still be removed by the established training-only model filter; inspect `unitMask` and the effective-unit diagnostics.
 
-ALLneurons requires both areas and verified simultaneous trial observations. A missing area does not prevent its available counterpart from being analyzed; the unavailable combination is saved with a reason. No padding or row-position pairing across separate recordings is performed.
+A population is an area label, `"all"` (every area pooled) or `struct('name', N, 'areas', A)` for a named union. A population of two or more areas requires QC units in each area and verified simultaneous trial observations. A missing area does not prevent its available counterpart from being analyzed; the unavailable combination is saved with a reason. No padding or row-position pairing across separate recordings is performed.
 
 ## Run all three contexts
 
 ```matlab
 cfg = execution.options(struct(), "epoch");
 cfg.methods = "PCA"; % Also accepts "FA" and "GPFA"; inspect numerical diagnostics.
-cfg.populations = ["PM", "S1", "ALLneurons"];
+cfg.populations = "auto"; % Default: each area with QC units, then "all". Or e.g. ["S1", "all"].
 cfg.cv.OutcomeFallback = 'grouped'; % Explicit choice for rare-outcome sessions.
 run = execution.runEpochs(sessions, newOutputDirectory, cfg);
 ```

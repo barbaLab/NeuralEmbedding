@@ -17,7 +17,7 @@ function s = fixture(n)
     T.acquisition_index = (1:n)';
     T = datareader.trialManifest(T);
     U = table(repmat("rat", 7, 1), repmat("session", 7, 1), "u"+string((1:7)'), ...
-        [repmat("PM", 4, 1);repmat("S1", 3, 1)], (1:7)', 'VariableNames', ...
+        [repmat("A", 4, 1);repmat("B", 3, 1)], (1:7)', 'VariableNames', ...
         {'animal_id','session_id','unit_id','area','source_row'});
     time = (-.99:.02:.99)';
     D = arrayfun(@(~)randi(stream, 10, 7, numel(time)), (1:n)', 'UniformOutput', false);
@@ -47,11 +47,16 @@ function testOutcomeCoverageAndRareFallback(t)
 end
 function testPopulationsAndMasks(t)
     s = fixture(12);
-    a = datareader.populationView(s, 'PM');
-    b = datareader.populationView(s, 'S1');
-    c = datareader.populationView(s, 'ALLneurons');
+    a = datareader.populationView(s, 'A');
+    b = datareader.populationView(s, 'b');
+    c = datareader.populationView(s, 'all');
     t.verifyEqual(c.counts{1}, [a.counts{1};b.counts{1}]);
-    t.verifyEqual([c.nPM c.nS1], [4 3]);
+    t.verifyEqual(c.unitCounts, table(["A";"B"], [4;3], 'VariableNames', {'area', 'n'}));
+    t.verifyEqual([a.population b.population c.population], ["A" "B" "all"]);
+    u = datareader.populationView(s, struct('name', "both", 'areas', ["A" "B"]));
+    t.verifyEqual(u.counts, c.counts);
+    t.verifyEqual(u.population, "both");
+    t.verifyError(@()datareader.populationView(s, 'C'), 'datareader:Population');
     cfg = execution.options(struct(), "epoch");
     [mask, info] = datareader.epochMask(s.time, s.events{1}, cfg.fitEpochs(3));
     t.verifyEqual(sum(mask), 25);
@@ -61,7 +66,8 @@ function testPopulationsAndMasks(t)
     t.verifyFalse(any(mask));
     t.verifyEqual(info.reason, "MISSING_EVENT");
     s.trialManifest.sync_verified(:) = "unknown";
-    t.verifyError(@()datareader.populationView(s, 'ALLneurons'), 'datareader:Pooling');
+    t.verifyError(@()datareader.populationView(s, 'all'), 'datareader:Pooling');
+    t.verifyEqual(height(datareader.populationView(s, 'A').unitCounts), 1);
 end
 function testFrozenPCAAndFAPosterior(t)
     s = fixture(12);
@@ -222,7 +228,7 @@ function testUnavailableWindowKeepsExclusions(t)
         s.events{j}.reachOnset = NaN;
     end
     cfg = execution.options(struct(), "epoch");
-    cfg.populations = "PM";
+    cfg.populations = "A";
     cfg.fitEpochs = cfg.fitEpochs(3);
     directory = tempname;
     cleanup = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
@@ -232,4 +238,31 @@ function testUnavailableWindowKeepsExclusions(t)
     plans = execution.epochSensitivityConfigs(struct(), 1:2);
     t.verifyEqual(numel(plans), 6);
     t.verifyEqual(plans(5).config.unitCountMode, 'equalCount');
+end
+function testAnyAreasAndAutoPopulations(t)
+    s = fixture(12);
+    s.unitManifest.area = ["V1";"V1";"V2";"V2";"LIP";"LIP";"LIP"];
+    s.unitManifest.qc_valid = true(7, 1);
+    s.unitManifest.qc_valid(3) = false;
+    v = datareader.populationView(s, 'all');
+    t.verifyEqual(v.unitCounts, table(["LIP";"V1";"V2"], [3;2;1], 'VariableNames', {'area', 'n'}));
+    [w, selection] = metrics.ensembleControl(v, 'equalCount', 7);
+    t.verifyEqual(countcats(categorical(w.unitManifest.area)), [1;1;1]);
+    t.verifyEqual(sum(selection.selected), 3);
+    [x, ~] = metrics.ensembleControl(v, 'equalCount', 7);
+    t.verifyEqual(x.unitManifest.compound_unit_id, w.unitManifest.compound_unit_id);
+    t.verifyError(@()metrics.ensembleControl(datareader.populationView(s, 'V1'), 'equalCount'), ...
+        'metrics:JointControl');
+    cfg = execution.options(struct(), "epoch");
+    t.verifyEqual(cfg.populations, "auto");
+    cfg.fitEpochs = cfg.fitEpochs(1);
+    cfg.metricEpochs = cfg.metricEpochs(3);
+    cfg.dimensions = 1;
+    cfg.saveTrajectories = false;
+    directory = tempname;
+    cleanup = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
+    run = execution.runEpochs(s, directory, cfg);
+    names = string(cellfun(@(r)char(r.population), run.records, 'UniformOutput', false));
+    t.verifyEqual(names(:)', ["LIP" "V1" "V2" "all"]);
+    t.verifyError(@()execution.options(struct('populations', 3), "epoch"), 'execution:EpochOptions');
 end

@@ -14,7 +14,7 @@
 | Diagnostics | [diagnostics.options](../../+diagnostics/options.m) | Covariance target, surrogate model and count, seed and parallel flag |
 | Numerical backend | [performance.backends](../../+performance/backends.m) | Reference default; explicit optimized prediction, bulk density, prepared folds, Cholesky, qualified MEX |
 | Execution | [execution.options](../../+execution/options.m) | Serial default; cohort or inner parallelism; worker/in-flight/RAM limits, resume/error policy |
-| Epoch runs | [execution.options](../../+execution/options.m) section `"epoch"` | Populations PM, S1, ALLneurons; PCA; full-trial, movement and pre-reach windows; stratified outcome-group CV; presmoothing must be zero |
+| Epoch runs | [execution.options](../../+execution/options.m) section `"epoch"` | Populations `"auto"` (each area, then all areas pooled); PCA; full-trial, movement and pre-reach windows; stratified outcome-group CV; presmoothing must be zero |
 | GPFA-family tasks | [execution.options](../../+execution/options.m) section `"gpfa"` | Serial default; worker/in-flight/RAM limits; GPU ordinals and fits per GPU; checkpoint, resume and error policy |
 | Session validation | [execution.config](../../+execution/config.m) | Explicit fold policy, raw extraction, selection, named backend and provenance gate; [contract](ne-pipeline.md) |
 | Study choices | [Customization policy](../how-to/customization.md), [generic template](../../templates/custom/analysisConfig.m) | Private paths, cohorts, endpoints and dataset adapters; not portable core defaults |
