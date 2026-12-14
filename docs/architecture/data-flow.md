@@ -58,7 +58,7 @@ calls the configured backend. See [session-array ownership](session-arrays.md).
 
 `planJobs` is called after study selection and sampling. A session-major/area-minor plan binds input/config/source/audit hashes and seeds. `runJobs` verifies that plan, dispatches one area to each process in cohort mode, disables nested parallelism, bounds estimated memory, and gives each job one output directory. The coordinator alone assembles ordered results and the run manifest. Completed artifacts are checked through `readJob`/`verifyRun`; recovery preserves invalid artifacts. Resume requires the same plan; changed inputs or code require a new namespace.
 
-The task-structure path instead starts from trial/unit manifests, forms keyed common area views and a shared split registry, then computes observation-space estimates and controls. See [task structure](../task_structure.md), [runTaskStructure](../../+execution/runTaskStructure.m) and [object lifecycle](object-lifecycle.md). These paths share principles but are not the same runner.
+The task-structure path instead starts from trial/unit manifests, forms keyed common area views and a shared split registry, then computes observation-space estimates and controls. See [task structure](../task_structure.md), the `"taskStructure"` engine of `validateNE` ([taskStructureJob](../../+execution/+internal/taskStructureJob.m)) and [object lifecycle](object-lifecycle.md). These paths share principles but are not the same runner.
 
 ## Result lineage boundary
 
