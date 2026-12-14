@@ -16,7 +16,7 @@ PR is trace(C)² / trace(C²). Empirical observed-population covariance, covaria
 
 A metric of a full-data embedding is conditional on that fitted representation. Whole-trial split testing of a downstream decoder does not remove information already used to fit the embedding. Fully cross-validated representation learning must be inside each training split. Full-trial GPFA trajectories are smoothed and use future samples; prefix inference is required for the documented causal-forecast information boundary.
 
-Observation-space task templates are useful comparators for latent measurements. A better joint RFA/S1 template score can reflect shared task timing, count or scale differences; it does not establish coupling. Biological causal interpretation requires a separate evidential argument beyond descriptive geometry or prediction.
+Observation-space task templates are useful comparators for latent measurements. A better joint (pooled-area) template score can reflect shared task timing, count or scale differences; it does not establish coupling. Biological causal interpretation requires a separate evidential argument beyond descriptive geometry or prediction.
 
 ## Null models answer different questions
 

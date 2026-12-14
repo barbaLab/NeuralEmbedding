@@ -1,5 +1,9 @@
-function [rfa, s1] = sessionAreas(s)
+function payloads = sessionAreas(s)
 % SESSIONAREAS Extract native area payloads with explicit stored tensor keys.
+%   PAYLOADS = datareader.sessionAreas(S) returns one payload per area of
+%   S.unitManifest (UNKNOWN excluded), in sorted area order, as a cell
+%   column for datareader.ensembleViews. Each payload's trial keys come from
+%   the trial-manifest column datareader.areaKeyColumn(area).
 %   Requires audited session manifests. This function does not verify them
 %   by inference from array order; all verification flags remain unchanged.
     T = datareader.trialManifest(s.trialManifest);
@@ -22,22 +26,19 @@ function [rfa, s1] = sessionAreas(s)
     if isfield(s, 'alignmentEvent')
         name = string(s.alignmentEvent);
     end
-    payload = cell(2, 1);
-    for a = 1:2
-        area = ["RFA", "S1"];
-        ix = find(U.area == area(a));
-        assert(~isempty(ix), 'datareader:AreaPayload', 'No native units for %s.', area(a));
+    areas = unique(U.area(U.area ~= "UNKNOWN"));
+    assert(~isempty(areas), 'datareader:AreaPayload', 'No native units in the session.');
+    payloads = cell(numel(areas), 1);
+    for a = 1:numel(areas)
+        ix = find(U.area == areas(a));
         source = U.source_row(ix);
         assert(max(source) <= size(D{1}, 1), 'datareader:UnitManifest', 'Unit source rows exceed tensor rows.');
+        column = datareader.areaKeyColumn(areas(a));
+        assert(ismember(column, string(T.Properties.VariableNames)), 'datareader:AreaPayload', ...
+            'The trial manifest has no %s column for area %s.', column, areas(a));
         % Source keys are tensor keys, not manifest row positions.
-        key = T.rfa_source_trial_key(rows);
-        if a == 2
-            key = T.s1_source_trial_key(rows);
-        end
-        payload{a} = struct('counts', {cellfun(@(x)x(source, :), D, 'UniformOutput', false)}, ...
-            'trialKeys', key, 'time', time, 'binEdges', edges, 'alignmentEvent', name, ...
+        payloads{a} = struct('counts', {cellfun(@(x)x(source, :), D, 'UniformOutput', false)}, ...
+            'trialKeys', T.(column)(rows), 'time', time, 'binEdges', edges, 'alignmentEvent', name, ...
             'graspTimes', T.grasp_time(rows), 'unitManifest', U(ix, :));
     end
-    rfa = payload{1};
-    s1 = payload{2};
 end

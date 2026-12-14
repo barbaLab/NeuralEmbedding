@@ -18,6 +18,9 @@ function out = taskReliability(view, registry, options)
 %   gives NA/reasons; the other populations are retained. Minima are exposed
 %   feasibility rules, not proof of inferential adequacy.
 %
+%   OUT.byArea has per-fold active units and gains per area; OUT.unitCounts
+%   the native units of the view per area (variables area, n).
+%
 %   See also embedding.splitRegistry, metrics.ensembleControl.
     if nargin < 3
         options = struct();
@@ -35,7 +38,7 @@ function out = taskReliability(view, registry, options)
         'metrics:Population', 'Only declared eligible grasp-aligned trials can be scored.');
     assert(height(U) == size(D{1}, 1) && all(cellfun(@(x)size(x, 2) == numel(view.time), D)), ...
         'metrics:ObservationShape', 'Counts, units and observation bins disagree.');
-    assert(string(view.comparisonPopulation) ~= "MAXIMAL_COVERAGE" || string(view.ensembleView) ~= "RFA_S1_JOINT", ...
+    assert(string(view.comparisonPopulation) ~= "MAXIMAL_COVERAGE" || string(view.ensembleView) ~= "JOINT", ...
         'metrics:Population', 'Joint comparisons require common trial populations.');
     [fold, K] = embedding.internal.registryFolds(registry, keys);
     [~, ri] = ismember(keys, registry.manifest.sample_id);
@@ -46,7 +49,7 @@ function out = taskReliability(view, registry, options)
     end
     gate = datareader.auditProvenance(T, U);
     which = "neural_cv";
-    if string(view.ensembleView) == "RFA_S1_JOINT"
+    if string(view.ensembleView) == "JOINT"
         which = "joint";
     end
     status = gate.provenance_status(gate.analysis == which);
@@ -102,8 +105,6 @@ function out = taskReliability(view, registry, options)
             row.signal_energy = NaN;
             row.repeatability = NaN;
             row.n_units_scored = 0;
-            row.n_units_rfa = 0;
-            row.n_units_s1 = 0;
             if row.n_train_groups < options.MinTrainGroups || row.n_test_groups < options.MinTestGroups
                 row.eligibility_status = "unsupported";
                 row.reason = "INSUFFICIENT_INDEPENDENT_GROUPS";
@@ -114,14 +115,12 @@ function out = taskReliability(view, registry, options)
             end
             [Y, active, scale, offset, variance] = preprocess(X, train, U, options);
             row.n_units_scored = sum(active);
-            row.n_units_rfa = sum(active & U.area == "RFA");
-            row.n_units_s1 = sum(active & U.area == "S1");
             if ~any(active)
                 row.eligibility_status = "unsupported";
                 row.reason = "NO_TRAINING_VARIABLE_UNITS";
                 foldRows{end+1} = struct2table(row); continue;  %#ok<AGROW>
             end
-            if string(view.ensembleView) == "RFA_S1_JOINT" && (row.n_units_rfa == 0 || row.n_units_s1 == 0)
+            if string(view.ensembleView) == "JOINT" && ~all(ismember(unique(U.area), U.area(active)))
                 row.eligibility_status = "unsupported";
                 row.reason = "JOINT_AREA_WITHOUT_TRAINING_VARIABLE_UNITS";
                 foldRows{end+1} = struct2table(row); continue;  %#ok<AGROW>
@@ -203,6 +202,7 @@ function out = taskReliability(view, registry, options)
         'status', status, 'valid', status == "validated", 'byFold', concat(foldRows), ...
         'byTrial', concat(trialRows), 'byTime', concat(timeRows), 'byUnit', concat(unitRows), ...
         'halves', concat(halfRows), 'session', table(), 'byOutcome', table(), 'byArea', table(), ...
+        'unitCounts', unitCounts(U), ...
         'registryHash', registry.registryHash, ...
         'inputHash', performance.hash({view, registry.registryHash}, FieldOrder="asGiven"), ...
         'configHash', performance.hash(options, FieldOrder="asGiven"), ...
@@ -371,8 +371,13 @@ function row = baseRow(T, U, V, pop, f, o, status, splitHash)
         'source_population', string(V.comparisonPopulation), 'weighting_rule', "natural_observed_trials", ...
         'convergence_status', "not_applicable_closed_form", 'eligibility_status', status, 'reason', "", ...
         'signal_reason', "", 'baseline_id', "training_constant", 'target_type', "event_template", ...
-        'prediction_horizon', "contemporaneous_event_locked", 'n_native_rfa', sum(U.area == "RFA"), ...
-        'n_native_s1', sum(U.area == "S1"), 'denominator_threshold', NaN, 'split_hash', splitHash);
+        'prediction_horizon', "contemporaneous_event_locked", ...
+        'denominator_threshold', NaN, 'split_hash', splitHash);
+end
+function t = unitCounts(U)
+% unitCounts Native units of the view per area (variables area, n).
+    [area, ~, ix] = unique(U.area);
+    t = table(area, accumarray(ix, 1), 'VariableNames', {'area', 'n'});
 end
 function g = registryGroups(r, keys)
     [ok, ix] = ismember(keys, r.manifest.sample_id);

@@ -71,6 +71,10 @@ The longer `summarizeEmbeddingValidation`, `plotEmbeddingValidation` and
 Reports retain backend score-space definitions and figure source CSVs. Inspect
 export warnings; unsupported/failed work is never converted to a score of zero.
 
+The `pairedSessions` panel pairs the session phases `"pre"` and `"post"` by
+default; pass `'Phases', ["baseline", "followup"]` (in plotting order) for
+other phase labels.
+
 ## Attach compatible validation explicitly
 
 ```matlab

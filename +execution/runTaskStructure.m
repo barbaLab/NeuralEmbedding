@@ -81,8 +81,8 @@ function run = runTaskStructure(sessions, directory, options)
                 'provenance', datareader.auditProvenance(s.trialManifest, s.unitManifest), ...
                 'registry', [], 'unitSelections', table(), 'eventNulls', table());
             try
-                [R, S] = datareader.sessionAreas(s);
-                [views, record.alignment] = datareader.ensembleViews(R, S, s.trialManifest, ...
+                payloads = datareader.sessionAreas(s);
+                [views, record.alignment] = datareader.ensembleViews(payloads, s.trialManifest, ...
                     struct('AllowProvisional', o.AllowProvisional));
                 common = s.trialManifest(ismember(s.trialManifest.sample_id, ...
                     record.alignment.sample_id(record.alignment.common)), :);
@@ -105,19 +105,24 @@ function run = runTaskStructure(sessions, directory, options)
                         record.metrics{end+1} = scoreView(V, record.registry, task, runHash);
                         record.unitSelections = [record.unitSelections;selection];
                     end
-                    if numel(views) == 3
+                    hasJoint = ~isempty(views) && string(views{end}.ensembleView) == "JOINT";
+                    if hasJoint
                         for mode = string(o.JointControls)
                             repeats = 1;
                             if mode == "equalCount"
                                 repeats = o.CountRepeats;
                             end
                             for rep = 1:repeats
-                                [V, selection] = metrics.ensembleControl(views{3}, mode, o.CV.Seed+rep);
+                                [V, selection] = metrics.ensembleControl(views{end}, mode, o.CV.Seed+rep);
                                 selection.repetition = repmat(rep, height(selection), 1);
                                 % Store a separate selection table in each result;
                                 % native identities survive both count controls.
-                                candidates = {datareader.areaView(V, 'RFA'), datareader.areaView(V, 'S1'), V};
-                                for c = 1:3
+                                candidates = {};
+                                for a = unique(V.unitManifest.area)'
+                                    candidates{end+1} = datareader.areaView(V, a); %#ok<AGROW>
+                                end
+                                candidates{end+1} = V; %#ok<AGROW>
+                                for c = 1:numel(candidates)
                                     result = scoreView(candidates{c}, record.registry, task, runHash);
                                     result.unitSelection = selection;
                                     record.metrics{end+1} = result;
@@ -147,7 +152,7 @@ function run = runTaskStructure(sessions, directory, options)
                         record.status = "partial";
                         record.error = "UNSUPPORTED_NATURAL_POPULATION_METRIC";
                     end
-                    if numel(views) < 3
+                    if ~hasJoint
                         record.status = "partial";
                         record.error = "JOINT_PROVENANCE_NOT_VALIDATED";
                     end
@@ -238,6 +243,7 @@ function exportTables(run, sessions, directory)
     trial = {};
     unit = {};
     coverage = {};
+    unitCoverage = {};
     support = {};
     provenance = {};
     alignment = {};
@@ -261,10 +267,13 @@ function exportTables(run, sessions, directory)
         provenance{j}.animal_id = repmat(string(s.animal), height(r.provenance), 1);
         provenance{j}.session_id = repmat(string(s.session), height(r.provenance), 1);
         coverage{j} = table(string(s.animal), string(s.session), string(s.phase), height(T), sum(T.selected_for_neural), ...
-            sum(U.area == "RFA"), sum(U.area == "S1"), sum(U.area == "UNKNOWN"), sum(T.selected_for_neural & T.trial_outcome == "Success"), ...
+            sum(U.area == "UNKNOWN"), sum(T.selected_for_neural & T.trial_outcome == "Success"), ...
             sum(T.selected_for_neural & T.trial_outcome == "Failure"), ...
             'VariableNames', {'animal_id', 'session_id', 'phase', 'n_source', 'n_selected', ...
-                'n_units_rfa', 'n_units_s1', 'n_units_unassigned', 'n_success', 'n_failure'});
+                'n_units_unassigned', 'n_success', 'n_failure'});
+        [unitArea, ~, ix] = unique(string(U.area));
+        unitCoverage{j} = table(repmat(string(s.animal), numel(unitArea), 1), repmat(string(s.session), numel(unitArea), 1), ...
+            unitArea, accumarray(ix, 1), 'VariableNames', {'animal_id', 'session_id', 'area', 'n_units'});
         for condition = ["Success", "Failure", "NoAttempt", "Unknown"]
             z = T.trial_outcome == condition;
             support{end+1} = table(string(s.animal), string(s.session), string(s.phase), condition, sum(z), sum(z & T.selected_for_neural), ...
@@ -282,6 +291,7 @@ function exportTables(run, sessions, directory)
     writeCSV(concat(trial), fullfile(directory, 'source_provenance', 'trial_manifest.csv'));
     writeCSV(concat(unit), fullfile(directory, 'source_provenance', 'unit_manifest.csv'));
     writeCSV(concat(coverage), fullfile(directory, 'source_provenance', 'coverage.csv'));
+    writeCSV(concat(unitCoverage), fullfile(directory, 'source_provenance', 'unit_coverage.csv'));
     writeCSV(concat(support), fullfile(directory, 'source_provenance', 'condition_support.csv'));
     writeCSV(concat(provenance), fullfile(directory, 'source_provenance', 'provenance_gates.csv'));
     writeCSV(concat(alignment), fullfile(directory, 'source_provenance', 'trial_alignment_audit.csv'));

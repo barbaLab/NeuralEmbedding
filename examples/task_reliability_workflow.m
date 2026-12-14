@@ -7,13 +7,14 @@
 % and unitManifest for the contracts. Preserve all stored rows and express
 % inclusion through selected_for_neural; do not trim the source table.
 %
-% [rfa,s1] = datareader.sessionAreas(sessions(1));
-% [views,alignment,maximal] = datareader.ensembleViews(rfa,s1,sessions(1).trialManifest);
+% payloads = datareader.sessionAreas(sessions(1));   % one payload per area
+% [views,alignment,maximal] = datareader.ensembleViews(payloads,sessions(1).trialManifest);
+% joint = views{end};                                % ensembleView "JOINT" when provenance allows
 % common = views{1}.manifest;
 % registry = embedding.splitRegistry(common,struct('OuterFolds',3,'InnerFolds',3,'Seed',1));
 % assert(registry.status=="validated");
-% result = metrics.taskReliability(views{3},registry);
-% in = metrics.fromEnsemble(views{3});
+% result = metrics.taskReliability(joint,registry);
+% in = metrics.fromEnsemble(joint);
 % dispatched = metrics.evaluate(in,'taskReliability',struct('SplitRegistry',registry));
 %
 % % Existing nested embedding API accepts the very same registry, including
@@ -23,10 +24,10 @@
 %     'fitOptions',struct('unitIds',views{1}.unitManifest.compound_unit_id)));
 %
 % % Repeated joint equal-count control, with paired native-area scores.
-% [joint,selection] = metrics.ensembleControl(views{3},'equalCount',15);
-% rfaControl = datareader.areaView(joint,'RFA');
-% a = metrics.taskReliability(joint,registry);
-% b = metrics.taskReliability(rfaControl,registry);
+% [equal,selection] = metrics.ensembleControl(joint,'equalCount',15);
+% areaControl = datareader.areaView(equal,views{1}.ensembleView);
+% a = metrics.taskReliability(equal,registry);
+% b = metrics.taskReliability(areaControl,registry);
 %
 % % Atomic/resumable execution; all results go to a NEW directory.
 % options = struct('Profile','task_structure','EventShifts',20);
