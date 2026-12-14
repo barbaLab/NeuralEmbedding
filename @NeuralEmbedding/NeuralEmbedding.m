@@ -7,6 +7,7 @@ classdef NeuralEmbedding < handle & ...
     properties(Dependent, SetAccess = private)
         Model cell
         ValidationResults cell
+        Results table  % One row per stored record, with its status computed now
         ModelProvenance cell
         ModelAreas string
         RawTime cell
@@ -120,6 +121,7 @@ classdef NeuralEmbedding < handle & ...
         Events_ = struct('Ts', {}, 'Name', {}, 'Trial', {}, 'Data', {});  % Events struct array (Ts, name, trial, data)
         Models_ cell
         ValidationHistory_ cell = {}
+        Records_ cell = {}  % Append-only execution.record structs (NE-SPEC-005, section 4)
         AttachedModelProvenance_ cell = {}
         W_ cell  % projection matrix
         Winv_ cell  % inverse projection matrix
@@ -323,6 +325,29 @@ classdef NeuralEmbedding < handle & ...
         function value = get.ValidationResults(obj)
         % Historical CV records, including records invalidated by preprocessing.
             value = obj.ValidationHistory_;
+        end
+        function value = get.Results(obj)
+        % Results  Table of stored records: id, kind, area, method, dimension,
+        %   origin, createdUTC, parents and status (computed on read).
+            [list, status] = obj.records();
+            n = numel(list);
+            [id, kind, area, method, origin, created] = deal(strings(n, 1));
+            dimension = nan(n, 1);
+            parents = cell(n, 1);
+            for k = 1:n
+                r = list{k};
+                [id(k), kind(k), area(k), origin(k), created(k)] = deal(r.id, r.kind, r.area, r.origin, r.createdUTC);
+                parents{k} = r.parents;
+                if isfield(r.options, 'method')
+                    method(k) = string(r.options.method);
+                end
+                if isfield(r.options, 'dimension') && isscalar(r.options.dimension)
+                    dimension(k) = r.options.dimension;
+                end
+            end
+            value = table(id, kind, area, method, dimension, origin, created, parents, status, ...
+                'VariableNames', {'id', 'kind', 'area', 'method', 'dimension', 'origin', ...
+                'createdUTC', 'parents', 'status'});
         end
         function value = get.ModelAreas(obj)
         % Area labels in the same order as Model and ModelProvenance.
@@ -932,6 +957,43 @@ classdef NeuralEmbedding < handle & ...
                     Support = [0-eps 1+eps], ...
                     BoundaryCorrection = "reflection");
             end
+        end
+    end
+
+    %% Result records (NE-SPEC-005, sections 2-4)
+    methods (Access = public)
+        [list, status] = records(obj, varargin)
+        function added = addRecords(obj, list)
+        % ADDRECORDS Append records; a record whose id is already stored is skipped.
+        %   ADDED = ne.addRecords(LIST) takes one execution.record struct or a
+        %   cell array of them and returns the ids actually appended.
+            if isstruct(list)
+                list = {list};
+            end
+            stored = string(cellfun(@(r)r.id, obj.Records_, 'UniformOutput', false));
+            added = strings(1, 0);
+            for k = 1:numel(list)
+                r = list{k};
+                assert(isstruct(r) && isscalar(r) && all(isfield(r, {'schemaVersion', 'id', 'kind', ...
+                    'inputs', 'parents', 'environment', 'payload'})), ...
+                    'NeuralEmbedding:Record', 'Supply records built by execution.record.');
+                if ~ismember(r.id, [stored, added])
+                    obj.Records_{end+1, 1} = r;
+                    added(end+1) = r.id; %#ok<AGROW>
+                end
+            end
+        end
+        function r = record(obj, id)
+        % RECORD The stored record with this id.
+            ids = string(cellfun(@(x)x.id, obj.Records_, 'UniformOutput', false));
+            k = find(ids == string(id));
+            assert(isscalar(k), 'NeuralEmbedding:RecordNotFound', 'No stored record %s.', id);
+            r = obj.Records_{k};
+        end
+        function removeRecords(obj, ids)
+        % REMOVERECORDS Drop stored records by id; the only way a record leaves the store.
+            stored = string(cellfun(@(x)x.id, obj.Records_, 'UniformOutput', false));
+            obj.Records_(ismember(stored, string(ids))) = [];
         end
     end
 

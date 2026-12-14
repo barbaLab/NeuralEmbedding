@@ -79,3 +79,76 @@ function testValidationAndDefaultSource(t)
     t.verifyEqual(r.source.revision, performance.sourceRevision());
     t.verifyEqual(r.environment, struct('release', string(version('-release')), 'platform', string(computer)));
 end
+
+function ne = object()
+    stream = RandStream('mt19937ar', 'Seed', 11);
+    D = arrayfun(@(~)randi(stream, [0 5], 6, 24), (1:8)', 'UniformOutput', false);
+    data = datareader.read(D, struct('fs', 50, 'animal', "a1", 'session', "s1", ...
+        'area', repelem(["A"; "B"], 3), 'condition', repmat(["Success"; "Failure"], 4, 1), ...
+        'unitIds', "unit"+string((1:6)'), 'trialIds', "trial"+string((1:8)'), ...
+        'groupIds', "group"+string((1:8)')));
+    ne = NeuralEmbedding(data, 'fitOptions', struct('dimension', 1));
+end
+
+function [cv, model, other] = objectRecords(ne)
+    source = struct('revision', "rev", 'manifestHash', "m");
+    s = extract.fromNE(ne);
+    cv = execution.record("cv", 1, 'Area', "A", 'Inputs', execution.recordInputs(s, "A"), ...
+        'Options', struct('method', "PCA"), 'Source', source);
+    model = execution.record("model", 2, 'Area', "A", 'Inputs', execution.recordInputs(s, "A"), ...
+        'Options', struct('method', "PCA", 'dimension', 2), 'Parents', cv.id, 'Source', source);
+    other = execution.record("cv", 3, 'Area', "B", 'Inputs', execution.recordInputs(s, "B", ...
+        'Metadata', ne.Meta), 'Options', struct('method', "FA"), 'Source', source);
+end
+
+function testStoreIsIdempotentAndFilters(t)
+    ne = object();
+    [cv, model, other] = objectRecords(ne);
+    t.verifyEqual(ne.addRecords({cv, model, other}), [cv.id, model.id, other.id]);
+    t.verifyEmpty(ne.addRecords(cv));
+    R = ne.Results;
+    t.verifyEqual(R.id, [cv.id; model.id; other.id]);
+    t.verifyEqual(R.status, repmat("current", 3, 1));
+    t.verifyEqual(R.method, ["PCA"; "PCA"; "FA"]);
+    t.verifyEqual(R.dimension(2), 2);
+    t.verifyEqual(numel(ne.records('Kind', "cv")), 2);
+    t.verifyEqual(numel(ne.records('Area', "A", 'Method', "PCA")), 2);
+    t.verifyEqual(ne.record(model.id), model);
+    ne.removeRecords(other.id);
+    t.verifyEqual(height(ne.Results), 2);
+    t.verifyError(@()ne.record(other.id), 'NeuralEmbedding:RecordNotFound');
+    t.verifyError(@()ne.addRecords(struct('id', "x")), 'NeuralEmbedding:Record');
+end
+
+function testDataChangesMakeExactlyDependentRecordsStale(t)
+    ne = object();
+    [cv, model, other] = objectRecords(ne);
+    ne.addRecords({cv, model, other});
+    before = {cv, model, other};
+    ne.aMask = "B";
+    ne.cMask = "Failure";
+    t.verifyEqual(ne.Results.status, repmat("current", 3, 1));
+    ne.UnitIds(1) = "renamed";  % a unit of area A
+    [list, status] = ne.records();
+    t.verifyEqual(status, ["stale"; "stale"; "current"]);
+    t.verifyEqual(list, before');  % reading never edits a record
+    t.verifyEqual(numel(ne.records('Status', "stale")), 2);
+    ne.Meta.Phase = "later";  % metadata fingerprinted only by the area B record
+    t.verifyEqual(ne.Results.status(3), "stale");
+end
+
+function testUnverifiableAndSaveLoad(t)
+    ne = object();
+    [cv, model] = objectRecords(ne);
+    cv.environment.release = "R1999a";
+    ne.addRecords({cv, model});
+    t.verifyEqual(ne.Results.status, ["unverifiable"; "unverifiable"]);
+    file = [tempname '.mat'];
+    cleanup = onCleanup(@()delete(file)); %#ok<NASGU>
+    save(file, 'ne');
+    loaded = load(file);
+    [a, sa] = ne.records();
+    [b, sb] = loaded.ne.records();
+    t.verifyEqual(b, a);
+    t.verifyEqual(sb, sa);
+end
