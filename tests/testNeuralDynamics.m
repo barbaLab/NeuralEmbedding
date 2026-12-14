@@ -388,23 +388,30 @@ function testTaskRunnerResumeAndInputLocks(t)
         'time', R.time, 'trialManifest', T, 'unitManifest', U, 'alignmentEvent', "GraspStarted");
     directory = tempname; cleaner = onCleanup(@()rmdir(directory, 's'));  %#ok<NASGU>
     o = struct('Profile', 'validation_smoke', 'CountRepeats', 2, 'EventShifts', 1);
-    a = execution.runTaskStructure(session, directory, o);
-    t.verifyEqual(a.index.status, "complete", char(a.index.reason));
-    t.verifyFalse(a.index.reused);
-    t.verifyEqual(numel(a.records{1}.metrics), 12);  % 3 natural + 2*3 count + 3 scale
+    a = validateNE(session, taskConfig(o, false), directory);
+    r = a.results{1}{1};
+    t.verifyEqual(r.kind, "taskStructure");
+    t.verifyEqual(r.payload.status, "complete", char(r.payload.error));
+    t.verifyEqual(a.jobs.Status, "complete");
+    t.verifyFalse(a.execution.manifest.reusedJobs);
+    t.verifyEqual(numel(r.payload.metrics), 12);  % 3 natural + 2*3 count + 3 scale
     t.verifyTrue(isfile(fullfile(directory, 'source_provenance', 'trial_manifest.csv')));
-    o.Resume = true;
-    b = execution.runTaskStructure(session, directory, o);
-    t.verifyTrue(b.index.reused);
-    t.verifyEqual(a.records, b.records);
+    index = readtable(fullfile(directory, 'run_index.csv'), 'TextType', 'string');
+    t.verifyEqual(index.task_status, "complete");
+    b = validateNE(session, taskConfig(o, true), directory);
+    t.verifyTrue(b.execution.manifest.reusedJobs);
+    t.verifyEqual(b.results, a.results);
     bad = o;
     bad.CountRepeats = 3;
-    t.verifyError(@()execution.runTaskStructure(session, directory, bad), 'execution:ResumeMismatch');
-    p = fullfile(directory, 'jobs', 'session001', 'record.mat');
-    f = fopen(p, 'a');
+    t.verifyError(@()validateNE(session, taskConfig(bad, true), directory), 'execution:ResumeMismatch');
+    job = dir(fullfile(directory, 'jobs', 'session001_*', 'record.mat'));
+    f = fopen(fullfile(job.folder, job.name), 'a');
     fwrite(f, uint8(7));
     fclose(f);
-    t.verifyError(@()execution.runTaskStructure(session, directory, o), 'execution:CorruptArtifact');
+    c = validateNE(session, taskConfig(o, true), directory);  % a damaged job is moved aside and recomputed
+    t.verifyFalse(c.execution.manifest.reusedJobs);
+    t.verifyNotEmpty(dir(fullfile(directory, 'jobs', 'session001_*_invalid_*')));
+    t.verifyTrue(performance.compareResults(c.results, a.results).passed);
 end
 function testLegacyAdapterAndBlockedRunner(t)
     [T, R, S] = fixture(20);
@@ -416,9 +423,16 @@ function testLegacyAdapterAndBlockedRunner(t)
     session = datareader.legacySession(session, struct('Outcomes', T.trial_outcome));
     t.verifyEqual(session.trialManifest.identity_verified, repmat("unknown", 20, 1));
     directory = tempname; cleaner = onCleanup(@()rmdir(directory, 's'));  %#ok<NASGU>
-    a = execution.runTaskStructure(session, directory, struct('Profile', 'validation_smoke'));
-    t.verifyEqual(a.index.status, "blocked");
-    t.verifyEmpty(a.records{1}.metrics);
+    a = validateNE(session, taskConfig(struct('Profile', 'validation_smoke'), false), directory);
+    t.verifyEqual(a.results{1}{1}.payload.status, "blocked");
+    t.verifyEmpty(a.results{1}{1}.payload.metrics);
+    t.verifyEqual(a.jobs.Status, "failed");
+end
+
+function cfg = taskConfig(options, resume)
+% The validateNE configuration of the "taskStructure" engine.
+    cfg = execution.config(struct('engine', "taskStructure", 'engineOptions', options, ...
+        'execution', struct('Resume', resume)));
 end
 function testNearlyZeroTrainingBaselineIsTyped(t)
     [T, R, S] = fixture(30);

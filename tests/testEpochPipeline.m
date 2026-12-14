@@ -96,10 +96,12 @@ function testEndToEndAndHeldoutIdentity(t)
     cfg.dimensions = 1;
     directory = tempname;
     cleaner = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
-    run = execution.runEpochs(s, directory, cfg);
-    t.verifyEqual(numel(run.records), 9);
-    for j = 1:numel(run.records)
-        r = run.records{j};
+    run = validateNE(s, epochConfig(cfg), directory);
+    records = payloads(run);
+    t.verifyEqual(numel(records), 9);
+    t.verifyEqual(run.jobs.Status, repmat("complete", 9, 1));
+    for j = 1:numel(records)
+        r = records{j};
         t.verifyEqual(r.error, "");
         t.verifyEqual(r.status, "computed");
         for f = 1:numel(r.heldout)
@@ -110,7 +112,12 @@ function testEndToEndAndHeldoutIdentity(t)
             t.verifyEqual(numel(h.metrics), 3);
         end
     end
-    t.verifyError(@()execution.runEpochs(s, directory, cfg), 'execution:Output');
+    t.verifyError(@()validateNE(s, epochConfig(cfg), directory), 'execution:Output');
+    resume = epochConfig(cfg);
+    resume.execution.Resume = true;
+    again = validateNE(s, resume, directory);
+    t.verifyTrue(all(again.execution.manifest.reusedJobs));
+    t.verifyEqual(again.results, run.results);
 end
 
 function testLongDomainGPFA(t)
@@ -232,9 +239,12 @@ function testUnavailableWindowKeepsExclusions(t)
     cfg.fitEpochs = cfg.fitEpochs(3);
     directory = tempname;
     cleanup = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
-    run = execution.runEpochs(s, directory, cfg);
-    t.verifyEqual(height(run.records{1}.exclusions), 8);
-    t.verifyEqual(run.records{1}.status, "unavailable");
+    run = validateNE(s, epochConfig(cfg), directory);
+    records = payloads(run);
+    t.verifyEqual(height(records{1}.exclusions), 8);
+    t.verifyEqual(records{1}.status, "unavailable");
+    t.verifyEqual(run.jobs.Status, "failed");
+    t.verifyEqual(run.execution.status, 'partial');
     plans = execution.epochSensitivityConfigs(struct(), 1:2);
     t.verifyEqual(numel(plans), 6);
     t.verifyEqual(plans(5).config.unitCountMode, 'equalCount');
@@ -261,8 +271,23 @@ function testAnyAreasAndAutoPopulations(t)
     cfg.saveTrajectories = false;
     directory = tempname;
     cleanup = onCleanup(@()rmdir(directory, 's')); %#ok<NASGU>
-    run = execution.runEpochs(s, directory, cfg);
-    names = string(cellfun(@(r)char(r.population), run.records, 'UniformOutput', false));
+    run = validateNE(s, epochConfig(cfg), directory);
+    names = string(cellfun(@(r)char(r.population), payloads(run), 'UniformOutput', false));
     t.verifyEqual(names(:)', ["LIP" "V1" "V2" "all"]);
+    t.verifyEqual(run.jobs.Area', names(:)');
     t.verifyError(@()execution.options(struct('populations', 3), "epoch"), 'execution:EpochOptions');
+end
+
+function cfg = epochConfig(options)
+% The validateNE configuration of the "epochs" engine with these epoch options.
+    cfg = execution.config(struct('engine', "epochs", 'engineOptions', options));
+end
+
+function list = payloads(run)
+% The epoch payload of every job, in job order.
+    list = cell(height(run.jobs), 1);
+    for k = 1:height(run.jobs)
+        records = run.results{run.jobs.SessionIndex(k), run.jobs.AreaIndex(k)};
+        list{k} = records{1}.payload;
+    end
 end

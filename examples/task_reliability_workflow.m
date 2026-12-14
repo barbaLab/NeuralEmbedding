@@ -31,7 +31,8 @@
 %
 % % Atomic/resumable execution; all results go to a NEW directory.
 % options = struct('Profile','task_structure','EventShifts',20);
-% run = execution.runTaskStructure(sessions,'new_task_release',options);
+% cfg = execution.config(struct('engine',"taskStructure",'engineOptions',options));
+% run = validateNE(sessions,cfg,'new_task_release');
 %
 % Study-specific configuration and adapters belong in the ignored custom/ folder.
 % Unknown provenance produces explicit gates, not validated neural scores.

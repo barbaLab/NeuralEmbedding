@@ -28,6 +28,7 @@ function run = runJobs(plan, sessions, cfg, outDir, opts, audit)
     end
     opts = execution.options(opts);
     assert(~isempty(plan), 'execution:Plan', 'Empty job plan.');
+    engine = execution.internal.engine(cfg);
     task = [];
     try
         task = getCurrentTask();
@@ -153,7 +154,7 @@ function run = runJobs(plan, sessions, cfg, outDir, opts, audit)
                 end
                 k = waiting(position);
                 waiting(position) = [];
-                session = execution.internal.areaSession(sessions(plan(k).SessionIndex), plan(k).Area);
+                session = engine.input(sessions(plan(k).SessionIndex), plan(k));
                 future = parfeval(pool, @execution.runOne, 1, plan(k), session, cfg, outDir, opts);
                 if isempty(futures), futures = future; else, futures(end+1) = future; end  %#ok<AGROW>
                 guard.Futures = futures;
@@ -187,7 +188,7 @@ function run = runJobs(plan, sessions, cfg, outDir, opts, audit)
         end
         for k = pending
             try
-                session = execution.internal.areaSession(sessions(plan(k).SessionIndex), plan(k).Area);
+                session = engine.input(sessions(plan(k).SessionIndex), plan(k));
                 manifest.jobStatus{k} = execution.runOne(plan(k), session, cfg, outDir, opts);
             catch ex
                 manifest.infrastructureErrors{k} = getReport(ex, 'extended', 'hyperlinks', 'off');

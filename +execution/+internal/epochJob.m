@@ -1,82 +1,37 @@
-function run = runEpochs(sessions, outputDirectory, cfg)
-% RUNEPOCHS Nested validation on fitting epochs, frozen held-out inference.
-%   Sessions require aligned counts, a common time axis, trial/unit manifests
-%   and events: a cell per source tensor with event times on that time axis.
-%   Every combination and outer fold is archived, including unavailable cases.
-%   cfg.populations lists the populations of datareader.populationView; the
-%   default "auto" means each area with QC units in the session, then "all".
-    if nargin < 3
-        cfg = struct();
-    end
-    cfg = execution.options(cfg, "epoch");
-    assert(~isfolder(outputDirectory) && ~isfile(outputDirectory), ...
-        'execution:Output', 'Choose a new output directory; historical runs are immutable.');
-    mkdir(outputDirectory);
-    [gitStatus, gitCommit] = system(sprintf('git -C "%s" rev-parse HEAD', ...
-        fileparts(fileparts(mfilename('fullpath')))));
-    if gitStatus ~= 0
-        gitCommit = 'unavailable';
-    end
-    run = struct('schemaVersion', 1, 'status', "exploratory", 'config', cfg, ...
-        'gitCommit', strtrim(gitCommit), 'sourceRevision', performance.sourceRevision(), 'matlabVersion', version, ...
-        'inputHash', performance.hash(sessions, FieldOrder="asGiven"), ...
-        'configHash', performance.hash(cfg, FieldOrder="asGiven"), ...
-        'codeManifest', performance.sourceManifest(), 'records', {{}}, 'errors', {{}});
-    execution.writeAtomic(fullfile(outputDirectory, 'inputs.mat'), struct('sessions', sessions, 'cfg', cfg));
-    for j = 1:numel(sessions)
-        for population = expandPopulations(cfg.populations, sessions(j))
-            for e = 1:numel(cfg.fitEpochs)
-                record = struct('animal', sessions(j).animal, 'session', sessions(j).session, ...
-                    'population', populationName(population{1}), 'fitEpoch', cfg.fitEpochs(e), 'status', "unavailable", ...
-                    'error', "", 'validation', [], 'heldout', {{}}, 'exclusions', table());
-                try
-                    selectedSession = sessions(j);
-                    if strcmp(cfg.unitCountMode, 'equalCount')
-                        joint = datareader.populationView(selectedSession, 'all');
-                        [joint, selection] = metrics.ensembleControl(joint, 'equalCount', cfg.unitCountSeed);
-                        U = datareader.unitManifest(selectedSession.unitManifest);
-                        U.qc_valid = U.qc_valid & ismember(U.compound_unit_id, joint.unitManifest.compound_unit_id);
-                        selectedSession.unitManifest = U;
-                        record.unitSelection = selection;
-                    end
-                    view = datareader.populationView(selectedSession, population{1});
-                    record = analyze(record, view, sessions(j), cfg);
-                catch ex
-                    record.error = string(ex.identifier)+": "+string(ex.message);
-                end
-                run.records{end+1, 1} = record;
-                artifact = sprintf('record_%04d.mat', numel(run.records));
-                execution.writeAtomic(fullfile(outputDirectory, artifact), struct('record', record));
-                execution.writeAtomic(fullfile(outputDirectory, 'run.mat'), struct('run', run), true);
-            end
+function record = epochJob(job, session, cfg)
+% EPOCHJOB One job of the "epochs" engine: one population, one fitting epoch.
+%   RECORD = epochJob(JOB, SESSION, CFG) runs nested validation on the
+%   fitting epoch JOB.Selection.fitEpoch for the population
+%   JOB.Selection.population of SESSION, then frozen held-out inference
+%   and the epoch metrics of every outer fold. CFG.engineOptions holds the
+%   resolved execution.options(..., "epoch") values. SESSION needs aligned
+%   counts, a common time axis, trial and unit manifests and events: one
+%   struct per source tensor with event times on that time axis.
+%
+%   RECORD is the job's result struct (status "computed", "partial" or
+%   "unavailable", error, validation, heldout, exclusions, ...). Unavailable
+%   cases are returned, not raised, so every combination is archived.
+%
+%   See also validateNE, execution.config, execution.options.
+    cfg = cfg.engineOptions;
+    population = job.Selection.population;
+    record = struct('animal', session.animal, 'session', session.session, ...
+        'population', string(job.Area), 'fitEpoch', job.Selection.fitEpoch, 'status', "unavailable", ...
+        'error', "", 'validation', [], 'heldout', {{}}, 'exclusions', table());
+    try
+        selectedSession = session;
+        if strcmp(cfg.unitCountMode, 'equalCount')
+            joint = datareader.populationView(selectedSession, 'all');
+            [joint, selection] = metrics.ensembleControl(joint, 'equalCount', cfg.unitCountSeed);
+            U = datareader.unitManifest(selectedSession.unitManifest);
+            U.qc_valid = U.qc_valid & ismember(U.compound_unit_id, joint.unitManifest.compound_unit_id);
+            selectedSession.unitManifest = U;
+            record.unitSelection = selection;
         end
-    end
-end
-
-function list = expandPopulations(populations, session)
-% expandPopulations One cell per population; "auto" becomes each area with QC units, then "all".
-    if isstruct(populations)
-        populations = num2cell(populations(:)');
-    elseif ~iscell(populations)
-        populations = num2cell(string(populations(:)'));
-    end
-    list = {};
-    for k = 1:numel(populations)
-        if ~isstruct(populations{k}) && lower(string(populations{k})) == "auto"
-            U = datareader.unitManifest(session.unitManifest);
-            list = [list, num2cell(unique(U.area(U.qc_valid))'), {"all"}]; %#ok<AGROW>
-        else
-            list{end+1} = populations{k}; %#ok<AGROW>
-        end
-    end
-end
-
-function name = populationName(population)
-% populationName Label stored with a record: the struct name or the given string.
-    if isstruct(population)
-        name = string(population.name);
-    else
-        name = string(population);
+        view = datareader.populationView(selectedSession, population);
+        record = analyze(record, view, session, cfg);
+    catch ex
+        record.error = string(ex.identifier)+": "+string(ex.message);
     end
 end
 

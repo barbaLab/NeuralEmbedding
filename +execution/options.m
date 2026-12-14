@@ -2,9 +2,12 @@ function p = options(p, section)
 % OPTIONS Strict execution options, one section per concern.
 %   p = execution.options(p) validates validateNE run options: one explicit
 %   parallel layer, bounded process workers and immutable jobs.
-%   p = execution.options(p, "epoch") validates execution.runEpochs
-%   configurations: independent fitting, inference and evaluation contexts.
-%   Its defaults are exploratory candidates, not locked study endpoints.
+%   p = execution.options(p, "epoch") validates the engineOptions of the
+%   validateNE engine "epochs": independent fitting, inference and
+%   evaluation contexts. Its defaults are exploratory candidates, not
+%   locked study endpoints.
+%   p = execution.options(p, "taskStructure") validates the engineOptions of
+%   the validateNE engine "taskStructure" (see docs/task_structure.md).
 %   p = execution.options(p, "gpfa") validates the process scheduling layer
 %   of execution.runGPFATasks (execution.fitGPFABatch, embedding.crossValidate).
 %
@@ -17,6 +20,7 @@ function p = options(p, section)
 %   USAGE:
 %       p = execution.options();
 %       cfg = execution.options(struct('methods', "FA"), "epoch");
+%       task = execution.options(struct('Profile', 'task_structure'), "taskStructure");
 %       tasks = execution.options(struct('ExecutionMode', 'cohort'), "gpfa");
     if nargin < 1
         p = struct();
@@ -25,6 +29,8 @@ function p = options(p, section)
         switch string(section)
             case "epoch"
                 p = epochSection(p);
+            case "taskStructure"
+                p = taskStructureSection(p);
             case "gpfa"
                 p = gpfaSection(p);
             otherwise
@@ -59,8 +65,35 @@ function p = options(p, section)
         'Resume and ForceRecompute are mutually exclusive.');
 end
 
+function o = taskStructureSection(o)
+% taskStructureSection Validate and complete the "taskStructure" engine options.
+%   Profile: audit_only (alignment, provenance and registry), validation_smoke
+%   (the first MaxSmokeSessions sessions) or task_structure (all sessions).
+%   CV and Task configure embedding.splitRegistry and metrics.taskReliability;
+%   JointControls, CountRepeats and EventShifts set the count and null controls.
+    d = struct('Profile', 'audit_only', 'AllowProvisional', false, 'MaxSmokeSessions', 2, ...
+        'CV', struct('OuterFolds', 3, 'InnerFolds', 3, 'Seed', 1), ...
+        'Task', struct(), 'JointControls', ["equalCount", ...
+            "trainingAreaBalance"], 'CountRepeats', 8, 'EventShifts', 0);
+    assert(isstruct(o) && isscalar(o) && isempty(setdiff(fieldnames(o), fieldnames(d))), ...
+        'execution:TaskOptions', 'Unknown task execution option.');
+    for f = string(fieldnames(d))'
+        if ~isfield(o, f)
+            o.(f) = d.(f);
+        end
+    end
+    o.Profile = validatestring(o.Profile, {'audit_only', 'validation_smoke', 'task_structure'});
+    for f = ["MaxSmokeSessions", "CountRepeats"]
+        validateattributes(o.(f), {'numeric'}, {'scalar', 'integer', 'positive'});
+    end
+    validateattributes(o.EventShifts, {'numeric'}, {'scalar', 'integer', 'nonnegative'});
+    assert(all(ismember(string(o.JointControls), ["equalCount", "trainingAreaBalance"])), ...
+        'execution:TaskOptions', 'Unknown joint control.');
+    assert(isfield(o.CV, 'Seed'), 'execution:TaskOptions', 'Declare a shared CV seed.');
+end
+
 function cfg = epochSection(cfg)
-% epochSection Validate and complete an execution.runEpochs configuration.
+% epochSection Validate and complete the "epochs" engine options.
     full = struct('name', 'fullTrial', 'referenceEvent', '', 'windowSec', []);
     movement = struct('name', 'movement', 'referenceEvent', 'grasp', 'windowSec', [-.25 .25]);
     pre = struct('name', 'preReach', 'referenceEvent', 'reachOnset', 'windowSec', [-.5 0]);

@@ -17,8 +17,14 @@ cfg = execution.options(struct(), "epoch");
 cfg.methods = "PCA"; % Also accepts "FA" and "GPFA"; inspect numerical diagnostics.
 cfg.populations = "auto"; % Default: each area with QC units, then "all". Or e.g. ["S1", "all"].
 cfg.cv.OutcomeFallback = 'grouped'; % Explicit choice for rare-outcome sessions.
-run = execution.runEpochs(sessions, newOutputDirectory, cfg);
+run = validateNE(sessions, execution.config(struct('engine', "epochs", ...
+    'engineOptions', cfg)), newOutputDirectory);
 ```
+
+Each job (one session, population and fitting epoch) writes one `"epoch"` record;
+`run.results{s,k}{1}.payload` is the combination result and `run.jobs` lists the jobs
+in order. Set `execution.Resume=true` in the configuration to continue an interrupted
+run in the same directory.
 
 Defaults fit full trial, grasp-centred movement-associated activity `[-0.25,0.25)` s, and pre-reach activity `[-0.5,0)` s relative to reach onset. These are candidate windows, not claims about isolated movement execution or preparation. Inspect contact/retraction/reach event annotations alongside grasp. Full inference and all three evaluation epochs are independent of the fitting context.
 
@@ -39,7 +45,8 @@ cfg.condition = 'Success'; % Or 'Failure'; separate within-condition CV.
 cfg.cv.Mode = 'chronological'; % Requires actual verified acquisition order.
 plans = execution.epochSensitivityConfigs(execution.options(struct(), "epoch"), 1:8);
 for ii = 1:numel(plans)
-    execution.runEpochs(sessions, fullfile(newSensitivityRoot, plans(ii).name), plans(ii).config);
+    validateNE(sessions, execution.config(struct('engine', "epochs", ...
+        'engineOptions', plans(ii).config)), fullfile(newSensitivityRoot, plans(ii).name));
 end
 ```
 

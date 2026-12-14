@@ -67,16 +67,13 @@ function report = summarizeEmbeddingValidation(input, varargin)
                 end
             end
         end
-    elseif isstruct(input) && isfield(input, 'results')
+    elseif isstruct(input) && all(isfield(input, {'results', 'jobs'}))
         if isfield(input, 'execution') && isfield(input.execution, 'manifest')
             base.runID = string(input.execution.manifest.runId);
         end
-        for kk = 1:numel(input.results)
-            r = input.results{kk};
-            if isempty(r) || ~isstruct(r)
-                continue;
-            end
-            collectRecord(r, base);
+        for kk = 1:height(input.jobs)
+            job = input.jobs(kk, :);
+            collectRecord(execution.internal.jobView(input.results{job.SessionIndex, job.AreaIndex}, job), base);
         end
         % The flat export is a consistency check, not a source for
         % unavailable inner candidate records.

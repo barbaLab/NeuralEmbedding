@@ -1,17 +1,15 @@
 function count = failureCount(value)
 % FAILURECOUNT Count failed scientific session-area records, not timing failures.
 % Unknown output schemas return NaN instead of an invented success count.
+% A validateNE run is read job by job (run.jobs and the records in run.results).
     count = NaN;
-    if isstruct(value) && isscalar(value) && isfield(value, 'results') && iscell(value.results)
+    if isstruct(value) && isscalar(value) && all(isfield(value, {'results', 'jobs'})) && ...
+            iscell(value.results) && istable(value.jobs)
         count = 0;
-        for j = 1:numel(value.results)
-            record = value.results{j};
-            bad = false;
-            if ~isstruct(record) || ~isfield(record, 'error')
-                count = NaN;
-                return
-            end
-            bad = ~isempty(record.error);
+        for j = 1:height(value.jobs)
+            job = value.jobs(j, :);
+            record = execution.internal.jobView(value.results{job.SessionIndex, job.AreaIndex}, job);
+            bad = strlength(record.error) > 0 || ~isstruct(record.validation);
             if isstruct(record.validation) && isfield(record.validation, 'summary')
                 summary = record.validation.summary;
                 if ismember('stage', summary.Properties.VariableNames)
