@@ -89,8 +89,8 @@ function testSerialParityResumeAndNoMutation(t)
         struct('seed', cfg.seed+1, 'folds', 3, 'innerFolds', 2, ...
         'foldMode', cfg.foldMode, 'groupIds', s.groupIds, 'fitOptions', p, ...
         'quality', struct('gate', false, 'refit', struct('maxAttempts', 1)))); % as countModels
-    t.verifyEqual(run.results{1}.validation.summary, cv.summary);
-    t.verifyEqual(run.results{1}.validation.outerFoldId, cv.outerFoldId);
+    t.verifyEqual(payloadOf(run, "cv").summary, cv.summary);
+    t.verifyEqual(payloadOf(run, "cv").outerFoldId, cv.outerFoldId);
     cfg.execution.Resume = true;
     resumed = validateNE(NE, cfg, folder);
     t.verifyEqual(resumed.results, run.results);
@@ -112,8 +112,15 @@ function testAttachmentIsExplicitTransactionalAndIdempotent(t)
     [~, attached] = attachRun(NE, run);
     t.verifyTrue(all(attached.status == "attached"));
     t.verifyEqual(numel(NE(1).ValidationResults), 1);
+    ids = string(cellfun(@(r)r.id, run.results{1}, 'UniformOutput', false));
+    t.verifyEqual(NE(1).Results.id, ids);
+    t.verifyEqual(NE(1).Results.status, repmat("current", numel(ids), 1));
     attachRun(NE, run);
     t.verifyEqual(numel(NE(1).ValidationResults), 1);
+    t.verifyEqual(NE(1).Results.id, ids);
+    NE(2).UnitIds(1) = "renamed";  % a unit of area A: its records go stale
+    t.verifyEqual(NE(2).Results.status, repmat("stale", height(NE(2).Results), 1));
+    NE(2).UnitIds(1) = "unit1";
     report = reporting.summarizeEmbeddingValidation(NE);
     t.verifyEqual(height(report.outerFolds), height(run.validation));
     filename = [tempname '.mat'];
@@ -141,7 +148,7 @@ function testModelHashAndFrozenReconstruction(t)
     cleanup = onCleanup(@()removeRun(folder)); %#ok<NASGU>
     run = validateNE(NE(1), cfg, folder);
     original = load(fullfile(folder, 'inputs.mat'), 'sessions');
-    fit = run.results{1}.models.PCA;
+    fit = payloadOf(run, "model");
     ne = NeuralEmbedding.fromSessionFit(original.sessions, fit, 'Area', "A");
     t.verifyEqual(ne.Model{1}, fit.model);
     t.verifyEqual(ne.E, fit.inference.latent, 'AbsTol', 1e-10);
@@ -230,8 +237,8 @@ function testRegistryMapsByIdentityAndRejectsSampledPopulation(t)
     run = validateNE(ne, cfg, folder);
     t.verifyEqual(run.execution.status, 'complete');
     expected = embedding.internal.registryFolds(registry, ne.TrialIds);
-    t.verifyEqual(run.results{1}.validation.outerFoldId, expected);
-    t.verifyEqual(run.results{1}.validation.provenanceStatus, "validated");
+    t.verifyEqual(payloadOf(run, "cv").outerFoldId, expected);
+    t.verifyEqual(payloadOf(run, "cv").provenanceStatus, "validated");
     attachRun(ne, run);
     t.verifyEqual(numel(ne.ValidationResults), 1);
     cfg.maxTrials = 6;
@@ -320,6 +327,13 @@ end
 function removeEngine(folder)
     rmpath(folder);
     removeRun(folder);
+end
+
+function payload = payloadOf(run, kind)
+% The payload of the one record of this kind in the run's first job.
+    records = run.results{1};
+    kinds = string(cellfun(@(r)r.kind, records, 'UniformOutput', false));
+    payload = records{kinds == kind}.payload;
 end
 
 function removeRun(folder)

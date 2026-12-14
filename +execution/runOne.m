@@ -1,5 +1,7 @@
 function status = runOne(job, session, cfg, outDir, opts)
 % RUNONE Own exactly one job directory; completion is published after data.
+%   The artifact holds the job's execution.record structs (see
+%   execution.internal.jobRecords), its error text and the job identity.
     opts = execution.options(opts);
     assert(strcmp(performance.hash(execution.source(cfg)), job.SourceHash), ...
         'execution:SourceChanged', 'Worker source differs from the frozen plan.');
@@ -13,11 +15,12 @@ function status = runOne(job, session, cfg, outDir, opts)
         'AvailableRAMBytes', opts.AvailableRAMBytes, 'MaxEstimatedRAMFraction', opts.MaxEstimatedRAMFraction);
     started = datetime('now', 'TimeZone', 'UTC');
     clock = tic;
-    [record, errorInfo] = execution.analyzeSessionArea(session, job.Area, cfg, job);
+    [analysis, errorInfo] = execution.analyzeSessionArea(session, job.Area, cfg, job);
+    records = execution.internal.jobRecords(analysis, job, cfg);
     state = 'complete';
     if job.MissingArea
         state = 'skipped';
-    elseif ~isempty(record.error) || hasFitFailure(record)
+    elseif ~isempty(analysis.error) || hasFitFailure(analysis)
         state = 'failed';
     end
     task = [];
@@ -35,7 +38,8 @@ function status = runOne(job, session, cfg, outDir, opts)
         'Seed', job.BaseSeed, 'Worker', worker, 'MatlabVersion', version, 'Error', errorInfo, ...
         'ArtifactHash', '', 'ArtifactBytes', 0);
     path = fullfile(outDir, job.RelativeArtifactPath);
-    status.ArtifactHash = execution.writeAtomic(path, struct('record', record, 'jobIdentity', job));
+    status.ArtifactHash = execution.writeAtomic(path, struct('records', {records}, ...
+        'error', string(analysis.error), 'jobIdentity', job));
     file = dir(path);
     status.ArtifactBytes = file.bytes;
     stages = performance.recordStage('get');

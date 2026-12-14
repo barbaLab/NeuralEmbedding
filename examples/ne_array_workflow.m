@@ -41,8 +41,9 @@ function [NE, run, report] = ne_array_workflow(outDir, drawFigures)
     %% Restore the fitted sessions without a second fit
     inputs = load(fullfile(outDir, 'validation', 'inputs.mat'), 'sessions');
     for ii = 1:numel(NE)
-        rec = run.results{ii, 1};
-        NE(ii) = NeuralEmbedding.fromSessionFit(inputs.sessions(ii), rec.models.PCA, ...
+        records = run.results{ii, 1};  % execution.record structs of session ii, area A
+        model = records{cellfun(@(r)r.kind == "model" && r.options.method == "PCA", records)};
+        NE(ii) = NeuralEmbedding.fromSessionFit(inputs.sessions(ii), model.payload, ...
             'Area', "A", 'SourceID', string(run.execution.manifest.runId));
     end
     attachRun(NE, run);

@@ -1,19 +1,24 @@
 function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
-% ASSEMBLERUN Deterministic legacy fields plus explicit execution integrity.
-    results = cell(numel(sessions), numel(cfg.areas));
+% ASSEMBLERUN Collect verified job records in plan order, with execution integrity.
+%   run.results{s,a} is the cell of execution.record structs that job (session
+%   s, area a) produced; run.jobs has one row per job (SessionIndex,
+%   AreaIndex, Animal, Session, Phase, Area, Status, Error). run.validation
+%   is the outer-fold table of every cv record.
+    results = repmat({cell(0, 1)}, numel(sessions), numel(cfg.areas));
     rows = {};
     integrity = execution.verifyRun(plan, outDir);
+    jobError = strings(numel(plan), 1);
     for k = 1:numel(plan)
         job = plan(k);
-        [record, ~, valid] = execution.readJob(job, outDir);
+        [records, ~, valid, ~, jobError(k)] = execution.readJob(job, outDir);
         if ~valid
-            record = struct('animal', job.Animal, 'session', job.Session, 'phase', job.Phase, 'area', job.Area, ...
-                'models', struct(), 'validation', [], 'parallelAnalysis', [], 'participationRatio', NaN, ...
-                'error', char(integrity.Reason(k)));
+            jobError(k) = string(integrity.Reason(k));
         end
-        results{job.SessionIndex, job.AreaIndex} = record;
-        if isstruct(record.validation) && isfield(record.validation, 'summary')
-            t = record.validation.summary;
+        results{job.SessionIndex, job.AreaIndex} = records;
+        view = execution.internal.jobView(records, struct('Animal', job.Animal, 'Session', job.Session, ...
+            'Phase', job.Phase, 'Area', job.Area, 'Error', jobError(k)));
+        if isstruct(view.validation)
+            t = view.validation.summary;
             t = t(t.stage ~= "inner", :);  % outer-fold performance rows
             t.animal = repmat(string(job.Animal), height(t), 1);
             t.session = repmat(string(job.Session), height(t), 1);
@@ -23,11 +28,14 @@ function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
         end
         if opts.PreserveLegacyRun
             path = fullfile(outDir, sprintf('session%03d_area%02d.mat', job.SessionIndex, job.AreaIndex));
-            execution.writeAtomic(path, struct('record', record), true);
+            execution.writeAtomic(path, struct('records', {records}, 'error', jobError(k)), true);
         end
     end
+    jobs = table([plan.SessionIndex]', [plan.AreaIndex]', string({plan.Animal})', string({plan.Session})', ...
+        string({plan.Phase})', string({plan.Area})', integrity.Status(1:numel(plan)), jobError, ...
+        'VariableNames', {'SessionIndex', 'AreaIndex', 'Animal', 'Session', 'Phase', 'Area', 'Status', 'Error'});
     run = struct('config', cfg, 'selectionAudit', audit, 'codeManifest', execution.source(cfg), ...
-        'results', {results}, 'validation', table(), 'scope', 'Embedding validation only; no animal-level biological inference');
+        'results', {results}, 'jobs', jobs, 'validation', table(), 'scope', 'Embedding validation only; no animal-level biological inference');
     run.inputCaveats = strings(0, 1);
     if isfield(sessions, 'validationCaveat')
         run.inputCaveats = unique(string({sessions.validationCaveat}))';

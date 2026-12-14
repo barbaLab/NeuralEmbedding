@@ -46,7 +46,7 @@ function names = volatileFields()
         "StartUTC", "EndUTC"];
     host = "environment";  % RAM, peak memory, MEX paths, source manifest
     % Hashes, file lists and run IDs of the source code, which change with any edit.
-    source = ["sourceRevision", "sourceHash", "SourceHash", "sourceManifestHash", ...
+    source = ["sourceRevision", "SourceRevision", "sourceHash", "SourceHash", "sourceManifestHash", ...
         "codeHash", "codeManifest", "engineFiles", "planHash", "jobPlanHash", "runId", "CacheKey"];
     % Hashes of records that contain timestamps; the hashed content is compared.
     derived = ["ConfigHash", "ArtifactHash"];
@@ -241,10 +241,15 @@ end
 function x = normalize(x)
 % Remove volatile fields at any depth of structs, cells and tables. The stack
 % text of a stored exception (identifier, message, report) names call sites
-% and line numbers; its identifier and message are kept.
+% and line numbers; its identifier and message are kept. An execution.record
+% loses its id, parents and source: the id hashes the source revision, and
+% the parents are ids. Its kind, inputs, options, seed and payload are kept.
     drop = volatileFields();
     if isstruct(x)
         x = rmfield(x, intersect(fieldnames(x), drop));
+        if all(isfield(x, {'schemaVersion', 'kind', 'optionsHash', 'payload'}))
+            x = rmfield(x, intersect(fieldnames(x), {'id', 'parents', 'source'}));
+        end
         if all(isfield(x, {'identifier', 'message', 'report'}))
             x = rmfield(x, 'report');
         end

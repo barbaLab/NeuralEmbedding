@@ -48,7 +48,8 @@ function testMissingAreaAndIncompleteRun(t)
     r = execution.runJobs(p, s, c, path);
     t.verifyEqual(r.execution.status, 'partial');
     t.verifyEqual(sum(r.execution.integrity.Status == "skipped"), 2);
-    t.verifyNotEmpty(r.results{1, 2}.error);
+    t.verifyEmpty(r.results{1, 2});
+    t.verifyTrue(all(strlength(r.jobs.Error(r.jobs.Area == "missing")) > 0));
 end
 function testInfrastructureFailureRecoveryAndResumeTimings(t)
     [s, c] = fixture();
