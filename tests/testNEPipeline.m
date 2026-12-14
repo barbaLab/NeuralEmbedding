@@ -115,6 +115,7 @@ function testAttachmentIsExplicitTransactionalAndIdempotent(t)
     ids = string(cellfun(@(r)r.id, run.results{1}, 'UniformOutput', false));
     t.verifyEqual(NE(1).Results.id, ids);
     t.verifyEqual(NE(1).Results.status, repmat("current", numel(ids), 1));
+    t.verifyEqual(NE(1).Results.origin, repmat("run:"+string(run.execution.manifest.runId), numel(ids), 1));
     attachRun(NE, run);
     t.verifyEqual(numel(NE(1).ValidationResults), 1);
     t.verifyEqual(NE(1).Results.id, ids);

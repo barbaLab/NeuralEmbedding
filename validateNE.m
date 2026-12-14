@@ -1,24 +1,38 @@
 function run = validateNE(NE, cfg, outDir)
-% validateNE Validate one session or an array through headless area jobs.
-%   run = validateNE(NE, cfg, outDir) extracts raw count data with
-%   extract.fromNE, records explicit sampling, freezes a job plan and calls
-%   the existing serial/process scheduler. NE can also be normalized session
-%   structs; those counts must already have cfg.binWidthMs and cfg.window.
+% validateNE Run headless, resumable jobs over one session or an array.
+%   run = validateNE(NE, cfg, outDir) prepares the sessions, freezes a job
+%   plan and runs it on the serial or process scheduler. cfg.engine says
+%   what a job is (execution.config):
+%     a count callback (default execution.countModels): NE is NeuralEmbedding
+%       objects, read with extract.fromNE, or normalized count sessions whose
+%       counts already have cfg.binWidthMs and cfg.window; one job per
+%       session and area, after explicit sampling (selectSessions,
+%       splitSessions);
+%     "epochs": NE is normalized sessions with trial and unit manifests and
+%       events; one job per session, population and fitting epoch;
+%     "taskStructure": NE is normalized sessions with trial and unit
+%       manifests; one job per session, plus the task-structure CSV tables.
 %   The original objects, fitted models, selections and caches are untouched.
 %
-%   cfg uses execution.config. Explicit fold policy/registries are required.
+%   Every job writes execution.record structs: run.results{s,k} holds the
+%   records of job k of session s, run.jobs lists every job with its status
+%   and error, run.validation is the outer-fold table of the cv records.
 %   A new outDir is required unless cfg.execution.Resume is true. Resuming
-%   verifies data, configuration, source and complete job artifact hashes.
-%   The coordinator returns complete CV/final-fit records, diagnostics,
-%   selection audit and execution status. It never sends NE handles to workers.
-%   Reporting and optional attachRun are separate operations.
+%   verifies data, configuration, source and complete job artifact hashes,
+%   reuses verified jobs and recomputes damaged ones after moving them aside.
+%   It never sends NE handles to workers. Reporting and optional attachRun
+%   are separate operations.
 %
 %   Example:
 %       cfg = execution.config(struct('methods', "PCA", 'foldMode', 'random'));
 %       run = validateNE(NE, cfg, fullfile(tempdir, 'my_validation'));
 %       report = reporting.summarizeEmbeddingValidation(run);
 %
-%   See also extract.fromNE, execution.config, attachRun.
+%       cfg = execution.config(struct('engine', "epochs", ...
+%           'engineOptions', struct('dimensions', 1:3)));
+%       run = validateNE(sessions, cfg, fullfile(tempdir, 'my_epochs'));
+%
+%   See also extract.fromNE, execution.config, execution.options, attachRun.
     narginchk(3, 3);
     cfg = execution.config(cfg);
     assert((ischar(outDir) && isrow(outDir)) || (isstring(outDir) && isscalar(outDir) && ~ismissing(outDir)), ...
@@ -27,20 +41,8 @@ function run = validateNE(NE, cfg, outDir)
     assert(~isempty(outDir) && ~isfile(outDir) && ...
         (~isfolder(outDir) || cfg.execution.Resume), ...
         'execution:Output', 'Choose a new output directory or an identical run with Resume=true.');
-    if isa(NE, 'NeuralEmbedding') || iscell(NE)
-        sessions = extract.fromNE(NE, struct('binWidthMs', cfg.binWidthMs, ...
-            'window', cfg.window, 'animals', cfg.animals));
-    else
-        assert(isstruct(NE), 'execution:Input', 'Supply NeuralEmbedding objects or normalized sessions.');
-        assert(isempty(cfg.window), 'execution:Window', ...
-            'Normalized sessions already carry their time window; set cfg.window=[] before validation.');
-        sessions = NE;
-    end
-    [sessions, audit] = execution.selectSessions(sessions, cfg);
-    sessions = execution.splitSessions(sessions, cfg);
-    if isempty(cfg.areas)
-        cfg.areas = unique(vertcat(sessions.area), 'stable')';
-    end
+    engine = execution.internal.engine(cfg);
+    [sessions, audit, cfg] = engine.prepare(NE, cfg);
     execution.internal.assertValues(sessions);
     plan = execution.planJobs(sessions, cfg, audit);
     run = execution.runJobs(plan, sessions, cfg, outDir, cfg.execution, audit);

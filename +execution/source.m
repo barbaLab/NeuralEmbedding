@@ -1,9 +1,10 @@
 function manifest = source(cfg)
 % source Hash repository code and explicitly declared external engine files.
 %   Callback implementation and engineFiles join the normal source manifest.
-%   Additional external dependencies must be declared in engineFiles.
+%   Additional external dependencies must be declared in engineFiles. The
+%   engines "epochs" and "taskStructure" are repository code, already hashed.
     manifest = performance.sourceManifest();
-    if ~isfield(cfg, 'engine')
+    if ~isfield(cfg, 'engine') || any(string(cfg.engine) == ["epochs", "taskStructure"])
         return;
     end
     callback = which(char(cfg.engine));

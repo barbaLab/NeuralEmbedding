@@ -10,8 +10,14 @@ function cfg = config(cfg)
 %   Modelling: methods ([PCA FA GPFA]), dimensions ([1 2 3 4 6 8]),
 %   outerFolds (5), innerFolds (3), seed (1), fitOptions (struct).
 %   engine ('execution.countModels') names a worker callback accepting
-%   counts, cfg and context. engineOptions is its value-type configuration;
-%   engineFiles lists additional external dependencies to hash for resume.
+%   counts, cfg and context; every count job (session x area) calls it.
+%   engine "epochs" runs epoch-model jobs (session x population x fitting
+%   epoch) and "taskStructure" runs one task-structure job per session; both
+%   take normalized sessions with trial and unit manifests, and their own
+%   options in engineOptions (execution.options sections "epoch" and
+%   "taskStructure"). engineOptions is otherwise the callback's value-type
+%   configuration; engineFiles lists additional external dependencies to
+%   hash for resume.
 %   fitFinal (true) keeps descriptive fits separate from CV. diagnostics (true)
 %   requests count-backend PR; nShuffle (0)
 %   disables optional PA; null is 'circularShift'. PR is retained separately.
@@ -79,6 +85,12 @@ function cfg = config(cfg)
     assert(isscalar(cfg.engine) && ~ismissing(cfg.engine) && ...
         ~isempty(regexp(char(cfg.engine), '^[A-Za-z]\w*(\.[A-Za-z]\w*)*$', 'once')), ...
         'execution:Engine', 'engine must name a function on the worker path, without captured handles.');
+    switch cfg.engine
+        case "epochs"
+            cfg.engineOptions = execution.options(cfg.engineOptions, "epoch");
+        case "taskStructure"
+            cfg.engineOptions = execution.options(cfg.engineOptions, "taskStructure");
+    end
     if cfg.engine == "execution.countModels"
         cfg.methods = upper(cfg.methods);
         assert(numel(unique(cfg.methods)) == numel(cfg.methods), ...

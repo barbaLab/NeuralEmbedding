@@ -1,7 +1,8 @@
 function status = runOne(job, session, cfg, outDir, opts)
 % RUNONE Own exactly one job directory; completion is published after data.
-%   The artifact holds the job's execution.record structs (see
-%   execution.internal.jobRecords), its error text and the job identity.
+%   The engine named by cfg.engine runs the job (execution.internal.engine).
+%   The artifact holds the job's execution.record structs, its error text
+%   and the job identity.
     opts = execution.options(opts);
     assert(strcmp(performance.hash(execution.source(cfg)), job.SourceHash), ...
         'execution:SourceChanged', 'Worker source differs from the frozen plan.');
@@ -15,14 +16,8 @@ function status = runOne(job, session, cfg, outDir, opts)
         'AvailableRAMBytes', opts.AvailableRAMBytes, 'MaxEstimatedRAMFraction', opts.MaxEstimatedRAMFraction);
     started = datetime('now', 'TimeZone', 'UTC');
     clock = tic;
-    [analysis, errorInfo] = execution.analyzeSessionArea(session, job.Area, cfg, job);
-    records = execution.internal.jobRecords(analysis, job, cfg);
-    state = 'complete';
-    if job.MissingArea
-        state = 'skipped';
-    elseif ~isempty(analysis.error) || hasFitFailure(analysis)
-        state = 'failed';
-    end
+    engine = execution.internal.engine(cfg);
+    [records, message, state, errorInfo] = engine.run(job, session, cfg);
     task = [];
     try
         task = getCurrentTask();
@@ -39,7 +34,7 @@ function status = runOne(job, session, cfg, outDir, opts)
         'ArtifactHash', '', 'ArtifactBytes', 0);
     path = fullfile(outDir, job.RelativeArtifactPath);
     status.ArtifactHash = execution.writeAtomic(path, struct('records', {records}, ...
-        'error', string(analysis.error), 'jobIdentity', job));
+        'error', message, 'jobIdentity', job));
     file = dir(path);
     status.ArtifactBytes = file.bytes;
     stages = performance.recordStage('get');
@@ -47,14 +42,4 @@ function status = runOne(job, session, cfg, outDir, opts)
     status.Seconds = toc(clock);
     status.EndUTC = char(datetime('now', 'TimeZone', 'UTC'));
     execution.writeAtomic(fullfile(fileparts(path), 'status.json'), status);
-end
-function bad = hasFitFailure(record)
-    bad = false;
-    if isstruct(record.validation) && isfield(record.validation, 'summary')
-        evaluated = record.validation.summary(record.validation.summary.stage ~= "inner", :);
-        bad = any(strlength(evaluated.error) > 0 | ~evaluated.fitConverged);
-    end
-    for f = string(fieldnames(record.models))'
-        bad = bad || ~isempty(record.models.(f).error);
-    end
 end

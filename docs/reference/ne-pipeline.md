@@ -61,8 +61,11 @@ manifest schema; the generic coordinator itself does not impose that schema.
 
 ## Output and attachment
 
-`run.results{sessionIndex,areaIndex}` retains complete CV, final model records,
-optional count diagnostics, engine identity and a `population` signature.
+`run.results{sessionIndex,areaIndex}` is the cell of `execution.record` structs
+the job wrote: one `"cv"` record (the complete CV, with its `population`
+signature), one `"model"` record per final fit (its parent is the cv record) and,
+with diagnostics, one `"metric"` record for participation ratio and parallel
+analysis. `run.jobs` lists every job with its identity, status and error.
 `validation.csv` is a flat convenience export; the nested records remain necessary
 for candidate failures and tuning coverage. Failed diagnostics do not erase CV.
 `run.execution` distinguishes complete, partial, failed and unavailable work.
@@ -75,7 +78,8 @@ and population identity. Older imported models lacking these hashes retain their
 original weaker verification contract.
 
 `attachRun` checks populations against fresh extraction of the object's full
-binned data, including data hidden by display masks. A subset/cropped run must be
+binned data, including data hidden by display masks, then stores every record on
+its object (`ne.Results`, `ne.records`). A subset/cropped run must be
 reconstructed from saved `inputs.mat` sessions. It cannot be labelled as the
 full-session object's validation. A CV record describes its own preprocessing and
 fold fits; attaching it does not certify the object's descriptive fit.

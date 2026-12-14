@@ -6,10 +6,12 @@ function [NE, attached] = attachRun(NE, run)
 %   Subset or cropped runs require reconstruction from their selected source
 %   sessions; they cannot be labelled as validation of a full-session object.
 %
-%   Each object gains its jobs' execution.record structs (addRecords) and
-%   the validation of each cv record; descriptive models and display masks
-%   are preserved. Reattaching the same run is idempotent. Jobs without a
-%   cv record remain in the returned attachment audit as unavailable.
+%   Each object gains its jobs' execution.record structs (addRecords, with
+%   origin "run:<runId>") and the validation of each cv record. All records
+%   of a job share the cv record's population, which is the one checked.
+%   Descriptive models and display masks are preserved. Reattaching the same
+%   run is idempotent. Jobs without a cv record remain in the returned
+%   attachment audit as unavailable.
 %   For frozen descriptive models use NeuralEmbedding.fromSessionFit.
     assert(isa(NE, 'NeuralEmbedding') && ~isempty(NE), ...
         'NeuralEmbedding:Population', 'Supply a nonempty NeuralEmbedding array.');
@@ -61,7 +63,11 @@ function [NE, attached] = attachRun(NE, run)
         if isstruct(item.cv)
             NE(item.index).attachValidation(item.cv, item.area, 'SourceID', sourceID);
         end
-        NE(item.index).addRecords(item.records);
+        records = item.records;
+        for k = 1:numel(records)
+            records{k}.origin = "run:"+sourceID;  % the id does not depend on origin
+        end
+        NE(item.index).addRecords(records);
     end
     attached = vertcat(audit{:});
 end

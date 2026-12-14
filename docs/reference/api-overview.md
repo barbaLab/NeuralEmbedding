@@ -39,4 +39,4 @@ Source help is the authoritative signature/default reference. Use MATLAB `help e
 
 `+internal` helpers and vendored GPFA routines are implementation boundaries, not promised stable user interfaces. Class display methods include `plot3`, `plotDims` (pairwise dimensions, added 2026-12-01), `peth`, `animate3`, event conversion/density and event plotting; their continued presence does not establish current validation for every data shape. Retired APIs are listed in [deprecated/README](../../deprecated/README.md).
 
-Epoch workflow: [configuration and invocation](../how-to/epoch-models.md) for `execution.runEpochs`, population views, timing masks and sensitivity plans.
+Epoch workflow: [configuration and invocation](../how-to/epoch-models.md) for `validateNE` with the `"epochs"` engine, population views, timing masks and sensitivity plans.

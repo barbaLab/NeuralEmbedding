@@ -4,7 +4,7 @@ function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
 %   s, area a) produced; run.jobs has one row per job (SessionIndex,
 %   AreaIndex, Animal, Session, Phase, Area, Status, Error). run.validation
 %   is the outer-fold table of every cv record.
-    results = repmat({cell(0, 1)}, numel(sessions), numel(cfg.areas));
+    results = repmat({cell(0, 1)}, numel(sessions), max([plan.AreaIndex]));
     rows = {};
     integrity = execution.verifyRun(plan, outDir);
     jobError = strings(numel(plan), 1);
@@ -53,6 +53,8 @@ function run = assembleRun(plan, sessions, cfg, audit, outDir, opts)
         run.execution.status = 'partial';
     end
     writetable(integrity, fullfile(outDir, 'integrity_report.csv'));
+    engine = execution.internal.engine(cfg);
+    run = engine.assemble(run, plan, sessions, cfg, outDir);
     if opts.PreserveLegacyRun
         execution.writeAtomic(fullfile(outDir, 'run.mat'), struct('run', run), true);
     end

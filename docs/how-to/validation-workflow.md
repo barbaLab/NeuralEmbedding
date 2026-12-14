@@ -100,13 +100,16 @@ objects. Use its saved analysis population instead of attaching it to full data:
 inputs = load(fullfile(outDir, 'inputs.mat'), 'sessions');
 sessionIndex = 1;
 areaIndex = 1;
-rec = run.results{sessionIndex, areaIndex};
-fitRecord = rec.models.GPFA;
+records = run.results{sessionIndex, areaIndex};  % execution.record structs
+cv = records{cellfun(@(r)r.kind == "cv", records)};
+fit = records{cellfun(@(r)r.kind == "model" && r.options.method == "GPFA", records)};
+fitRecord = fit.payload;
 
 ne = NeuralEmbedding.fromSessionFit(inputs.sessions(sessionIndex), fitRecord, ...
-    'Area', string(rec.area), 'SourceID', string(run.execution.manifest.runId));
-ne.attachValidation(rec.validation, string(rec.area), ...
+    'Area', cv.area, 'SourceID', string(run.execution.manifest.runId));
+ne.attachValidation(cv.payload, cv.area, ...
     'SourceID', string(run.execution.manifest.runId));
+ne.addRecords(records);
 
 ne.NumPC = min(3, fitRecord.model.options.dimension);
 if ne.NumPC >= 3
